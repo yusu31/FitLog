@@ -54,11 +54,13 @@ export function MemberList({ group }: { group: GroupDetailResponse }) {
       <ul aria-labelledby="members-heading" className="space-y-2">
         {group.members.map((m) => (
           <li key={m.id} className="fl-slab flex min-h-14 items-center gap-3 p-2.5">
-            <Avatar avatar={m.avatar} size={44} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-extrabold">{m.name}</p>
-              {m.bio && <p className="truncate text-sm text-fg-muted">{m.bio}</p>}
-            </div>
+            <Link href={`/member?id=${encodeURIComponent(m.id)}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
+              <Avatar avatar={m.avatar} size={44} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-extrabold">{m.name}</p>
+                {m.bio && <p className="truncate text-sm text-fg-muted">{m.bio}</p>}
+              </div>
+            </Link>
             <span className="fl-tag bg-canvas text-fg">{TODAY_LABEL[m.today]}</span>
             {m.id === me && <span className="fl-tag bg-gold text-fg">あなた</span>}
           </li>

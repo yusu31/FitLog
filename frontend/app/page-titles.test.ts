@@ -9,6 +9,7 @@ const PAGES: [path: string, title: string][] = [
   ['log', '記録'],
   ['today', '今日'],
   ['friends', '仲間'],
+  ['member', '仲間のプロフィール'],
   ['me', 'レポート'],
   ['me/posts', '投稿'],
   ['me/profile', 'プロフィール'],
