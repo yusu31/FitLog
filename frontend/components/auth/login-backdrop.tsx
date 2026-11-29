@@ -1,15 +1,55 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LOGIN_BACKGROUNDS, LOGIN_BG_KEY, pickBackground, type LoginBackground } from '@/lib/login-backgrounds';
+import {
+  DEFAULT_FRAME_MS,
+  LOGIN_BACKGROUNDS,
+  LOGIN_BG_KEY,
+  SCENE_FADE_MS,
+  nextScene,
+  pickBackground,
+  sceneFrames,
+  sceneHoldMs,
+  type LoginBackground,
+} from '@/lib/login-backgrounds';
+import { usePrefersReducedMotion } from '@/lib/use-browser-state';
+
+// 画像をまとめて読み込む。全部読めたら onDone(true)、1枚でも失敗したら onDone(false)。返す関数で読み込みの結果を捨てる
+function preload(urls: readonly string[], onDone: (ok: boolean) => void): () => void {
+  let live = true;
+  let left = urls.length;
+  for (const url of urls) {
+    const img = new Image();
+    img.onload = () => {
+      left -= 1;
+      if (live && left === 0) onDone(true);
+    };
+    img.onerror = () => {
+      if (live) onDone(false);
+      live = false;
+    };
+    img.src = url;
+  }
+  return () => {
+    live = false;
+  };
+}
 
 // ログイン画面の上の背景。静的書き出しなので、絵の選択はブラウザ側（onMount）で行う。
-// 選ぶまで・絵が無いとき・読めないときは、ティールの単色（呼ぶ側の縞）のまま。読めたら淡くフェードして出す（動きを減らす設定ではフェードなし）。
+// 絵は「場面」。場面のコマを数回くり返し動かしたあと、フェードで次の場面へ移る（Issue #485）。
+// 選ぶまで・絵が無いとき・読めないときは、ティールの単色（呼ぶ側の縞）のまま。
+// ?bg=番号 のときはその場面に固定（動かすが、切り替えない。E2E・監査・撮影用）。
+// 「動きを減らす」設定のときは、1コマ目で止めて切り替えもしない。
 // 文字の読みやすさのため、絵の上には必ず暗いグラデーションを重ねる（色のコントラスト）
 export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds?: readonly LoginBackground[] }) {
+  const reduced = usePrefersReducedMotion();
+  const [index, setIndex] = useState<number | null>(null);
+  const [fixed, setFixed] = useState(false);
   const [shown, setShown] = useState<LoginBackground | null>(null);
+  const [frame, setFrame] = useState(0);
   const [visible, setVisible] = useState(false);
 
+  // 1) 開いたとき、最初の場面を決める（前回と違う場面。?bg=番号 なら固定）
   useEffect(() => {
     let previous: number | null = null;
     try {
@@ -18,35 +58,79 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
     } catch {
       // 覚えられない端末では、毎回ランダム
     }
-    const index = pickBackground(backgrounds.length, previous, new URLSearchParams(window.location.search).get('bg'));
-    if (index === null) return;
+    const query = new URLSearchParams(window.location.search).get('bg');
+    const start = pickBackground(backgrounds.length, previous, query);
+    if (start === null) return;
     try {
-      localStorage.setItem(LOGIN_BG_KEY, String(index));
+      localStorage.setItem(LOGIN_BG_KEY, String(start));
     } catch {
       // 保存できなくても絵は出す
     }
-    const bg = backgrounds[index];
-    const img = new Image();
-    img.onload = () => {
-      setShown(bg);
-      // 1コマ置いてから濃くする（フェードが効くように）
-      requestAnimationFrame(() => setVisible(true));
-    };
-    // 読めなかったときは何もしない（単色のまま）
-    img.src = bg.src;
+    // effect の中で state を直に変えない（描画の連鎖を避ける）。1つ後ろ（microtask）に回して、外された場合は反映しない
+    let live = true;
+    queueMicrotask(() => {
+      if (!live) return;
+      setFixed(query !== null && /^\d+$/.test(query) && Number(query) < backgrounds.length);
+      setIndex(start);
+    });
     return () => {
-      img.onload = null;
+      live = false;
     };
   }, [backgrounds]);
 
+  // 2) 場面が決まったら、コマを読み込んで出す。読めなかったときは何もしない（単色のまま）。次の場面も裏で読んでおく
+  useEffect(() => {
+    if (index === null) return;
+    const scene = backgrounds[index];
+    const cancel = preload(sceneFrames(scene), (ok) => {
+      if (!ok) return;
+      setFrame(0);
+      setShown(scene);
+      // 1コマ置いてから濃くする（フェードが効くように）
+      requestAnimationFrame(() => setVisible(true));
+    });
+    const following = backgrounds[nextScene(index, backgrounds.length)];
+    const cancelNext = following === scene ? () => {} : preload(sceneFrames(following), () => {});
+    return () => {
+      cancel();
+      cancelNext();
+    };
+  }, [index, backgrounds]);
+
+  // 3) コマ送り（動きを減らす設定・1枚の場面では動かさない）
+  const scene = index === null ? null : backgrounds[index];
+  const frames = scene ? sceneFrames(scene) : [];
+  const frameMs = scene?.ms ?? DEFAULT_FRAME_MS;
+  useEffect(() => {
+    if (reduced || frames.length <= 1) return;
+    const timer = setInterval(() => setFrame((f) => (f + 1) % frames.length), frameMs);
+    return () => clearInterval(timer);
+  }, [reduced, frames.length, frameMs, index]);
+
+  // 4) 場面の長さがたったら、フェードで消して次の場面へ（固定・動きを減らす設定・場面が1つだけのときは切り替えない）
+  useEffect(() => {
+    if (index === null || reduced || fixed || backgrounds.length <= 1) return;
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+    const holdTimer = setTimeout(() => {
+      setVisible(false);
+      fadeTimer = setTimeout(() => setIndex(nextScene(index, backgrounds.length)), SCENE_FADE_MS);
+    }, sceneHoldMs(backgrounds[index]));
+    return () => {
+      clearTimeout(holdTimer);
+      if (fadeTimer) clearTimeout(fadeTimer);
+    };
+  }, [index, reduced, fixed, backgrounds]);
+
+  const url = shown ? sceneFrames(shown)[Math.min(frame, sceneFrames(shown).length - 1)] : undefined;
   return (
     <>
       <div
         aria-hidden="true"
         data-testid="login-backdrop"
         data-shown={shown ? shown.src : ''}
+        data-frame={shown ? String(frame) : ''}
         className={`pointer-events-none absolute inset-0 bg-cover transition-opacity duration-700 motion-reduce:transition-none ${visible ? 'opacity-80' : 'opacity-0'}`}
-        style={shown ? { backgroundImage: `url(${shown.src})`, backgroundPosition: shown.position ?? 'center' } : undefined}
+        style={shown ? { backgroundImage: `url(${url})`, backgroundPosition: shown.position ?? 'center', imageRendering: 'pixelated' } : undefined}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/55" />
     </>
