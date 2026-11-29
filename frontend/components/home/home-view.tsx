@@ -11,7 +11,8 @@ import { DemoFriends } from '@/components/home/demo-friends';
 import { GroupEvents } from '@/components/home/group-events';
 import { TodayBand } from '@/components/home/today-band';
 import { WeekVideoStrip } from '@/components/video-grid/week-video-strip';
-import { useGetCurrentGroup, useGetWeek } from '@/lib/api/generated';
+import { useGetCurrentGroup, useGetWeek, useListRecords } from '@/lib/api/generated';
+import { pickHomeGhost } from '@/lib/home-ghost';
 import { DEMO_FRIENDS_MESSAGES, HOME_MESSAGES } from '@/lib/messages';
 import { setDemoFriends, useDemoFriends } from '@/lib/demo-mode';
 import { toLocalDate } from '@/lib/shared/local-date';
@@ -37,11 +38,27 @@ function TodayLine() {
   const week = useGetWeek({ date: today });
   const status = week.data?.status === 200 ? (week.data.data.days.find((d) => d.date === today)?.status ?? 'none') : null;
   const text = status === 'rec' ? HOME_MESSAGES.todayRecorded : status === 'rest' ? HOME_MESSAGES.todayRest : HOME_MESSAGES.todayNone;
+  // 前回の自分（ゴースト。02-9 ⑱）。今日より前の直近の記録。無い・読めないときは何も出さない（責めない）
+  const recent = useListRecords({ limit: '10' });
+  const ghost = recent.data?.status === 200 ? pickHomeGhost(recent.data.data.items, today) : null;
   return (
     <section aria-label="今日" className="fl-slab flex flex-wrap items-center gap-3 px-4 py-3">
-      <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
+      <div className="flex shrink-0 items-end gap-1">
+        {ghost && (
+          // 半透明の「前回の自分」。飾りなので読み上げない（読み上げ用の説明は下の1行）
+          <div data-testid="home-ghost" aria-hidden="true" className="opacity-40 grayscale">
+            <MyChara pose="idle" size={56} />
+          </div>
+        )}
+        <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
+      </div>
       <div className="min-w-0 flex-1 basis-32 space-y-2">
         <p className="font-extrabold">{status === null ? '　' : text}</p>
+        {ghost && (
+          <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
+            前回 {ghost.date}（{ghost.text}）と並べよう
+          </p>
+        )}
         <Link href="/log" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
           記録を開く
         </Link>
