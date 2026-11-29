@@ -13,6 +13,7 @@ export const PRECACHE_PAGES: readonly string[] = [
   '/me/body/',
   '/me/chara/',
   '/me/posts/',
+  '/member/',
   '/me/profile/',
   '/me/stats/',
   '/notifications/',

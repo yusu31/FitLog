@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Chara } from '@/components/fitlog/chara';
 import type { PoseKey } from '@/components/fitlog/sprite';
@@ -62,7 +63,7 @@ export function Ground({ group }: { group: GroupDetailResponse }) {
   return (
     <div
       ref={sceneRef}
-      role="img"
+      role="group"
       aria-label={label}
       data-testid="ground"
       data-background={group.background}
@@ -88,10 +89,13 @@ export function Ground({ group }: { group: GroupDetailResponse }) {
               zIndex: 100 - FEET[i % FEET.length],
             }}
           >
-            <span className="mb-[-10px] max-w-20 truncate rounded bg-card/80 px-1 text-note font-extrabold leading-tight text-fg">{m.name}</span>
-            <div style={{ transform: walking && walk.dir < 0 ? 'scaleX(-1)' : undefined }}>
-              <Chara settings={normalizeChara(m.avatar)} pose={walking ? 'run' : TODAY_POSE[m.today]} size={CHARA_SIZE} />
-            </div>
+            {/* 02-9 ⑬: 名前とキャラのまとまりを押すと、その仲間のプロフィールが開く（運動場の絵そのものは role=img のまま。入口は下の一覧の行にもある） */}
+            <Link href={`/member?id=${encodeURIComponent(m.id)}`} aria-label={`${m.name}さんのプロフィール`} className="flex flex-col items-center outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
+              <span className="mb-[-10px] max-w-20 truncate rounded bg-card/80 px-1 text-note font-extrabold leading-tight text-fg">{m.name}</span>
+              <div style={{ transform: walking && walk.dir < 0 ? 'scaleX(-1)' : undefined }}>
+                <Chara settings={normalizeChara(m.avatar)} pose={walking ? 'run' : TODAY_POSE[m.today]} size={CHARA_SIZE} />
+              </div>
+            </Link>
           </div>
         );
       })}

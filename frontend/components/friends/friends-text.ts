@@ -2,6 +2,10 @@ import type { FeedItemKind, GroupBackground, MemberToday } from '@/lib/api/gener
 
 // 仲間タブ（B05）だけで使う文言。lib/messages.ts は別の束が編集するので、ここに置く
 export const FRIENDS_TEXT = {
+  profileBack: '仲間に戻る',
+  profileNotFound: '仲間が見つかりませんでした。仲間タブからもう一度ひらいてください',
+  profileFeed: '最近の足跡',
+  profileFeedEmpty: 'まだ足跡がありません',
   stampSent: 'スタンプを送ったよ',
   stampCancelled: 'スタンプを取り消したよ',
   stampUndoHint: 'もう一度押すと取り消せます',
