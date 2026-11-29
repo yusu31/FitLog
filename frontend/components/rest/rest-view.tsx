@@ -48,7 +48,7 @@ function RelaxFigure() {
   return (
     <div data-testid="rest-figure" aria-hidden="true" className="relative mb-2 leading-none">
       <span className="absolute bottom-2 left-1/2 -z-0 h-10 w-56 -translate-x-1/2 rounded-[50%] bg-[#ece8fd]" />
-      <MyChara pose="relax" size={192} className="relative" />
+      <MyChara pose="relax" size={192} className="relative" tappable />
     </div>
   );
 }

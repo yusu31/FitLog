@@ -39,7 +39,7 @@ function TodayLine() {
   const text = status === 'rec' ? HOME_MESSAGES.todayRecorded : status === 'rest' ? HOME_MESSAGES.todayRest : HOME_MESSAGES.todayNone;
   return (
     <section aria-label="今日" className="fl-slab flex flex-wrap items-center gap-3 px-4 py-3">
-      <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" />
+      <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
       <div className="min-w-0 flex-1 basis-32 space-y-2">
         <p className="font-extrabold">{status === null ? '　' : text}</p>
         <Link href="/log" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
