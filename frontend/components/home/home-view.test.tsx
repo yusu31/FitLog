@@ -31,6 +31,7 @@ beforeEach(() => {
     '/api/groups/current': { status: 200, body: GROUP },
     '/api/notifications': { status: 200, body: { items: [] } },
     '/api/avatar': { status: 404, body: { code: 'NOT_FOUND', message: 'x', details: null } },
+    '/api/records': { status: 200, body: { items: [], nextCursor: null } },
     '/api/videos/week': { status: 200, body: { weekStart: '2026-11-16', unlocked: false, items: [VIDEO] } },
     '/api/feed': { status: 200, body: { items: [], nextCursor: null, totals: { activeDays: 0, restDays: 0, totalWeightKg: 0, runDistanceM: 0 } } },
   };
@@ -76,6 +77,24 @@ describe('HomeView（ホーム）', () => {
     routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rest' }) };
     renderView();
     expect(await screen.findByText('今日はおやすみ。ゆっくり休もう')).toBeInTheDocument();
+  });
+
+  it('前回の記録があれば、キャラの横に半透明のゴーストと「前回 11/27（筋トレ 2種目 5セット）と並べよう」を出す。ゴーストは読み上げない', async () => {
+    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [{ id: 'r1', kind: 'workout', recordedAt: '2026-11-27T01:00:00.000Z', localDate: '2026-11-27', exercises: [{ exerciseId: 'e1', name: 'ベンチ', sets: [{ id: 's1', setNo: 1, weightKg: 60, reps: 8 }, { id: 's2', setNo: 2, weightKg: 60, reps: 8 }, { id: 's3', setNo: 3, weightKg: 60, reps: 8 }] }, { exerciseId: 'e2', name: 'スクワット', sets: [{ id: 's4', setNo: 1, weightKg: 80, reps: 5 }, { id: 's5', setNo: 2, weightKg: 80, reps: 5 }] }] }] } };
+    renderView();
+    expect(await screen.findByTestId('home-ghost-text')).toHaveTextContent('前回 11/27（筋トレ 2種目 5セット）と並べよう');
+    expect(screen.getByTestId('home-ghost')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('前回の記録が無い・読めないときは、ゴーストを出さない（責めない）', async () => {
+    const first = renderView();
+    await screen.findByText('今日の 1セットから はじめよう');
+    expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
+    first.unmount();
+    routes['/api/records'] = { status: 500, body: { code: 'INTERNAL', message: 'x' } };
+    renderView();
+    await screen.findByText('今日の 1セットから はじめよう');
+    expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
   });
 
   it('仲間のタイムラインは畳める（<details>）。仲間がいれば今週の2秒動画の列も出る', async () => {
