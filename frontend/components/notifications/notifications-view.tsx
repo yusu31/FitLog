@@ -34,6 +34,13 @@ export function NotificationsView() {
         ) : items.length === 0 ? (
           <EmptyState as="section" title="まだ おしらせは ありません" hint="仲間がスタンプやコメントをくれると、ここに届きます" character={<MyChara pose="idle" size={96} />} />
         ) : (
+          <>
+          {/* 未読が届いているときだけ、反応ポーズのキャラを小さく出す（02-9 ⑩ B。常駐させない・飾り） */}
+          {items.some((n) => n.unread) && (
+            <div data-testid="notice-chara" className="flex justify-end">
+              <MyChara pose="react" size={56} tappable />
+            </div>
+          )}
           <ul aria-label="通知の一覧" className="space-y-2">
             {items.map((n) => (
               <li key={n.id}>
@@ -55,6 +62,7 @@ export function NotificationsView() {
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
     </div>
