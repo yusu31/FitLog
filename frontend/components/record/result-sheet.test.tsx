@@ -96,6 +96,15 @@ describe('ResultSheet（スタンプのお祝い D5 PR-2）', () => {
     expect(box.querySelector('.fl-medal-pop')).not.toBeNull();
   });
 
+  it('newStamps があれば、キャラはお祝いのポーズ（pb）になり、はねる。無ければ cheer のままで、はねない', async () => {
+    const { rerender } = renderWithQuery(<ResultSheet sheet={{ ...base, newStamps: ['first-record'] }} onDismiss={() => {}} />);
+    expect(screen.getByTestId('stamp-celebration').className).toContain('fl-hop');
+    expect((await screen.findByTestId('sprite')).dataset.pose).toBe('pb');
+    rerender(<ResultSheet sheet={base} onDismiss={() => {}} />);
+    expect(screen.queryByTestId('stamp-celebration')).not.toBeInTheDocument();
+    expect((await screen.findByTestId('sprite')).dataset.pose).toBe('cheer');
+  });
+
   it('newStamps が無い・空なら出さない', () => {
     const { rerender } = renderWithQuery(<ResultSheet sheet={base} onDismiss={() => {}} />);
     expect(screen.queryByTestId('new-stamps')).not.toBeInTheDocument();
