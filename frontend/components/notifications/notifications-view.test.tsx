@@ -88,6 +88,17 @@ describe('NotificationsView（S-35 通知）', () => {
     expect(within(first).getByTestId('unread-dot')).toBeInTheDocument();
   });
 
+  it('未読があるときだけ、反応ポーズのキャラを出す（全部既読なら出さない）', async () => {
+    list = { status: 200, body: { unreadCount: 1, items: [item({ id: 'comment:2', kind: 'comment', stampKey: null })] } };
+    const first = renderWith(<NotificationsView />);
+    expect(await screen.findByTestId('notice-chara')).toBeInTheDocument();
+    first.unmount();
+    list = { status: 200, body: { unreadCount: 0, items: [item({ id: 'comment:2', kind: 'comment', stampKey: null, unread: false })] } };
+    renderWith(<NotificationsView />);
+    await screen.findByRole('list', { name: '通知の一覧' });
+    expect(screen.queryByTestId('notice-chara')).not.toBeInTheDocument();
+  });
+
   it('通知が無いときは、キャラの絵と一言だけ', async () => {
     list = { status: 200, body: { unreadCount: 0, items: [] } };
     renderWith(<NotificationsView />);
