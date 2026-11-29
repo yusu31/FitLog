@@ -296,6 +296,15 @@ body {
     0% { transform: scale(0.94); }
     100% { transform: scale(1); }
   }
+  /* キャラをタップしたとき小さくはねる（02-9 ⑩） */
+  .fl-hop {
+    animation: fl-hop 0.45s ease-out both;
+  }
+  @keyframes fl-hop {
+    0% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+  }
   .fl-done-pop {
     animation: fl-done-pop 0.45s ease-out both;
   }
@@ -312,6 +321,7 @@ body {
   }
   @media (prefers-reduced-motion: reduce) {
     .fl-pop-in,
+    .fl-hop,
     .fl-done-pop {
       animation: none;
     }
