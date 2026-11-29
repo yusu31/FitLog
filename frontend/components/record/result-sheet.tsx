@@ -128,18 +128,19 @@ function Body({ sheet, reduced, onDismiss }: { sheet: SheetData; reduced: boolea
         )}
         {parts && parts.length > 0 && <TodayParts parts={parts} day={day} />}
       </span>
-      <CheerSprite pose={isPersonalBest ? 'pb' : 'cheer'} />
+      <CheerSprite pose={isPersonalBest || (newStamps?.length ?? 0) > 0 ? 'pb' : 'cheer'} celebrate={(newStamps?.length ?? 0) > 0 && !reduced} />
     </button>
   );
 }
 
 // 応援キャラ。画像が読み込めなかったとき（電波がなく、まだ端末に無い画像）は、壊れた画像アイコンを出さず何も出さない（A11-4）。
 // <img> の読み込み失敗は伝わらない（bubble しない）ので、捕まえる側（capture）で受ける
-function CheerSprite({ pose }: { pose: 'pb' | 'cheer' }) {
+// celebrate: スタンプをとったとき、小さくはねてお祝いする（02-9 ⑩ C。動きを減らす設定では呼び出し側が false にする）
+function CheerSprite({ pose, celebrate = false }: { pose: 'pb' | 'cheer'; celebrate?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <span onErrorCapture={() => setFailed(true)} className="shrink-0">
+    <span onErrorCapture={() => setFailed(true)} data-testid={celebrate ? 'stamp-celebration' : undefined} className={celebrate ? 'fl-hop shrink-0' : 'shrink-0'}>
       <MyChara pose={pose} size={64} />
     </span>
   );
