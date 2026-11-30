@@ -24,6 +24,7 @@ confirm() {
 }
 
 deploy_site() {
+  "$ROOT/scripts/predeploy-check.sh"
   local bucket dist_id
   bucket="$("${TF[@]}" output -raw site_bucket)"
   dist_id="$("${TF[@]}" output -raw distribution_id)"
@@ -52,14 +53,17 @@ deploy_site() {
   echo "== CloudFront のキャッシュを消す"
   aws cloudfront create-invalidation --distribution-id "$dist_id" --paths "/*" --query "Invalidation.Id" --output text
   echo "完了: $("${TF[@]}" output -raw site_url)"
+  "$ROOT/scripts/smoke-prod.sh"
 }
 
 deploy_api() {
+  "$ROOT/scripts/predeploy-check.sh"
   echo "== API を作る"
   (cd "$ROOT/backend" && npm ci && npm run build && npm run package:lambda)
   echo "== terraform apply（予告を表示し、yes と入力するまで変更しません）"
   "${TF[@]}" init -input=false
   "${TF[@]}" apply
+  "$ROOT/scripts/smoke-prod.sh"
 }
 
 case "${1:-}" in
