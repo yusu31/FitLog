@@ -54,6 +54,13 @@ describe('AccountSettingsView（アカウントの設定）', () => {
     expect(screen.getByRole('link', { name: '設定へ戻る' })).toHaveAttribute('href', '/settings');
   });
 
+  it('退会の入口は、パスワードの変更より下（一番下。D-156・02-10 C-09）', () => {
+    renderWithQuery(<AccountSettingsView />);
+    const password = screen.getByRole('heading', { name: /パスワード/ });
+    const del = screen.getByRole('button', { name: '退会の手続きへ' });
+    expect(password.compareDocumentPosition(del) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('表示名はここに無い（設定の上の1か所だけ）', () => {
     renderWithQuery(<AccountSettingsView />);
     expect(screen.queryByLabelText('表示名')).not.toBeInTheDocument();

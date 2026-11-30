@@ -8,7 +8,6 @@ import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Segmented } from '@/components/ui/segmented';
 import { AddToHome } from './add-to-home';
-import { DeleteAccount } from './delete-account';
 import { ExportRecords } from './export-records';
 import { InlineNameEdit } from './inline-name-edit';
 import { PreferencesSection } from './preferences-section';
@@ -59,6 +58,9 @@ export function SettingsView() {
         <h1 className="text-page-title font-extrabold">設定</h1>
       </header>
 
+      {/* 02-10 C-09: 並びは Android の設定ガイドに合わせる（関係する物をまとめ、今の値を行に出す）。
+          アカウント（ログアウト・退会の入口）は上に置く（盲検 L19: 下にあると見つからない）。退会の操作はアカウントの設定の一番下（D-156）。
+          項目は約17で見出しで区切れるので、検索窓は置かない */}
       <div className="space-y-5 px-4 pt-3 pb-28">
         {user && <InlineNameEdit key={user.name} initialName={user.name} email={user.email} />}
 
@@ -66,20 +68,7 @@ export function SettingsView() {
           <h2 id="account-heading" className="text-note font-bold tracking-widest text-fg-subtle">
             アカウント
           </h2>
-          <ul className="space-y-2">
-            <li>
-              <Link
-                href="/settings/account"
-                className="fl-slab flex min-h-16 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-              >
-                <RowIcon>
-                  <UserRound aria-hidden className="size-5" />
-                </RowIcon>
-                <span className="min-w-0 flex-1 truncate font-extrabold">アカウントの設定</span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
-              </Link>
-            </li>
-          </ul>
+          <Row href="/settings/account" icon={<UserRound aria-hidden className="size-5" />} label="アカウントの設定" value="パスワード・からだ・退会" />
           <ThickButton tone="white" onClick={onSignOut}>
             <LogOut aria-hidden />
             ログアウト
@@ -89,59 +78,17 @@ export function SettingsView() {
               {error}
             </p>
           )}
-          {/* 退会はログアウトのすぐ下（一番下までスクロールしなくても見つかる） */}
-          <DeleteAccount />
         </section>
 
-        <section aria-labelledby="settings-list-heading">
-          <h2 id="settings-list-heading" className="pb-2 text-note font-bold tracking-widest text-fg-subtle">
-            設定
+        <section aria-labelledby="group-heading" className="space-y-2">
+          <h2 id="group-heading" className="text-note font-bold tracking-widest text-fg-subtle">
+            仲間
           </h2>
-          <ul className="space-y-2">
-            <li>
-              {groupLabel === null ? (
-                <div aria-busy="true" aria-label="グループを読み込み中" className="h-16 animate-pulse rounded-fl bg-canvas" />
-              ) : (
-                <Link
-                  href="/settings/group"
-                  className="fl-slab flex min-h-16 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-                >
-                  <RowIcon>
-                    <Users aria-hidden className="size-5" />
-                  </RowIcon>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-note font-bold text-fg-muted">グループ</span>
-                    <span className="block truncate font-extrabold">{groupLabel}</span>
-                  </span>
-                  <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
-                </Link>
-              )}
-            </li>
-            <li>
-              <Link
-                href="/settings/help"
-                className="fl-slab flex min-h-16 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-              >
-                <RowIcon>
-                  <CircleHelp aria-hidden className="size-5" />
-                </RowIcon>
-                <span className="min-w-0 flex-1 truncate font-extrabold">ヘルプ・使い方</span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/settings/credits"
-                className="fl-slab flex min-h-16 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-              >
-                <RowIcon>
-                  <Info aria-hidden className="size-5" />
-                </RowIcon>
-                <span className="min-w-0 flex-1 truncate font-extrabold">クレジット</span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
-              </Link>
-            </li>
-          </ul>
+          {groupLabel === null ? (
+            <div aria-busy="true" aria-label="グループを読み込み中" className="h-16 animate-pulse rounded-fl bg-canvas" />
+          ) : (
+            <Row href="/settings/group" icon={<Users aria-hidden className="size-5" />} label="グループ" value={groupLabel} />
+          )}
         </section>
 
         <section aria-labelledby="appearance-heading" className="space-y-2">
@@ -160,12 +107,38 @@ export function SettingsView() {
 
         <PreferencesSection />
 
-        <AddToHome />
-
-        <ExportRecords />
+        <section aria-labelledby="help-heading" className="space-y-2">
+          <h2 id="help-heading" className="text-note font-bold tracking-widest text-fg-subtle">
+            ヘルプとデータ
+          </h2>
+          <ul className="space-y-2">
+            <li>
+              <Row href="/settings/help" icon={<CircleHelp aria-hidden className="size-5" />} label="ヘルプ・使い方" />
+            </li>
+            <li>
+              <Row href="/settings/credits" icon={<Info aria-hidden className="size-5" />} label="クレジット" />
+            </li>
+          </ul>
+          <ExportRecords />
+          <AddToHome />
+        </section>
 
       </div>
     </AppShell>
+  );
+}
+
+// 設定の1行（右に矢印。value は今の値や中身の補足＝Android の設定ガイド「現在の値が一目で分かる」）
+function Row({ href, icon, label, value }: { href: string; icon: ReactNode; label: string; value?: string }) {
+  return (
+    <Link href={href} className="fl-slab flex min-h-16 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
+      <RowIcon>{icon}</RowIcon>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-extrabold">{label}</span>
+        {value && <span className="block truncate text-note font-bold text-fg-muted">{value}</span>}
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
+    </Link>
   );
 }
 

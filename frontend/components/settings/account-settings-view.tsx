@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { authClient } from '@/lib/auth-client';
 import { ACCOUNT_MESSAGES } from '@/lib/messages';
 import { BodySettings } from './body-settings';
+import { DeleteAccount } from './delete-account';
 import { useAppSession } from '@/lib/use-app-session';
 import { useRequireSession } from '@/lib/use-require-session';
 
@@ -42,6 +43,8 @@ export function AccountSettingsView() {
         <div className="space-y-5 px-4 pt-3 pb-10">
           <BodySettings />
           <PasswordForm />
+          {/* 退会はアカウントの中（D-156・02-10 C-09）。危ない操作なので一番下 */}
+          <DeleteAccount />
         </div>
       )}
     </AppShell>
