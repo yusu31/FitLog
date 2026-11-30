@@ -60,7 +60,7 @@ describe('MissionForm（ミッションを直す。02-9 PR 6）', () => {
     const user = userEvent.setup();
     await user.clear(screen.getByLabelText('ミッション名'));
     await user.click(screen.getByRole('button', { name: '保存する' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('グループ名は1〜20字');
+    expect(await screen.findByRole('alert')).toHaveTextContent('ミッション名は1〜20字');
     expect(calls).toHaveLength(0);
   });
 

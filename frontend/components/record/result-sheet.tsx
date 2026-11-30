@@ -121,7 +121,7 @@ function Body({ sheet, reduced, onDismiss }: { sheet: SheetData; reduced: boolea
                 <span className={reduced ? undefined : 'fl-medal-pop'}>
                   <StampMedal stampKey={k} earned size={32} />
                 </span>
-                スタンプ「{STAMP_LABEL[k]}」をとった！
+                メダル「{STAMP_LABEL[k]}」をとった！
               </span>
             ))}
           </span>

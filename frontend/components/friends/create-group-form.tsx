@@ -45,7 +45,7 @@ export function CreateGroupForm({ onCancel, onCreated }: { onCancel?: () => void
     <form onSubmit={onSubmit} className="fl-slab space-y-3 px-4 py-4" aria-label="グループを作る">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="group-name" className="font-extrabold">
-          グループ名
+          ミッション名
         </Label>
         <Input
           id="group-name"
@@ -58,7 +58,7 @@ export function CreateGroupForm({ onCancel, onCreated }: { onCancel?: () => void
           className="h-12 text-base"
         />
         <p id="group-name-hint" className="text-note text-fg-subtle">
-          1〜{GROUP_NAME_MAX}字。あとから仲間に見えます
+          グループの名前と目標になります。1〜{GROUP_NAME_MAX}字。仲間に見えます（あとから直せます）
         </p>
       </div>
       {error && (

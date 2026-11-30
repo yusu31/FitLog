@@ -36,6 +36,12 @@ describe('PreferencesSection（設定の端末ごとの項目）', () => {
     expect(within(group).getByRole('radio', { name: '8時' })).toBeDisabled();
   });
 
+  it('C-16: スマホへの通知はまだ無いと、通知の欄の上にいつも書く（「準備中」の語は使わない＝U14）', () => {
+    render(<PreferencesSection />);
+    expect(screen.getByTestId('notify-scope')).toHaveTextContent('いまはアプリの中のおしらせだけです。スマホには、まだ届きません');
+    expect(screen.queryByText(/準備中/)).not.toBeInTheDocument();
+  });
+
   it('規約・プライバシーへのリンクと版を出す', () => {
     render(<PreferencesSection />);
     expect(screen.getByRole('link', { name: '利用規約' })).toHaveAttribute('href', '/terms?back=settings');

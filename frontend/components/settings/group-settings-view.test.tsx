@@ -99,7 +99,7 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
 
     it('グループを作るフォームを、すぐ使える形で出す（メンバー・招待・出るは出さない）', async () => {
       renderView();
-      expect(await screen.findByLabelText('グループ名')).toBeInTheDocument();
+      expect(await screen.findByLabelText('ミッション名')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '作る' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '招待リンクを作る' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'グループを出る' })).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
       replies['POST /api/groups'] = [{ status: 201, body: { id: 'g1', name: '朝トレ部' } }];
       const user = userEvent.setup();
       renderView();
-      await user.type(await screen.findByLabelText('グループ名'), '  朝トレ部 ');
+      await user.type(await screen.findByLabelText('ミッション名'), '  朝トレ部 ');
       await user.click(screen.getByRole('button', { name: '作る' }));
 
       expect(await screen.findByRole('heading', { name: '朝トレ部' })).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
       replies['GET /api/groups/current'] = [NOT_IN_GROUP, { status: 200, body: { ...GROUP, name: value.trim() || GROUP.name } }];
       const user = userEvent.setup();
       renderView();
-      const input = await screen.findByLabelText('グループ名');
+      const input = await screen.findByLabelText('ミッション名');
       // fireEvent は maxLength を通り抜ける（貼り付けや自動入力を想定）
       fireEvent.change(input, { target: { value } });
       await user.click(screen.getByRole('button', { name: '作る' }));
@@ -141,21 +141,21 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
         await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
         expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ name: value.trim() });
       } else {
-        expect(await screen.findByRole('alert')).toHaveTextContent('グループ名は1〜20字で入れてください');
+        expect(await screen.findByRole('alert')).toHaveTextContent('ミッション名は1〜20字で入れてください');
         expect(calls.some((c) => c.method === 'POST')).toBe(false);
       }
     });
 
     it('入力欄は20字までしか入らない', async () => {
       renderView();
-      expect(await screen.findByLabelText('グループ名')).toHaveAttribute('maxLength', '20');
+      expect(await screen.findByLabelText('ミッション名')).toHaveAttribute('maxLength', '20');
     });
 
     it('すでにグループにいる（409 ALREADY_IN_GROUP）なら、決めた文言を出す', async () => {
       replies['POST /api/groups'] = [{ status: 409, body: { code: 'ALREADY_IN_GROUP', message: 'API の英語まじりの文言', details: null } }];
       const user = userEvent.setup();
       renderView();
-      await user.type(await screen.findByLabelText('グループ名'), '二つ目');
+      await user.type(await screen.findByLabelText('ミッション名'), '二つ目');
       await user.click(screen.getByRole('button', { name: '作る' }));
       expect(await screen.findByRole('alert')).toHaveTextContent('すでにグループに入っています。1人が入れるグループは1つです');
     });
@@ -163,7 +163,7 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
     it('通信が切れたら、責めない文言で知らせる', async () => {
       const user = userEvent.setup();
       renderView();
-      await user.type(await screen.findByLabelText('グループ名'), '朝トレ部');
+      await user.type(await screen.findByLabelText('ミッション名'), '朝トレ部');
       // POST だけ想定外の呼び出しで例外になる（通信エラー相当）
       await user.click(screen.getByRole('button', { name: '作る' }));
       const alert = await screen.findByRole('alert');
@@ -365,7 +365,7 @@ describe('GroupSettingsView（S-32 グループの設定）', () => {
         await user.click(await screen.findByRole('button', { name: 'グループを出る' }));
         await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: '出る' }));
 
-        expect(await screen.findByLabelText('グループ名')).toBeInTheDocument();
+        expect(await screen.findByLabelText('ミッション名')).toBeInTheDocument();
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
         expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual(['/api/groups/current/members/me']);
       });

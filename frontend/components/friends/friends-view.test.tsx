@@ -112,10 +112,10 @@ describe('FriendsView（S-20 仲間）', () => {
       const user = userEvent.setup();
       renderView();
       await user.click(await screen.findByRole('button', { name: 'グループを作る' }));
-      expect(screen.getByLabelText('グループ名')).toBeInTheDocument();
+      expect(screen.getByLabelText('ミッション名')).toBeInTheDocument();
       // やめると閉じる
       await user.click(screen.getByRole('button', { name: 'やめる' }));
-      expect(screen.queryByLabelText('グループ名')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('ミッション名')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'グループを作る' })).toBeInTheDocument();
     });
 
@@ -125,7 +125,7 @@ describe('FriendsView（S-20 仲間）', () => {
       const user = userEvent.setup();
       renderView();
       await user.click(await screen.findByRole('button', { name: 'グループを作る' }));
-      await user.type(screen.getByLabelText('グループ名'), '  朝トレ部 ');
+      await user.type(screen.getByLabelText('ミッション名'), '  朝トレ部 ');
       await user.click(screen.getByRole('button', { name: '作る' }));
 
       expect(await screen.findByRole('heading', { name: '朝トレ部' })).toBeInTheDocument();
@@ -142,10 +142,10 @@ describe('FriendsView（S-20 仲間）', () => {
       const user = userEvent.setup();
       renderView();
       await user.click(await screen.findByRole('button', { name: 'グループを作る' }));
-      fireEvent.change(screen.getByLabelText('グループ名'), { target: { value } });
+      fireEvent.change(screen.getByLabelText('ミッション名'), { target: { value } });
       await user.click(screen.getByRole('button', { name: '作る' }));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent('グループ名は1〜20字で入れてください');
+      expect(await screen.findByRole('alert')).toHaveTextContent('ミッション名は1〜20字で入れてください');
       expect(calls.some((c) => c.method === 'POST')).toBe(false);
     });
 
@@ -154,7 +154,7 @@ describe('FriendsView（S-20 仲間）', () => {
       const user = userEvent.setup();
       renderView();
       await user.click(await screen.findByRole('button', { name: 'グループを作る' }));
-      await user.type(screen.getByLabelText('グループ名'), '二つ目');
+      await user.type(screen.getByLabelText('ミッション名'), '二つ目');
       await user.click(screen.getByRole('button', { name: '作る' }));
       expect(await screen.findByRole('alert')).toHaveTextContent('1人が入れるグループは1つです');
     });

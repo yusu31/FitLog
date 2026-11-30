@@ -162,7 +162,7 @@ test('T6 グループを作って招待リンクを送る', async ({ page }) => 
   await t.start();
   await t.click(tab(page, '仲間'), 'タブ「仲間」');
   await t.click(page.getByRole('button', { name: /グループを作る/ }).or(page.getByRole('link', { name: /グループを作る/ })).first(), 'グループを作る');
-  await t.fill(page.getByLabel('グループ名'), 'ほぐし会2', 'グループ名');
+  await t.fill(page.getByLabel('ミッション名'), 'ほぐし会2', 'ミッション名');
   await t.click(page.getByRole('button', { name: '作る' }), '作る');
   await t.click(page.getByRole('button', { name: '招待リンクを作る' }), '招待リンクを作る');
   t.finish();

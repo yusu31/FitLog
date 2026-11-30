@@ -144,22 +144,21 @@ describe('デモ仲間の切替（⑭）', () => {
   it('既定は無し。ボタンで有りにすると見本の4人が出て、無しに戻すと消える。端末に覚える', async () => {
     const user = userEvent.setup();
     renderView();
-    const toggle = await screen.findByRole('button', { name: 'デモ仲間 無し' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    const toggle = await screen.findByRole('button', { name: '仲間の見本を出す' });
     expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
 
     await user.click(toggle);
     const demo = await screen.findByTestId('demo-friends');
     const cards = within(demo).getAllByRole('listitem').filter((li) => within(li).queryByText('見本', { selector: 'span' }));
     expect(cards).toHaveLength(4);
-    expect(screen.getByRole('button', { name: 'デモ仲間 有り' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '仲間の見本を消す' })).toBeInTheDocument();
     expect(localStorage.getItem('fitlog.demoFriends')).toBe('1');
     // 見本は触れない（スタンプのボタン・コメント・詳細へのリンクを置かない）。順位・連続日数の言葉も出さない
     expect(within(demo).queryByRole('button')).not.toBeInTheDocument();
     expect(within(demo).queryByRole('link')).not.toBeInTheDocument();
     expect(demo).not.toHaveTextContent(/順位|連続|位/);
 
-    await user.click(screen.getByRole('button', { name: 'デモ仲間 有り' }));
+    await user.click(screen.getByRole('button', { name: '仲間の見本を消す' }));
     expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
     expect(localStorage.getItem('fitlog.demoFriends')).toBeNull();
   });
@@ -167,7 +166,7 @@ describe('デモ仲間の切替（⑭）', () => {
   it('見本は本物の仲間として API に送らない（見本の id が通信に出ない）', async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(await screen.findByRole('button', { name: 'デモ仲間 無し' }));
+    await user.click(await screen.findByRole('button', { name: '仲間の見本を出す' }));
     await screen.findByTestId('demo-friends');
     // 見本の id（demo-…）は、どの呼び出しの宛先にも中身にも出ない
     expect(JSON.stringify(vi.mocked(fetch).mock.calls)).not.toContain('demo-');
