@@ -24,7 +24,7 @@ const SIGNUP_SHOTS = [
 export function SignupHero() {
   return (
     <div data-testid="signup-hero">
-      <Logo size={36} withName className="text-lg" />
+      <Logo size={44} withName big className="gap-3" />
       <div className="mt-4 flex items-end justify-center" aria-hidden="true">
         {SIGNUP_SHOTS.map((shot) => (
           // eslint-disable-next-line @next/next/no-img-element -- 静的書き出し（画像の最適化は使わない）。飾りの画像
@@ -37,7 +37,8 @@ export function SignupHero() {
 }
 
 // ログイン・新規登録の枠（S-01・S-02）。幅は 430px までで中央に寄せる。ログインか登録かは、フォームの上の見出し（h2）で伝える（D1・判断ログ 65）。
-// tone="photo"（ログイン）: 上は暗い帯（背景の絵はあとから差し替え）に白い文字、フォームはガラス風のカードにして帯へ重ねる。
+// tone="photo"（ログイン・02-10 C-06＝見本 S-1）: コマ撮りの背景を画面全面に敷き、上に白い見出し、下にガラス風のフォームを重ねる。
+//   PC（pc:）は中身はそのまま、並べ方だけ横（左＝見出し・右＝フォーム）。
 // tone="light"（登録）: 上は明るい地に紺の文字。
 export function AuthLayout({ title, hero, tone = 'light', children }: { title: string; hero: ReactNode; tone?: 'photo' | 'light'; children: ReactNode }) {
   const body = (
@@ -48,13 +49,11 @@ export function AuthLayout({ title, hero, tone = 'light', children }: { title: s
   );
   if (tone === 'photo') {
     return (
-      <div className="min-h-dvh bg-line">
-        <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-canvas">
-          <header className="fl-stripes relative overflow-hidden bg-teal-dark [--stripe:rgb(0_0_0/0.14)] px-6 pt-10 pb-24 text-white">
-            <LoginBackdrop />
-            <div className="relative">{hero}</div>
-          </header>
-          <div className="relative z-10 mx-4 -mt-16 mb-8 flex flex-col gap-6 rounded-3xl border border-white/50 bg-surface/90 px-5 pt-6 pb-8 shadow-[0_12px_32px_rgb(0_0_0/0.18)] backdrop-blur-md">{body}</div>
+      <div className="min-h-dvh bg-line pc:py-6">
+        <main className="fl-stripes relative mx-auto flex min-h-dvh max-w-[430px] flex-col overflow-hidden bg-teal-dark [--stripe:rgb(0_0_0/0.14)] text-white pc:min-h-[calc(100dvh-48px)] pc:max-w-[1040px] pc:flex-row pc:items-end pc:rounded-3xl">
+          <LoginBackdrop />
+          <header className="relative px-6 pt-10 pb-10 pc:flex-1 pc:self-start pc:px-12 pc:pt-16">{hero}</header>
+          <div className="relative z-10 mx-3 mt-auto mb-3 flex flex-col gap-6 rounded-3xl border border-white/50 bg-surface/92 px-5 pt-6 pb-8 text-fg shadow-[0_12px_32px_rgb(0_0_0/0.25)] backdrop-blur-md pc:m-8 pc:w-[400px] pc:shrink-0">{body}</div>
         </main>
       </div>
     );

@@ -1,33 +1,27 @@
-// ログイン画面の上半分（案 R。Issue #473）。左上に白い印と FitLog、大見出し、仲間の頭文字の丸の重なり。
-// 背景の絵は LoginBackdrop が下に敷く（差し替え式）。数字や見本の枠は置かない
-const AVATARS = [
-  { initial: 'さ', tone: 'bg-teal-deep text-white' },
-  { initial: 'た', tone: 'bg-gold text-fg' },
-  { initial: 'み', tone: 'bg-coral text-fg' },
-  { initial: 'ゆ', tone: 'bg-grape-dark text-white' },
-] as const;
+import { Avatar } from '@/components/fitlog/avatar';
+import { Logo } from '@/components/fitlog/logo';
+import { DEMO_FRIENDS } from '@/lib/demo-friends';
 
+// ログイン画面の見出し（案 R＝D-023。02-10 C-06〜C-08）。左上にロゴ（登録と同じ部品・大きな字）、大見出し、仲間の見本のキャラの顔と名前。
+// 背景の絵は LoginBackdrop が全面に敷く（差し替え式）。数字や見本の枠は置かない。サブの一言は置かない（D-026）
 export function LoginHero() {
   return (
     <div data-testid="login-hero">
-      <div className="flex items-center gap-2 text-lg">
-        <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-white">
-          <span className="size-4 rounded-full bg-teal-dark" />
-        </span>
-        <span className="font-extrabold tracking-wider">FitLog</span>
-      </div>
-      <h1 className="mt-6 text-page-title leading-tight font-extrabold">
+      <Logo size={44} withName big className="gap-3 [text-shadow:0_2px_6px_rgb(0_0_0/0.4)]" />
+      <h1 className="mt-8 text-[2.25rem] leading-tight font-extrabold [text-shadow:0_2px_10px_rgb(0_0_0/0.5)] pc:text-5xl pc:leading-tight">
         今日の1回を、
         <br />
         <span className="text-gold">動画に</span>。
       </h1>
-      <div className="mt-5 flex -space-x-2" aria-hidden="true">
-        {AVATARS.map((a) => (
-          <span key={a.initial} className={`grid size-9 place-items-center rounded-full border-2 border-white text-sm font-extrabold ${a.tone}`}>
-            {a.initial}
-          </span>
+      {/* 仲間の見本（デモ仲間と同じ4人）。飾りなので読み上げない */}
+      <ul aria-hidden="true" data-testid="login-friends" className="mt-6 flex gap-3">
+        {DEMO_FRIENDS.map(({ item }) => (
+          <li key={item.author.id} className="flex flex-col items-center gap-1">
+            <Avatar avatar={item.author.avatar} size={44} className="ring-2 ring-white" />
+            <span className="text-note font-extrabold [text-shadow:0_1px_4px_rgb(0_0_0/0.6)]">{item.author.name}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

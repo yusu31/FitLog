@@ -246,8 +246,25 @@ describe('アプリの紹介（F8 → D1 で3行をやめた）', () => {
   });
 });
 
-// 案 R（Issue #473）: ログインの上半分は、白い印と FitLog・大見出し・仲間の頭文字の丸。背景の絵は差し替え式
+// 案 R（Issue #473）＋02-10 C-06〜C-08: ロゴ（登録と同じ部品）・大見出し・仲間の見本のキャラの顔と名前。背景の絵は全面で差し替え式
 describe('ログインの上半分（案 R）', () => {
+  it('C-07: ロゴはログインと登録で同じ部品（ダンベルの印＋大きな FitLog の字）', () => {
+    const login = render(<LoginForm />);
+    expect(within(screen.getByTestId('login-hero')).getByTestId('logo')).toBeInTheDocument();
+    expect(within(screen.getByTestId('login-hero')).getByTestId('logo-name')).toHaveTextContent('FitLog');
+    login.unmount();
+    render(<SignupForm />);
+    expect(within(screen.getByTestId('signup-hero')).getByTestId('logo-name')).toHaveTextContent('FitLog');
+  });
+
+  it('C-08: 仲間の見本は頭文字の丸でなく、キャラの顔と名前（デモ仲間と同じ4人）', () => {
+    render(<LoginForm />);
+    const friends = screen.getByTestId('login-friends');
+    expect(within(friends).getAllByTestId('avatar')).toHaveLength(4);
+    for (const name of ['さとう', 'たなか']) expect(friends).toHaveTextContent(name);
+    expect(friends).not.toHaveTextContent('さたみゆ');
+  });
+
   it('大見出しは「今日の1回を、動画に。」で、「動画に」だけが色付き', () => {
     render(<LoginForm />);
     const h1 = screen.getByRole('heading', { level: 1 });
