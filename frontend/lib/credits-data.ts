@@ -26,3 +26,11 @@ export const CREDIT_PARTS: { part: string; license: string; authors: string }[] 
   { part: 'hat/headband/thick/adult', license: 'OGA-BY 3.0+', authors: 'JaidynReiman' },
   { part: 'hat/headband/tied/adult', license: 'OGA-BY 3.0', authors: 'Nila122' },
 ];
+
+// キャラ以外の素材（02-10 G-05）。作者表示が条件でない物（Unlicense・パブリックドメイン）も、出どころが分かるように載せる
+export const OTHER_CREDITS: readonly { what: string; source: string; license: string; url: string }[] = [
+  { what: '種目の写真（開始・終了の姿勢）', source: 'yuhonas/free-exercise-db', license: 'Unlicense', url: 'https://github.com/yuhonas/free-exercise-db' },
+  { what: '地図（ランの道のり・日本縦断）', source: 'OpenFreeMap／© OpenMapTiles／© OpenStreetMap contributors／Natural Earth', license: 'ODbL（地図データ）・Natural Earth はパブリックドメイン', url: 'https://www.openstreetmap.org/copyright' },
+  { what: '数字の字', source: 'Barlow Condensed（Jeremy Tribby）', license: 'SIL Open Font License 1.1', url: 'https://github.com/jpt/barlow' },
+  { what: 'アイコン', source: 'Lucide', license: 'ISC License', url: 'https://lucide.dev/license' },
+];

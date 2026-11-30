@@ -4,7 +4,7 @@ import { buttonClass } from '@/components/fitlog/thick-button';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { AppShell } from '@/components/fitlog/app-shell';
-import { CREDIT_PARTS, CREDIT_SOURCE_URL } from '@/lib/credits-data';
+import { CREDIT_PARTS, CREDIT_SOURCE_URL, OTHER_CREDITS } from '@/lib/credits-data';
 import { useRequireSession } from '@/lib/use-require-session';
 
 // S-34 クレジット（docs/screen-design.md 1章・F-33）。キャラ素材（LPC）のライセンスが作者表示を求めるため、
@@ -54,6 +54,29 @@ export function CreditsView() {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* キャラ以外の素材（02-10 G-05）。上の部品の一覧（ul）と分けるため dl で並べる */}
+        <section aria-labelledby="credits-other" className="space-y-2">
+          <h2 id="credits-other" className="pb-2 text-note font-bold tracking-widest text-fg-subtle">
+            そのほかの素材
+          </h2>
+          <dl className="space-y-2">
+            {OTHER_CREDITS.map((c) => (
+              <div key={c.what} className="fl-slab px-4 py-2.5">
+                <dt className="text-sm font-extrabold">{c.what}</dt>
+                <dd className="text-note leading-relaxed">
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-bold break-all text-brand underline">
+                    {c.source}
+                  </a>
+                </dd>
+                <dd className="text-note font-bold text-fg-muted">{c.license}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="fl-slab px-4 py-2.5 text-note leading-relaxed">
+            運動場の背景は、このアプリのために描いたドット絵です。ログイン画面の背景は、作者が画像生成 AI で作った絵です。
+          </p>
         </section>
       </div>
     </AppShell>
