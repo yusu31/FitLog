@@ -124,3 +124,38 @@ describe('LoginBackdrop（場面のコマ撮り・Issue #485）', () => {
     expect(el).toHaveAttribute('data-frame', '0');
   });
 });
+
+// コマごとの長さ・往復（Issue #494）
+describe('LoginBackdrop（コマごとの長さと往復）', () => {
+  const SHOW = { src: '/login-bg/s-1.webp', frames: ['/login-bg/s-1.webp', '/login-bg/s-2.webp', '/login-bg/s-3.webp'], holds: [100, 200, 900], pingPong: true, loops: 1 };
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    stubImage('load');
+    stubReducedMotion(false);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('コマごとの長さで進み、最後のコマのあとは往復して戻る', async () => {
+    window.history.replaceState(null, '', '/login?bg=0');
+    render(<LoginBackdrop backgrounds={[SHOW, STILL]} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    const el = () => screen.getByTestId('login-backdrop');
+    expect(el()).toHaveAttribute('data-frame', '0');
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); }); // 0番を 100ms 見せた
+    expect(el()).toHaveAttribute('data-frame', '1');
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(el()).toHaveAttribute('data-frame', '2');
+    await act(async () => { await vi.advanceTimersByTimeAsync(899); }); // 山場はまだ長く見せている
+    expect(el()).toHaveAttribute('data-frame', '2');
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(el()).toHaveAttribute('data-frame', '1'); // 往復で戻る
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(el()).toHaveAttribute('data-frame', '0'); // 1周して最初へ
+  });
+});
+
