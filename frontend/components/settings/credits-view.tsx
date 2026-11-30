@@ -3,7 +3,7 @@
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { CREDIT_PARTS, CREDIT_SOURCE_URL } from '@/lib/credits-data';
 import { useRequireSession } from '@/lib/use-require-session';
 
@@ -12,7 +12,7 @@ import { useRequireSession } from '@/lib/use-require-session';
 export function CreditsView() {
   useRequireSession();
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
           href="/settings"
@@ -56,6 +56,6 @@ export function CreditsView() {
           </ul>
         </section>
       </div>
-    </FullScreen>
+    </AppShell>
   );
 }

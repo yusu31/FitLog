@@ -4,6 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { calls, installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
 import { CharaEditor, CharaPage } from './chara-editor';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('@/lib/use-require-session', () => ({ useRequireSession: () => ({ signedIn: true }) }));
 
 const MINE = { body: 'A', hair: 1, hairColor: 'brown', shirtColor: 'teal', pantsColor: 'navy', accessory: 'none' } as const;

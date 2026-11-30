@@ -111,7 +111,7 @@ describe('StatsPage（S-35 記録のまとめ）', () => {
     await user.click(await screen.findByRole('button', { name: '11/11 のまとめを開く' }));
     const summary = await screen.findByTestId('day-summary');
     expect(within(summary).getByRole('heading', { name: '11月11日（水）のまとめ' })).toBeInTheDocument();
-    expect(await within(summary).findByRole('link', { name: /スクワット/ })).toHaveAttribute('href', '/record-detail?id=r1&from=me');
+    expect(await within(summary).findByRole('link', { name: /スクワット/ })).toHaveAttribute('href', '/record-detail?id=r1&from=me&back=me');
     expect(within(summary).getByRole('link', { name: '筋トレを足す' })).toHaveAttribute('href', '/exercises?day=yesterday');
     expect(within(summary).getByRole('link', { name: 'ランを足す' })).toHaveAttribute('href', '/run?day=yesterday');
     await user.click(screen.getByRole('button', { name: '11/11 のまとめを開く' }));

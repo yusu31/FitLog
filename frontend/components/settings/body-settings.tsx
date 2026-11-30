@@ -2,6 +2,7 @@
 
 import { buttonClass } from '@/components/fitlog/thick-button';
 import Link from 'next/link';
+import { withBack } from '@/lib/back-target';
 import { ProfileForm } from '@/components/body/profile-form';
 import { useGetBody, useGetMyProfile } from '@/lib/api/generated';
 import { BODY_CONNECT_MESSAGES as M, BODY_MESSAGES } from '@/lib/body/body';
@@ -26,7 +27,7 @@ export function BodySettings() {
           <p className="font-extrabold">{BODY_MESSAGES.heightLabel}</p>
           <p className="fl-num text-lg">{data.heightCm === null ? '未入力' : `${data.heightCm}cm`}</p>
           {/* 身長の入力は「からだ」の画面だけ（体重と並べて入れる） */}
-          <Link href="/me/body" className={buttonClass({ variant: 'link' })}>
+          <Link href={withBack('/me/body', 'account')} className={buttonClass({ variant: 'link' })}>
             {M.heightLink}
           </Link>
         </div>
