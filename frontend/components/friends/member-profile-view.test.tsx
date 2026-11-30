@@ -9,6 +9,12 @@ vi.mock('@/lib/auth-client', () => ({
 
 import { MemberProfileView } from './member-profile-view';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 const AVATAR = { body: 'A', hair: 1, hairColor: 'brown', shirtColor: 'teal', pantsColor: 'navy' };
 const GROUP = {
   id: 'g1',
@@ -60,7 +66,7 @@ describe('MemberProfileView（仲間のプロフィール・02-9 ⑬）', () => 
     const list = await screen.findByRole('list', { name: 'はなこさんの足跡' });
     expect(list.querySelectorAll(':scope > li')).toHaveLength(1);
     expect(screen.queryByText(/kg|体重|BMI/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '仲間に戻る' })).toHaveAttribute('href', '/friends');
+    expect(screen.getByRole('link', { name: '仲間へ戻る' })).toHaveAttribute('href', '/friends');
   });
 
   it('足跡が無い仲間には「まだ足跡がありません」', async () => {

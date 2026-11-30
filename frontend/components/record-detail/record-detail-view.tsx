@@ -3,14 +3,14 @@
 import { ChevronLeft, Moon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ALL_BACK_KEYS, BACK_TARGETS, backTarget } from '@/lib/back-target';
 import { useState } from 'react';
-import { backTarget } from '@/lib/back-target';
 import { ghostLegend } from '@/lib/map/ghost-legend';
 import { RouteMap } from './route-map';
 import { SocialSection } from './social-section';
 import { VideoPlayer } from './video-player';
 import { ConfirmDialog } from '@/components/fitlog/confirm-dialog';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { sendErrorText } from '@/lib/api/api-error';
 import { useCreateExercise, useGetCalories, useGetCurrentGroup, useGetPrevious, useGetRecord, useListExercises, type RecordDetailResponse, type RecordedExercise } from '@/lib/api/generated';
@@ -59,7 +59,12 @@ export function RecordDetailView() {
 
   const { data, isPending, isError } = useGetRecord(id, { query: { enabled: signedIn && id !== '' } });
   // 戻り先は「来た所」（?back=）。無ければ自分の記録は自分へ、それ以外は仲間へ（N3。自分の記録か＝from=me とは別の値）
-  const back = backTarget(params.get('back'), ['friends', 'notifications'], mine ? { href: '/me', label: DETAIL_MESSAGES.backMe } : { href: '/friends', label: DETAIL_MESSAGES.backFriends });
+  // 02-10 R-NAV-2: 直接開いたときの親は、自分の記録＝記録タブ（したことを見る所）／仲間の記録＝ホーム（タイムライン）。
+  // 仲間のプロフィールから来たとき（back=member）は、その仲間のプロフィールへ戻す（id は by で運ぶ）
+  const back =
+    params.get('back') === 'member' && by !== ''
+      ? { href: `/member?id=${encodeURIComponent(by)}`, label: DETAIL_MESSAGES.backMember, tab: '/friends' as const }
+      : backTarget(params.get('back'), ALL_BACK_KEYS, mine ? BACK_TARGETS.log : BACK_TARGETS.home);
 
   function onDelete() {
     setConfirming(false);
@@ -88,30 +93,30 @@ export function RecordDetailView() {
 
   if (!signedIn || (id !== '' && isPending)) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <div aria-busy="true" aria-label="読み込み中" className="space-y-3 px-4 pt-4">
           <div className="h-9 w-40 animate-pulse rounded-lg bg-canvas" />
           <div className="h-24 animate-pulse rounded-fl bg-canvas" />
           <div className="h-24 animate-pulse rounded-fl bg-canvas" />
         </div>
-      </FullScreen>
+      </AppShell>
     );
   }
   if (removing) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <p role="status" className="px-4 pt-8 text-center font-bold text-fg-muted">
           {DETAIL_MESSAGES.removing}
         </p>
-      </FullScreen>
+      </AppShell>
     );
   }
   // id が無い・存在しない・他人（別グループ）の記録は、どれも同じ 404（存在を教えない）
   if (id === '' || data?.status === 404) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 pb-16 text-center">
           <h1 className="text-page-title font-extrabold">{DETAIL_MESSAGES.notFoundTitle}</h1>
@@ -120,23 +125,23 @@ export function RecordDetailView() {
             {back.label}
           </Link>
         </div>
-      </FullScreen>
+      </AppShell>
     );
   }
   if (isError || !data || data.status !== 200) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <p role="alert" className="mx-4 mt-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
           {DETAIL_MESSAGES.loadFailed}
         </p>
-      </FullScreen>
+      </AppShell>
     );
   }
 
   const record = data.data;
   return (
-    <FullScreen>
+    <AppShell tab={back.tab}>
       {header}
       <div className="flex-1 space-y-4 px-4 pt-2 pb-8">
         <Heading record={record} mine={mine} by={by} />
@@ -180,7 +185,7 @@ export function RecordDetailView() {
         onConfirm={onDelete}
         onCancel={() => setConfirming(false)}
       />
-    </FullScreen>
+    </AppShell>
   );
 }
 

@@ -41,6 +41,13 @@ describe('TabBar（下のタブ）', () => {
     expect(screen.getByRole('link', { name: '自分' })).not.toHaveAttribute('aria-current');
   });
 
+  it('詳細画面（タブの下でない URL）は、渡された親のタブを選択中にする（02-10 R-NAV-3）', () => {
+    pathname = '/record-detail/';
+    render(<TabBar activeTab="/home" />);
+    expect(screen.getByRole('link', { name: 'ホーム' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: '仲間' })).not.toHaveAttribute('aria-current');
+  });
+
   it('中央の ● を押すと扇が開き、行き先は筋トレ・ラン・おやすみ（撮影も）。もう一度押すと閉じる（動きは start-fan.test.tsx）', async () => {
     pathname = '/log/';
     const user = userEvent.setup();

@@ -41,7 +41,8 @@ export function GroupBand({ group, withInvite = true }: { group: GroupDetailResp
 }
 
 // メンバーの一覧（参加した順）。自分には「あなた」を付ける
-export function MemberList({ group }: { group: GroupDetailResponse }) {
+// back: プロフィールから「＜」で戻る先。仲間タブ（既定）か、グループの設定（02-10 R-NAV-2）
+export function MemberList({ group, back = 'friends' }: { group: GroupDetailResponse; back?: 'friends' | 'group' }) {
   const { data: session } = useAppSession();
   const me = session?.user.id;
 
@@ -54,7 +55,7 @@ export function MemberList({ group }: { group: GroupDetailResponse }) {
       <ul aria-labelledby="members-heading" className="space-y-2">
         {group.members.map((m) => (
           <li key={m.id} className="fl-slab flex min-h-14 items-center gap-3 p-2.5">
-            <Link href={`/member?id=${encodeURIComponent(m.id)}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
+            <Link href={withBack(`/member?id=${encodeURIComponent(m.id)}`, back)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
               <Avatar avatar={m.avatar} size={44} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-extrabold">{m.name}</p>

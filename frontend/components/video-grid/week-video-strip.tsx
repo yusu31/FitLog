@@ -28,7 +28,7 @@ function WeekBody({ week, onOpen }: { week: VideoWeekResponse; onOpen: (href: st
     const v = week.items.find((x) => x.id === id);
     if (!v) return undefined;
     const rid = encodeURIComponent(v.recordId);
-    return v.mine ? `/record-detail?id=${rid}&from=me` : `/record-detail?id=${rid}&by=${encodeURIComponent(v.author.id)}`;
+    return v.mine ? `/record-detail?id=${rid}&from=me&back=home` : `/record-detail?id=${rid}&by=${encodeURIComponent(v.author.id)}&back=home`;
   };
   const hasOthers = week.items.some((v) => !v.mine);
   return (

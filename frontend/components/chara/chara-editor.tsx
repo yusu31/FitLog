@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type KeyboardEvent } from 'react';
 import { Chara } from '@/components/fitlog/chara';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { POSES, type PoseKey } from '@/components/fitlog/sprite';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { getGetMyAvatarQueryKey, useGetMyAvatar, useSetMyAvatar } from '@/lib/api/generated';
@@ -174,9 +174,9 @@ export function CharaPage() {
   const avatar = useGetMyAvatar();
   const mine = avatar.data?.status === 200 ? normalizeChara(avatar.data.data) : null;
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
-        <Link href="/me" aria-label={CHARA_MESSAGES.back} className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+        <Link href="/me/profile" aria-label={CHARA_MESSAGES.back} className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
         <h1 className="text-page-title font-extrabold">{CHARA_MESSAGES.title}</h1>
@@ -188,6 +188,6 @@ export function CharaPage() {
           {avatar.isError || (avatar.data && avatar.data.status !== 200) ? CHARA_MESSAGES.loadFailed : CHARA_MESSAGES.loading}
         </p>
       )}
-    </FullScreen>
+    </AppShell>
   );
 }

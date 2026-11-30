@@ -18,6 +18,8 @@ const VIEWPORTS = [
   { id: '844x390', width: 844, height: 390, dsf: 1 },
   { id: '195x422-x2', width: 195, height: 422, dsf: 2 }, // 390 幅の 200% 拡大に相当（WCAG 1.4.4）
   { id: '320x568', width: 320, height: 568, dsf: 1 }, // 1.4.10 リフロー
+  // 02-10 S3: PC（左のメニュー・中央・右の仲間の3列）。PC とスマホで中身と動きが同じかを並べて見る
+  { id: '1280x800', width: 1280, height: 800, dsf: 1 },
 ] as const;
 
 type Shot = { name: string; path: string; prepare?: (page: Page) => Promise<void> };
@@ -65,6 +67,15 @@ const SCREENS: Shot[] = [
     prepare: async (page) => {
       await page.getByRole('button', { name: 'START 記録を始める' }).click();
       await page.waitForTimeout(400);
+    },
+  },
+  {
+    // 仲間のプロフィール（02-10: 詳細画面にも下のタブ・PC の3列が出るか）
+    name: 'member',
+    path: '/friends/',
+    prepare: async (page) => {
+      await page.getByRole('link', { name: /さんのプロフィール$/ }).first().click();
+      await page.waitForURL(/\/member/);
     },
   },
   {
@@ -175,7 +186,7 @@ for (const state of ['active', 'new'] as const) {
       if (!res.ok()) throw new Error(`login 失敗: ${res.status()}`);
       for (const shot of SCREENS) {
         // 記録・詳細・結果シートは new 状態では道が無い（いつものメニュー・仲間なし）ので対象外（待ち続けて時間切れになるため）
-        if (state === 'new' && ['record', 'record-detail', 'record-result-sheet'].includes(shot.name)) continue;
+        if (state === 'new' && ['record', 'record-detail', 'record-result-sheet', 'member'].includes(shot.name)) continue;
         await shoot(shot);
       }
       await ctx.close();
