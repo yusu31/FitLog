@@ -8,7 +8,7 @@ export function LoginHero() {
   return (
     <div data-testid="login-hero">
       <Logo size={44} withName big className="gap-3 [text-shadow:0_2px_6px_rgb(0_0_0/0.4)]" />
-      <h1 className="mt-8 text-[2.25rem] leading-tight font-extrabold [text-shadow:0_2px_10px_rgb(0_0_0/0.5)] pc:text-5xl pc:leading-tight">
+      <h1 className="mt-8 text-page-title leading-tight font-extrabold [text-shadow:0_2px_10px_rgb(0_0_0/0.5)]">
         今日の1回を、
         <br />
         <span className="text-gold">動画に</span>。
