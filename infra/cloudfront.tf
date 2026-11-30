@@ -46,6 +46,27 @@ resource "aws_cloudfront_function" "index_html" {
 resource "aws_cloudfront_response_headers_policy" "service_worker" {
   name = "${var.name_prefix}-service-worker"
 
+  # 下の security と同じ守りのヘッダ（1つの振る舞いには1つのポリシーしか付けられないため、ここにも書く）
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      include_subdomains         = false
+      preload                    = false
+      override                   = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      frame_option = "DENY"
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+  }
+
   custom_headers_config {
     items {
       header   = "Service-Worker-Allowed"
@@ -56,6 +77,36 @@ resource "aws_cloudfront_response_headers_policy" "service_worker" {
       header   = "Cache-Control"
       value    = "no-cache"
       override = true
+    }
+  }
+}
+
+# 画面と API の応答に付ける守りのヘッダ（02-10 G-06）。料金はかからない。
+# ① HSTS … 一度開いた端末は、次から http でなく https だけで開く（1年）。cloudfront.net の他の名前には及ばないよう include_subdomains は付けない
+# ② nosniff … ファイルの種類を推測させない（画像のふりをしたスクリプトを動かさない）
+# ③ DENY … 他のサイトの枠（iframe）の中に表示させない（クリックの乗っ取りを防ぐ）
+# ④ Referrer-Policy … 外のサイトへ移るとき、URL の道のり（?token= など）を渡さない
+# CSP は入れない: 地図（MapLibre の worker・OpenFreeMap）・動画（blob:）・Service Worker と食い違うと画面が壊れるため。入れるなら Report-Only で測ってから
+resource "aws_cloudfront_response_headers_policy" "security" {
+  name = "${var.name_prefix}-security"
+
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      include_subdomains         = false
+      preload                    = false
+      override                   = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      frame_option = "DENY"
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
     }
   }
 }
@@ -93,12 +144,13 @@ resource "aws_cloudfront_distribution" "main" {
 
   # 画面・地図: キャッシュする（ファイル名にハッシュが付く静的ファイルが中心）
   default_cache_behavior {
-    target_origin_id       = "site"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
-    cached_methods         = ["GET", "HEAD"]
-    cache_policy_id        = data.aws_cloudfront_cache_policy.optimized.id
-    compress               = true
+    target_origin_id           = "site"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.optimized.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+    compress                   = true
 
     function_association {
       event_type   = "viewer-request"
@@ -120,14 +172,15 @@ resource "aws_cloudfront_distribution" "main" {
 
   # API: キャッシュしない。GET/POST/PATCH/DELETE をすべて通す（公開の第1段で PATCH・DELETE が通るか確かめる。infrastructure.md 3.2章）
   ordered_cache_behavior {
-    path_pattern             = "/api/*"
-    target_origin_id         = "api"
-    viewer_protocol_policy   = "redirect-to-https"
-    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
-    cached_methods           = ["GET", "HEAD"]
-    cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
-    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
-    compress                 = true
+    path_pattern               = "/api/*"
+    target_origin_id           = "api"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+    compress                   = true
   }
 
   restrictions {
