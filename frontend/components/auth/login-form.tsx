@@ -56,10 +56,10 @@ export function LoginForm() {
           <Input className="h-12 text-base" id="email" name="email" type="email" autoComplete="email" required />
         </div>
         <PasswordField label="パスワード" autoComplete="current-password" />
-        {/* A01-6・D1: 再設定の機能は作らない（要件 4.3）。小さな「忘れたときは？」を開くと、管理者への連絡を案内する */}
+        {/* A01-6・D1: 再設定の機能は作らない（要件 4.3）。「パスワードを忘れたとき」を開くと（02-10 E-003: 何を忘れたかを書く）、管理者への連絡を案内する */}
         <details className="-mt-2 text-sm text-fg-subtle">
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-brand underline outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
-            忘れたときは？
+            パスワードを忘れたとき
           </summary>
           <p>パスワードの再設定の機能はありません。グループの管理者に連絡してください</p>
         </details>
