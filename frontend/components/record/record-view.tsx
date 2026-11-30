@@ -445,8 +445,9 @@ export function RecordView() {
             >
               次の種目へ
             </Link>
-            <Link href={closeHref} className={`${SUB_BUTTON} flex-1`}>
-              <Moon aria-hidden className="size-5" />
+            {/* 02-10 E-024: 390 幅で「今日はここ／まで」と折れていた。幅が狭いときは月の絵を外し、折れるときも語の切れ目で */}
+            <Link href={closeHref} className={`${SUB_BUTTON} flex-1 [word-break:auto-phrase]`}>
+              <Moon aria-hidden className="size-5 max-[429px]:hidden" />
               {RECORD_MESSAGES.stop}
             </Link>
             {(day === 'today' || canFilm) && (
