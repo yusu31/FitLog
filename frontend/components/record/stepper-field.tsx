@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { cn } from 'cn';
 
 const roundButton = cn(
-  'flex size-14 shrink-0 items-center justify-center rounded-full bg-line text-fg outline-none',
+  // 狭い画面（240px 未満＝390幅の200%拡大）は 44px（タップ領域の基準は保つ）。56px のままだと数字が切れる（02-10 E-026）
+  'flex size-14 shrink-0 items-center justify-center rounded-full bg-line text-fg outline-none max-[239px]:size-11',
   'shadow-[0_4px_0_var(--color-line-dark)] transition-[transform,box-shadow] duration-75',
   'active:translate-y-1 active:shadow-none focus-visible:ring-4 focus-visible:ring-teal/40',
   'disabled:opacity-50 motion-reduce:transition-none',
@@ -51,7 +52,7 @@ export function StepperField({
   const [typing, setTyping] = useState<string | null>(null);
   return (
     <div className="space-y-2">
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex items-center justify-between gap-2 max-[239px]:gap-1">
       <button type="button" className={roundButton} aria-label={`${label === '回数' ? '回数を 1回' : `重量を ${stepLabel}`} へらす`} onClick={() => onStep(-1)}>
         <Minus aria-hidden className="size-6" />
       </button>
@@ -75,7 +76,7 @@ export function StepperField({
             setTyping(null);
           }}
           className={cn(
-            'fl-num field-sizing-content max-w-[9ch] min-w-[3ch] rounded-lg border-b-4 border-dashed border-line-dark bg-canvas text-center text-[56px] leading-none outline-none',
+            'fl-num field-sizing-content max-w-[9ch] min-w-[3ch] rounded-lg border-b-4 border-dashed border-line-dark bg-canvas text-center text-[56px] leading-none outline-none max-[239px]:text-[36px]',
             'focus-visible:ring-4 focus-visible:ring-teal/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
             color ?? 'text-fg',
           )}

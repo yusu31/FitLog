@@ -154,6 +154,14 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       expect(screen.getByText('いま 1セット目')).toBeInTheDocument();
     });
 
+    it('02-10 E-026: 狭い画面（240px 未満＝200%拡大）では数字・丸ボタンを小さくし、種目名は途中で折り返す（数字が切れない）', async () => {
+      renderView();
+      await ready();
+      expect(weight()).toHaveClass('max-[239px]:text-[36px]');
+      expect(screen.getAllByRole('button', { name: /^重量を .* へらす$/ })[0]).toHaveClass('max-[239px]:size-11');
+      expect(screen.getByRole('heading', { level: 1 })).toHaveClass('[overflow-wrap:anywhere]');
+    });
+
     it('D3-6 前回のバーは「前回 40kg × 10回 → 今回 40kg × 10回」の1行（3行にしない）', async () => {
       renderView();
       await ready();
