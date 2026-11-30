@@ -31,20 +31,13 @@ resource "aws_cloudfront_origin_access_control" "lambda" {
   signing_protocol                  = "sigv4"
 }
 
-# /records/ のように末尾が / のパスに index.html を付ける（S3 を OAC で読むと自動では読み替わらないため。infrastructure.md 2.1章）
+# 画面のパスに index.html を付け、知らないパスは 404.html にする（S3 を OAC で読むと自動では読み替わらないため。infrastructure.md 2.1章）。
+# 本体は functions/index-html.js（画面の一覧と同じかを frontend/app/routes-in-sync.test.ts が確かめる。02-10 C-05）
 resource "aws_cloudfront_function" "index_html" {
   name    = "${var.name_prefix}-index-html"
   runtime = "cloudfront-js-2.0"
   publish = true
-  code    = <<-JS
-    function handler(event) {
-      var request = event.request;
-      if (request.uri.endsWith('/')) {
-        request.uri += 'index.html';
-      }
-      return request;
-    }
-  JS
+  code    = file("${path.module}/functions/index-html.js")
 }
 
 # Service Worker のファイル（/serwist/sw.js）に付けるヘッダー。
