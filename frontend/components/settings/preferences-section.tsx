@@ -49,7 +49,7 @@ export function PreferencesSection() {
           通知
         </h2>
         {/* 02-10 C-16: スマホへの通知（Web Push）はまだ無い。スイッチが効くのはアプリの中のおしらせだけだと、いつも見える所に書く。「準備中」の語は使わない（U14） */}
-        <p data-testid="notify-scope" className="px-1 text-note font-bold text-fg-muted">
+        <p data-testid="notify-scope" className="px-1 text-note font-bold text-fg-muted [word-break:auto-phrase]">
           いまはアプリの中のおしらせだけです。スマホには、まだ届きません
         </p>
         <ul className="fl-slab divide-y divide-line px-4">
