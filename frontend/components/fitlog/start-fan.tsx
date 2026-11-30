@@ -143,16 +143,21 @@ export function StartFan() {
           const common = {
             'data-fan-item': it.id,
             'data-hot': hot === it.id,
+            // 名前はスマホ用（タイルの中）と PC 用（右）の2か所に書くので、読み上げの名前はここで1つにする
+            'aria-label': it.label,
             tabIndex: open ? 0 : -1,
-            className: 'fan-item rounded-fl text-center outline-none focus-visible:ring-4 focus-visible:ring-teal/40',
+            // 02-10 C-04: リンクもボタンも指のカーソル（button は既定で矢印になるため明示）
+            className: 'fan-item cursor-pointer rounded-fl text-center outline-none focus-visible:ring-4 focus-visible:ring-teal/40',
             style: { ['--cx' as string]: it.cx, ['--cy' as string]: it.cy, ['--i' as string]: i },
           };
           const face = (
             <>
-              <span className="fan-tile flex size-13 items-center justify-center rounded-2xl border-2 border-line-dark bg-surface shadow-md max-[239px]:size-10">
-                <PixelIcon name={it.icon} accent={it.accent} size={34} className="max-[239px]:size-6" />
+              {/* 02-10 C-04: 名前はタイルの中（アイコンの下）。白い札を別に浮かせない。PC は横並びなので、名前はタイルの右に出す */}
+              <span className="fan-tile flex size-14 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-line-dark bg-surface shadow-md max-[239px]:size-11 pc:size-12">
+                <PixelIcon name={it.icon} accent={it.accent} size={28} className="max-[239px]:size-5" />
+                <span aria-hidden className="text-note leading-none font-extrabold text-fg max-[239px]:hidden pc:hidden">{it.label}</span>
               </span>
-              <span className="rounded-full bg-surface px-2 text-note font-extrabold text-fg shadow-sm max-[239px]:px-1 pc:rounded-none pc:bg-transparent pc:text-sm pc:shadow-none">{it.label}</span>
+              <span aria-hidden className="hidden text-sm font-extrabold text-fg pc:inline">{it.label}</span>
             </>
           );
           return it.href ? (

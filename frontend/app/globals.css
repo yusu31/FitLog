@@ -372,6 +372,12 @@ body {
 .fan-tile {
   transition: transform 0.12s;
 }
+/* 02-10 C-04: マウスを載せたら少し大きく（押せることを伝える）。指の端末（hover が無い）では出さない */
+@media (hover: hover) {
+  .fan-item:hover .fan-tile {
+    transform: scale(1.08);
+  }
+}
 @media (min-width: 1024px) {
   .fan-item {
     left: 0;
