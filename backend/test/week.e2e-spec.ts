@@ -59,7 +59,7 @@ describe('今週の7マス（結合: 本物の PostgreSQL・better-auth）', () 
     const today = jst();
     const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
     const monday = jst(-((dow + 6) % 7));
-    await record(cookie, 'workout', `${monday}T03:00:00.000Z`); // 今週の月曜の正午（日本時間12:00）
+    await record(cookie, 'workout', new Date(Date.parse(`${monday}T00:00:00+09:00`) + 60_000).toISOString()); // 今週の月曜の日本時間 0:01（月曜の正午前に走らせても未来の記録にならない）
     const res = await week(cookie, today).expect(200);
     const days = res.body.days as Day[];
     for (const d of days) {

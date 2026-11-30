@@ -591,7 +591,7 @@ describe('B05 仲間タブの改善', () => {
   });
 
   it('D7-6: 週が変わるところにだけ小さな区切りを入れる（今週→先週→もっと前）', async () => {
-    const lastWeek = toLocalDate(new Date(Date.now() - 8 * 86400_000));
+    const lastWeek = toLocalDate(new Date(Date.now() - 7 * 86400_000)); // 7日前は、どの曜日でも必ず先週（8日前は月曜に先々週になる）
     const older = toLocalDate(new Date(Date.now() - 22 * 86400_000));
     replies['GET /api/feed'] = [
       {
@@ -619,7 +619,7 @@ describe('B05 仲間タブの改善', () => {
   });
 
   it('D7-6: 区切りは続きのページをまたいでも入る（前のページの最後の足跡と比べる）', async () => {
-    const lastWeek = toLocalDate(new Date(Date.now() - 8 * 86400_000));
+    const lastWeek = toLocalDate(new Date(Date.now() - 7 * 86400_000)); // 7日前は、どの曜日でも必ず先週（8日前は月曜に先々週になる）
     replies['GET /api/feed'] = [
       { status: 200, body: feed({ nextCursor: 'CUR2' }) },
       { status: 200, body: feed({ items: [item({ id: 'p2', localDate: lastWeek, exerciseNames: ['デッドリフト'] })], nextCursor: null }) },
