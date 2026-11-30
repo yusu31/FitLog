@@ -157,22 +157,25 @@ describe('SettingsView（S-31 設定）', () => {
     expect(screen.getByRole('link', { name: /クレジット/ })).toHaveAttribute('href', '/settings/credits');
   });
 
-  // L19: ログアウトと退会は「アカウント」の節に置く（一番下までスクロールしなくても見つかる）
-  it('「アカウント」の節に、アカウントの設定・ログアウト・退会を、この順で置く', () => {
+  // L19: ログアウトと退会の入口は「アカウント」の節に置き、上の方で見つかるようにする（02-10 C-09: 退会の操作はアカウントの設定の中＝D-156）
+  it('「アカウント」の節に、アカウントの設定（退会の入口と分かる補足つき）・ログアウトを、この順で置く', () => {
     renderView();
     const section = screen.getByRole('region', { name: 'アカウント' });
-    const link = within(section).getByRole('link', { name: 'アカウントの設定' });
+    const link = within(section).getByRole('link', { name: /アカウントの設定/ });
+    expect(link).toHaveAttribute('href', '/settings/account');
+    expect(link).toHaveTextContent('退会');
     const logout = within(section).getByRole('button', { name: 'ログアウト' });
-    const del = within(section).getByRole('button', { name: '退会の手続きへ' });
     expect(link.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(logout.compareDocumentPosition(del) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 退会の操作そのものは設定の一番上の画面には置かない
+    expect(screen.queryByRole('button', { name: '退会の手続きへ' })).not.toBeInTheDocument();
   });
 
-  it('ログアウトと退会は、書き出し・ホーム画面に追加より上にある', () => {
+  it('アカウント（ログアウト）は、仲間・表示・書き出し・ホーム画面に追加より上にある', () => {
     renderView();
-    const del = screen.getByRole('button', { name: '退会の手続きへ' });
-    const exportButton = screen.getByRole('button', { name: /記録を書き出す（CSV）/ });
-    expect(del.compareDocumentPosition(exportButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const logout = screen.getByRole('button', { name: 'ログアウト' });
+    for (const later of [screen.getByRole('region', { name: '仲間' }), screen.getByRole('button', { name: /記録を書き出す（CSV）/ })]) {
+      expect(logout.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
   });
 
   it('ヘルプ・使い方は /settings/help へのリンク', () => {
