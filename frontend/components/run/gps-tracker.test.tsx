@@ -100,10 +100,12 @@ describe('GpsTracker（GPS で記録する・Web 版）', () => {
       expect(screen.getByTestId('gps-before-start')).toHaveTextContent(GPS_MESSAGES.beforeStartIosWeb);
     });
 
-    it('Android のブラウザ: 画面を点けたままに、ポケットに入れるならアプリで', () => {
+    it('Android のブラウザ: 画面を点けたままにする。消えると止まると伝える（配っていないアプリは勧めない）', () => {
       stubBrowser({ userAgent: ANDROID_UA });
       setup();
       expect(screen.getByTestId('gps-before-start')).toHaveTextContent(GPS_MESSAGES.beforeStartAndroidWeb);
+      expect(screen.getByTestId('gps-before-start')).toHaveTextContent('画面が消えると、記録が止まります');
+      expect(screen.getByTestId('gps-before-start')).not.toHaveTextContent('アプリ');
     });
 
     it('START を押して記録が始まったら、この1行は消える（記録中の画面は変えない）', async () => {
