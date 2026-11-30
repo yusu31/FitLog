@@ -76,6 +76,8 @@ const PUBLIC: Shot[] = [
   { name: 'invite-invalid', path: '/invite/?token=invalid' },
   { name: 'terms', path: '/terms/' },
   { name: 'privacy', path: '/privacy/' },
+  // 02-10 C-05: 存在しない URL（404 の画面）
+  { name: 'not-found', path: '/no-such-page/' },
 ];
 
 // 見えている要素の style・位置・大きさを集める（ブラウザ内で実行）
