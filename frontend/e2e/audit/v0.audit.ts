@@ -154,7 +154,7 @@ test('A09-5 グループを作った直後の足跡（グループなしの人�
   await settle(page);
   await shot(page, 'A09-5_before-create');
   await page.getByRole('button', { name: /グループを作る/ }).or(page.getByRole('link', { name: /グループを作る/ })).first().click();
-  await page.getByLabel('グループ名').fill('V0げんてい');
+  await page.getByLabel('ミッション名').fill('V0げんてい');
   await page.getByRole('button', { name: '作る' }).click();
   await settle(page);
   await page.waitForTimeout(1500);

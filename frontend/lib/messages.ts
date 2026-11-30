@@ -77,9 +77,9 @@ export const DEMO_FRIENDS_MESSAGES = {
   label: '仲間の見本',
   title: '仲間がいると、こう見えます（見本）',
   lead: 'この4人は見本です。招待すると、本物の仲間の足跡がここに流れます',
-  toggleLabel: 'デモ仲間',
-  toggleOn: '有り',
-  toggleOff: '無し',
+  // 押すと何が起きるかを書く（02-10 C-15。「デモ」はデモアカウントと紛れるので使わない）
+  toggleShow: '仲間の見本を出す',
+  toggleHide: '仲間の見本を消す',
   tag: '見本',
   listLabel: '見本の仲間の足跡',
 } as const;
@@ -94,7 +94,7 @@ export const PHONE_VIEW_MESSAGES = {
 // グループまわり（S-20・S-32。features.md 2.1〜2.2）。本人の落ち度ではないこと（満員・期限切れ・すでに所属）は、
 // 事実と次にできることだけを短く書く。「失敗」は禁止語（forbidden-words.ts）なので使わない
 export const GROUP_MESSAGES = {
-  nameLength: 'グループ名は1〜20字で入れてください',
+  nameLength: 'ミッション名は1〜20字で入れてください',
   network: '通信できませんでした。電波の良い所でもう一度お試しください',
   loadFailed: '読み込めませんでした。電波の良い所で開き直してください',
   createFailed: 'グループを作れませんでした。少し待って、もう一度お試しください',

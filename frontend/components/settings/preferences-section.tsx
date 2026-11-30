@@ -48,6 +48,10 @@ export function PreferencesSection() {
         <h2 id="prefs-notify" className="text-note font-bold tracking-widest text-fg-subtle">
           通知
         </h2>
+        {/* 02-10 C-16: スマホへの通知（Web Push）はまだ無い。スイッチが効くのはアプリの中のおしらせだけだと、いつも見える所に書く。「準備中」の語は使わない（U14） */}
+        <p data-testid="notify-scope" className="px-1 text-note font-bold text-fg-muted [word-break:auto-phrase]">
+          いまはアプリの中のおしらせだけです。スマホには、まだ届きません
+        </p>
         <ul className="fl-slab divide-y divide-line px-4">
           {NOTIFY_OPTIONS.map(({ kind, label }) => (
             <li key={kind} className="flex min-h-14 items-center justify-between gap-3">

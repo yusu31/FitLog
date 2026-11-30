@@ -414,7 +414,7 @@ function Stamps({ data }: { data: StatsResponse }) {
   return (
     <section aria-labelledby="stats-stamps" className="fl-slab px-4 py-3">
       <h2 id="stats-stamps" className="text-sm font-extrabold text-fg-muted">
-        スタンプ帳
+        メダル帳
       </h2>
       {recent.length > 0 && (
         <div data-testid="recent-stamps" className="mt-2 rounded-lg bg-canvas px-2 py-2">
