@@ -259,6 +259,14 @@ export const runSavedMessage = (distanceM: number, durationS: number): string =>
   `${formatDistance(distanceM)} を ${formatDuration(durationS)} で。${RUN_MESSAGES.tail}`;
 
 // 記録の詳細（S-21）。読み込めない・見つからないときも責めない。スタンプ・コメント・動画・ルートは 02-4
+// 404・エラーの画面（02-10 C-05）。責めない・次の一手を出す
+export const PROBLEM_MESSAGES = {
+  notFound: { title: 'ページが見つかりません', body: 'URL が変わったか、なくなったようです。ホームから開き直してください。' },
+  error: { title: 'うまく表示できませんでした', body: '記録は消えていません。もう一度ためすか、ホームから開き直してください。' },
+  retry: 'もう一度ためす',
+  home: 'ホームへ',
+} as const;
+
 export const DETAIL_MESSAGES = {
   kindWorkout: '筋トレ',
   kindRun: 'ラン',
