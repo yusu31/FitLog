@@ -32,7 +32,7 @@ describe('BodySettings（設定の身長・プロフィール）', () => {
     expect(await screen.findByText('170cm')).toBeInTheDocument();
     expect(screen.queryByLabelText('身長（cm）')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '身長を保存する' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '「からだ」で変える' })).toHaveAttribute('href', '/me/body');
+    expect(screen.getByRole('link', { name: '「からだ」で変える' })).toHaveAttribute('href', '/me/body?back=account');
   });
 
   it('身長が未入力なら「未入力」と出す', async () => {

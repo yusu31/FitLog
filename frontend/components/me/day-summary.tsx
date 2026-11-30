@@ -34,7 +34,7 @@ export function DaySummary({ date, status, today }: { date: string; status: Cell
             return (
               <li key={r.id}>
                 <Link
-                  href={`/record-detail?id=${encodeURIComponent(r.id)}&from=me`}
+                  href={`/record-detail?id=${encodeURIComponent(r.id)}&from=me&back=me`}
                   className="flex min-h-11 items-center gap-2 rounded-fl bg-surface px-3 outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
                 >
                   {r.kind === 'rest' && <Moon aria-hidden className="size-4 shrink-0 text-grape-dark" />}

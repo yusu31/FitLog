@@ -26,7 +26,8 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 // 1分ごとに取り直す（画面に戻ったときも取り直す。TanStack Query の既定）。失敗しても点を出さないだけで、タブは使える
 const UNREAD_REFRESH_MS = 60_000;
 
-export function TabBar({ signedIn = false }: { signedIn?: boolean }) {
+// activeTab: 詳細画面（タブの下の画面でない所）で、どのタブを選択中にするか（02-10 R-NAV-3）。無ければ URL で決める
+export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; activeTab?: string }) {
   const pathname = usePathname() ?? '';
   const unread = useGetFeedUnread({ query: { enabled: signedIn, staleTime: UNREAD_REFRESH_MS, refetchInterval: UNREAD_REFRESH_MS, retry: false } });
   const hasNew = unread.data?.status === 200 && unread.data.data.hasNew;
@@ -38,7 +39,7 @@ export function TabBar({ signedIn = false }: { signedIn?: boolean }) {
     <nav aria-label="メイン" className="fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:h-dvh pc:w-56 pc:shrink-0 pc:translate-x-0 pc:self-start pc:border-t-0 pc:bg-transparent">
       <ul className="flex justify-around px-3 pt-1.5 max-[239px]:px-1 pb-[max(10px,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(4px,env(safe-area-inset-bottom))] pc:flex-col pc:justify-start pc:gap-2 pc:px-2 pc:pt-6">
         {TABS.map(({ href, label, Icon }, index) => {
-          const active = isActive(pathname, href);
+          const active = activeTab ? activeTab === href : isActive(pathname, href);
           const dot = href === '/home' && hasNew && !active;
           return (
             <Fragment key={href}>

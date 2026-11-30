@@ -3,7 +3,7 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { GPS_NOTICE_SEEN_KEY } from '@/lib/gps/device';
 import { useRequireSession } from '@/lib/use-require-session';
@@ -41,7 +41,7 @@ export function HelpView() {
   }
 
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
           href="/settings"
@@ -85,6 +85,6 @@ export function HelpView() {
           )}
         </section>
       </div>
-    </FullScreen>
+    </AppShell>
   );
 }
