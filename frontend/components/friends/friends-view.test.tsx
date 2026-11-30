@@ -184,7 +184,8 @@ describe('FriendsView（S-20 仲間）', () => {
     });
 
     // T-PEER-06（N6）: 仲間が自分1人の間だけ、仲間タブの上に招待のカードを出す（境界: 1人／2人）
-    it('自分1人のときは「なかまを まねく」を出し、2人以上なら出さない', async () => {
+    // 02-10 E-043: 仲間タブ＝メンバーと招待。2人以上でも、招待はメンバー一覧の下の招待パネル（小さいリンクにしない）
+    it('自分1人でも2人以上でも、「招待リンクを作る」を出す', async () => {
       replies['GET /api/groups/current'] = [{ status: 200, body: { ...GROUP, members: [GROUP.members[0]] } }];
       const { unmount } = renderView();
       expect(await screen.findByRole('button', { name: '招待リンクを作る' })).toBeInTheDocument();
@@ -193,6 +194,14 @@ describe('FriendsView（S-20 仲間）', () => {
       replies['GET /api/groups/current'] = [{ status: 200, body: GROUP }];
       renderView();
       await screen.findByRole('heading', { name: '朝トレ部' });
+      expect(screen.getByRole('button', { name: '招待リンクを作る' })).toBeInTheDocument();
+    });
+
+    it('満員（5人）なら、招待パネルは「満員です」', async () => {
+      const m = GROUP.members[0];
+      replies['GET /api/groups/current'] = [{ status: 200, body: { ...GROUP, members: [0, 1, 2, 3, 4].map((i) => ({ ...m, id: `u${i}`, name: `人${i}` })) } }];
+      renderView();
+      expect(await screen.findByText('満員です（5人まで）')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '招待リンクを作る' })).not.toBeInTheDocument();
     });
 
@@ -210,13 +219,13 @@ describe('FriendsView（S-20 仲間）', () => {
       renderView();
       await screen.findByRole('heading', { name: '朝トレ部' });
       expect(screen.queryByText('仲間がいると、続きます')).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: '招待' })).toHaveAttribute('href', '/settings/group?back=friends');
+      // 帯の小さい「招待」リンクは出さない（入口は招待パネル1つ。02-10 E-043）
+      expect(screen.queryByRole('link', { name: '招待' })).not.toBeInTheDocument();
     });
 
-    it('招待・グループを出るは S-32 に移したので、ここには置かず、設定へのリンクだけ置く', async () => {
+    it('グループを出るは S-32 にあり、ここには置かず、設定へのリンクだけ置く', async () => {
       renderView();
       await screen.findByRole('heading', { name: '朝トレ部' });
-      expect(screen.queryByRole('button', { name: '招待リンクを作る' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'グループを出る' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /グループの設定/ })).toHaveAttribute('href', '/settings/group?back=friends');
     });
