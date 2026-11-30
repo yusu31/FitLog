@@ -59,6 +59,15 @@ const SCREENS: Shot[] = [
     },
   },
   {
+    // 中央の ● の扇を開いたところ（02-10 C-04: 名前はタイルの中・白い札なし）
+    name: 'fan-open',
+    path: '/home/',
+    prepare: async (page) => {
+      await page.getByRole('button', { name: 'START 記録を始める' }).click();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
     // 結果シート（「できた」の直後）
     name: 'record-result-sheet',
     path: '/log/',
