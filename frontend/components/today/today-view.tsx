@@ -24,11 +24,9 @@ import { dayDateOf, dayLabel, dayModeOfDate, isLateDay, selectableDates, withDay
 import { formatSet, formatWeight } from '@/lib/format';
 import { HOME_MESSAGES, LATE_MESSAGES, REST_MESSAGES, WORKOUT_END_MESSAGES } from '@/lib/messages';
 import { toLocalDate } from '@/lib/shared/local-date';
-import { todayPose } from '@/lib/today-pose';
 import { buildMenu, type MenuItem, type TodayMenu } from '@/lib/today-menu';
 import { shouldWelcomeBack } from '@/lib/welcome-back';
 import { RoutineStarter } from '@/components/routine/routine-starter';
-import { FriendsToday } from './friends-today';
 import { WeekStrip } from './week-strip';
 import { useWeightUnit } from '@/lib/use-preferences';
 
@@ -98,8 +96,7 @@ export function TodayView() {
       <SyncBanner />
 
       <div className="space-y-4 px-4 pt-4 pb-6 short:space-y-2 short:pt-2">
-        {/* 仲間の今日の足跡（A02-1）。グループが無いときは招待の入口（A01-8）。きのうの画面では出さない */}
-        {!short && day === 'today' && <FriendsToday today={today} part="summary" />}
+        {/* 02-10 C-10: 仲間の今日の帯・招待は記録タブに出さない（ホームのタイムライン・PC の右の列・仲間タブにある）。記録タブは自分の記録だけ */}
         {!short && yesterdayEntry}
         {/* ランの入口は上部に（A07-1）。休みの日でも出す（記録すると、その日の休みは消える。D2-6）。低い画面では見出しと同じ行 */}
         <div className="space-y-4 short:flex short:flex-wrap short:items-center short:justify-between short:gap-2 short:space-y-0">
@@ -127,14 +124,6 @@ export function TodayView() {
           )
         ) : (
           <>
-            {/* キャラはつぎにやることの右上に立つ（足が少しカードに重なる）。飾りなので読み上げない */}
-            {/* 低い画面（横向き。L3）では、高さを取らずにカードの右上の角に重ねる */}
-            <div className="relative z-10 -mb-7 flex justify-end pr-3 short:mb-0 short:h-0">
-              <MyChara
-                pose={todayPose({ restToday: todayStatus === 'rest', allDone: menu.allDone, welcomeBack, now: new Date() })}
-                size={short ? 56 : 112}
-              />
-            </div>
             {menu.session && todayStatus !== 'rest' ? (
               <ActiveCard session={menu.session} next={menu.next} onEnded={setFinished} />
             ) : (
@@ -142,7 +131,6 @@ export function TodayView() {
             )}
             {/* 低い画面では、仲間の足跡・おかえり・きのうの入口を主ボタンの下に回す（L3） */}
             {short && welcome}
-            {short && <FriendsToday today={today} part="summary" />}
             {/* 入口は上から「前回と同じで始める」→ ほかの始めかた（いつものメニュー）の順（A02-2） */}
             {todayStatus !== 'rest' && <RoutineStarter day={day} />}
             {menu.items.length > 0 && <Menu items={menu.items} day={day} />}
@@ -152,13 +140,6 @@ export function TodayView() {
         {short && yesterdayEntry}
         {/* 休みの日はおやすみの札、記録した日は「休む」と矛盾するので、どちらも出さない（N5） */}
         {day === 'today' && todayStatus === 'none' && <RestButton />}
-        {/* 招待の入口は主ボタンより下（P5 N1。上に置くと、6日ぶりの日に主ボタンが最初の画面の外に出る） */}
-        {/* PC は右の列（SideFriends）にも同じ招待が出るので、中央はスマホだけ（02-9 ②：2か所に出ていた） */}
-        {day === 'today' && (
-          <div className="empty:hidden pc:hidden">
-            <FriendsToday today={today} part="invite" />
-          </div>
-        )}
       </div>
       {finished && <WorkoutSummary finished={finished} onClose={() => setFinished(null)} />}
     </>
