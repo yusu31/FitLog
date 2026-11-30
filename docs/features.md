@@ -617,3 +617,5 @@
 
 
 - **ログイン背景の5場面を登録（Issue #494・2026-11-30）**: 本人が Gemini で作った5場面（ストレッチ・ジム・ダンス・海・ランニング）のコマ撮りを `public/login-bg/`（縦長 9:16 の WebP・各約60KB）に置き、`LOGIN_BACKGROUNDS` に登録した。テーマは「動画を撮る→称賛が届く／仲間と楽しむ」。`lib/login-backgrounds.ts` に、コマごとの長さ（`holds`・最後の山場を1400msと長く）と往復再生（`pingPong`・1→5→2 とつなぐ）を追加。1場面は往復2周（約10秒）で、フェード0.7秒で次の場面へ。ダンスは④で人が1人抜けていたので①②③⑤の4コマにした。動きを減らす設定は1コマ目で止まる・`?bg=番号` で固定、は今までどおり。
+
+- **クレジットにキャラ以外の素材（02-10 G-05・Issue #529・2026-12-02）**: S-34 に「そのほかの素材」を足した（種目の写真＝free-exercise-db・Unlicense／地図＝OpenFreeMap・OpenMapTiles・OpenStreetMap（ODbL）・Natural Earth／数字の字＝Barlow Condensed・OFL 1.1／アイコン＝Lucide・ISC）。運動場の背景は自作のドット絵、ログイン背景は作者が画像生成 AI で作った絵と明記。README の「ライセンス・素材」も同じ内容に。
