@@ -53,7 +53,7 @@ const SCREENS: Shot[] = [
     name: 'record-detail',
     path: '/home/',
     prepare: async (page) => {
-      await page.locator('li').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }).click();
+      await page.getByRole('list', { name: '仲間の足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }).click();
       await page.waitForURL(/\/record-detail/);
     },
   },
