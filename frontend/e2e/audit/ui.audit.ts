@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, type SeedResult } from './seed';
+import { hideDevOverlay } from './hide-dev-overlay';
 
 // 1b UI 一貫性の機械検査（実施要領 7章 P1-1b）。全画面×画面条件×状態を撮り、見えている要素の computed style と位置・大きさを JSON に残す。
 // 判定は analyze-ui.py が行う（基準は実施前に固定済み: 要領 7章 P1-1b「判定」）。P5 で同じスクリプトをそのまま再実行して前後を比べる。
@@ -128,6 +129,7 @@ for (const state of ['active', 'new'] as const) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dsf, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(AUDIT_NOW);
+      await hideDevOverlay(page);
       await page.route('**/api/videos/*/url', async (route) => {
         const res = await route.fetch();
         // 見られない（期限切れ 403・無い 404）はサーバーの答えのまま。見られるとき（200）と、置き場が無くて署名を作れなかったとき（503。見られる条件は通過済み）は見本の動画にする
