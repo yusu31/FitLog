@@ -4,6 +4,12 @@ import { calls, installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
 import { toLocalDate } from '@/lib/shared/local-date';
 import { BodyPage } from './body-view';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('@/lib/use-require-session', () => ({ useRequireSession: () => ({ signedIn: true }) }));
 
 const today = toLocalDate(new Date());

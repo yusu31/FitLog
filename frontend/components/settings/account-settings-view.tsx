@@ -3,7 +3,7 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +26,7 @@ export function AccountSettingsView() {
   const user = session?.user;
 
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
           href="/settings"
@@ -44,7 +44,7 @@ export function AccountSettingsView() {
           <PasswordForm />
         </div>
       )}
-    </FullScreen>
+    </AppShell>
   );
 }
 

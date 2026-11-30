@@ -8,11 +8,14 @@ import { useAppSession } from '@/lib/use-app-session';
 import { SideFriends } from './side-friends';
 import { SyncBanner } from './sync-banner';
 import { TabBar } from './tab-bar';
+import type { TabHref } from '@/lib/back-target';
 
 // タブのある画面（ホーム・記録・仲間・自分）の枠。ログインしていなければ、戻り先つきでログイン画面へ移す。
 // 静的書き出しなのでサーバーでは確かめられない。本当の守りは API 側のログイン必須（design.md 2章）で、ここは画面の案内。
 // syncBanner: 送信待ちの帯を枠の上部に出すか。記録の画面は「週の帯のすぐ下」に自分で置くので false
-export function AppShell({ children, syncBanner = true }: { children: ReactNode; syncBanner?: boolean }) {
+// tab: 詳細画面（記録の詳細・仲間のプロフィール・設定など）で、下のタブのどれを選択中にするか（02-10 R-NAV-1・3）。
+// 詳細画面もこの枠を使い、下のタブと PC の3列を出す（出さないのは集中画面＝FullScreen と、ログイン・登録だけ）
+export function AppShell({ children, syncBanner = true, tab }: { children: ReactNode; syncBanner?: boolean; tab?: TabHref }) {
   const router = useRouter();
   const pathname = usePathname() ?? '/home';
   const { data: session, isPending } = useAppSession();
@@ -47,7 +50,7 @@ export function AppShell({ children, syncBanner = true }: { children: ReactNode;
         )}
       </div>
       {/* メニューは3列の行の直下に置く（中央の列の中だと縦に積まれて中身が下へ押し出される）。スマホでは fixed なので位置は変わらない */}
-      <TabBar signedIn={Boolean(session)} />
+      <TabBar signedIn={Boolean(session)} activeTab={tab} />
       {session && <SideFriends />}
       </div>
     </div>

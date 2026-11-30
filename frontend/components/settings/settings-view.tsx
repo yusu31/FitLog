@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, CircleHelp, Info, LogOut, UserRound, Users }
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Segmented } from '@/components/ui/segmented';
 import { AddToHome } from './add-to-home';
@@ -47,7 +47,7 @@ export function SettingsView() {
     group.data?.status === 200 ? group.data.data.name : group.data?.status === 404 ? 'グループに入っていません' : group.isError ? '読み込めませんでした' : null;
 
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
           href="/me"
@@ -165,7 +165,7 @@ export function SettingsView() {
         <ExportRecords />
 
       </div>
-    </FullScreen>
+    </AppShell>
   );
 }
 

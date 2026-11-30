@@ -31,9 +31,9 @@ describe('WeekVideoStrip（仲間タブの今週の2秒動画。A14-2）', () =>
     renderWithQuery(<WeekVideoStrip />);
     expect(await screen.findByRole('heading', { name: VIDEO_GRID_MESSAGES.stripLabel })).toBeInTheDocument();
     fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('はなこ')));
-    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&by=u-v1');
+    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&by=u-v1&back=home');
     fireEvent.click(screen.getByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
-    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v2&from=me');
+    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v2&from=me&back=home');
   });
 
   it('今週まだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない', async () => {
@@ -62,7 +62,7 @@ describe('MyVideoGrid（自分の過去の動画のグリッド。A04-10）', ()
     renderWithQuery(<MyVideoGrid />);
     expect(await screen.findByRole('heading', { name: VIDEO_GRID_MESSAGES.gridLabel })).toBeInTheDocument();
     fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('11/2')));
-    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&from=me');
+    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&from=me&back=mePosts');
   });
 
   it('続きがあるときは「もっと見る」で nextCursor を渡して読む', async () => {
