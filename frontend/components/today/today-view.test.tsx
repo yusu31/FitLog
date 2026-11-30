@@ -698,39 +698,19 @@ describe('TodayView（B03 今日画面の直し）', () => {
       ...(extra as Record<string, { status: number; body?: unknown }>),
     });
 
-  describe('A01-8・A02-1 仲間', () => {
-    it('P5 N1: 招待カードは主ボタン（前回と同じで始める）より下に出る', async () => {
+  // 02-10 C-10: 記録タブ（したことを見る・直す・足す）には仲間の帯・招待を出さない。仲間の様子はホームのタイムラインと PC の右の列、招待は仲間タブ
+  describe('記録タブに仲間の帯と招待を出さない（C-10）', () => {
+    it('グループが無くても招待のカードは出ない。主ボタン（前回と同じで始める）は出る', async () => {
       base({ [GROUP]: { status: 404, body: { message: 'なし' } }, [WORKOUTS]: list(PREV), [LATEST]: list(PREV) });
       renderWithQuery(<TodayView />);
-      const card = await screen.findByRole('region', { name: '仲間' });
-      const main = await screen.findByRole('link', { name: '前回と同じで始める' });
-      expect(main.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
-    it('グループが無いとき、「仲間を招待する」と最初の1行の手順が出る', async () => {
-      base({ [GROUP]: { status: 404, body: { message: 'なし' } } });
-      renderWithQuery(<TodayView />);
-      const card = await screen.findByRole('region', { name: '仲間' });
-      expect(within(card).getByRole('link', { name: '仲間を招待する' })).toHaveAttribute('href', '/friends');
-      expect(within(card).getByText(/グループを作って、招待リンクを送る/)).toBeInTheDocument();
-    });
-
-    it('D2-8: 招待カードは × で閉じられ、閉じたことを端末に覚える（開き直しても出ない）', async () => {
-      localStorage.removeItem('fitlog.inviteDismissed');
-      base({ [GROUP]: { status: 404, body: { message: 'なし' } } });
-      const { unmount } = renderWithQuery(<TodayView />);
-      const card = await screen.findByRole('region', { name: '仲間' });
-      await userEvent.setup().click(within(card).getByRole('button', { name: '招待の案内を閉じる' }));
+      await screen.findByRole('link', { name: '前回と同じで始める' });
+      // グループ（404）の読み込みが終わってから「無い」を確かめる（先に判定すると、出る作りでも通ってしまう）
+      await new Promise((r) => setTimeout(r, 200));
       expect(screen.queryByRole('region', { name: '仲間' })).not.toBeInTheDocument();
-      expect(localStorage.getItem('fitlog.inviteDismissed')).toBe('1');
-      unmount();
-      renderWithQuery(<TodayView />);
-      await screen.findByRole('heading', { name: '今日 11月4日（水）' });
-      expect(screen.queryByRole('region', { name: '仲間' })).not.toBeInTheDocument();
-      localStorage.removeItem('fitlog.inviteDismissed');
+      expect(screen.queryByRole('link', { name: '仲間を招待する' })).not.toBeInTheDocument();
     });
 
-    it('仲間の今日の足跡の1行が、日付の見出しより上に出る', async () => {
+    it('仲間が記録していても、仲間の今日の1行は出ない', async () => {
       const m = (id: string, name: string) => ({ id, name, avatar: { color: 'teal', character: 'a' } });
       base({
         [GROUP]: ok({ id: 'g1', name: 'g', members: [m('u1', 'わたし'), m('u2', '田中')] }),
@@ -741,17 +721,9 @@ describe('TodayView（B03 今日画面の直し）', () => {
         }),
       });
       renderWithQuery(<TodayView />);
-      const line = await screen.findByRole('link', { name: /仲間の今日 田中 が記録/ });
-      const heading = screen.getByRole('heading', { name: '今日 11月4日（水）' });
-      expect(line.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
-    it('きのうを選ぶと、仲間の1行は出さない（今日の足跡なので）', async () => {
-      base({ [GROUP]: { status: 404, body: { message: 'なし' } } });
-      renderWithQuery(<TodayView />);
-      await screen.findByRole('region', { name: '仲間' });
-      await userEvent.setup().click(yesterdayCell());
-      expect(screen.queryByRole('region', { name: '仲間' })).not.toBeInTheDocument();
+      await screen.findByRole('heading', { name: '今日 11月4日（水）' });
+      await new Promise((r) => setTimeout(r, 200));
+      expect(screen.queryByRole('link', { name: /仲間の今日/ })).not.toBeInTheDocument();
     });
   });
 
@@ -918,18 +890,15 @@ describe('TodayView（B03 今日画面の直し）', () => {
         [LATEST]: list(PREV),
       });
 
-    it('キャラは普通の画面で 112px、低い画面で 56px', async () => {
-      stubShort(false);
-      install();
-      const { unmount } = renderWithQuery(<TodayView />);
-      await findTodayCell();
-      expect(screen.getAllByTestId('sprite')[0]).toHaveStyle({ width: '112px' });
-      unmount();
-      stubShort(true);
-      install();
-      renderWithQuery(<TodayView />);
-      await findTodayCell();
-      expect(screen.getAllByTestId('sprite')[0]).toHaveStyle({ width: '56px' });
+    it('02-10 C-10: 記録タブのカードにはキャラを立てない（キャラはホームの主役）。低い画面でも同じ', async () => {
+      for (const short of [false, true]) {
+        stubShort(short);
+        install();
+        const { unmount } = renderWithQuery(<TodayView />);
+        await findTodayCell();
+        expect(screen.queryAllByTestId('sprite')).toHaveLength(0);
+        unmount();
+      }
     });
 
     it('週の帯・見出し・主ボタンに、低い画面用の詰め方（short:）が付いている。主ボタンは出たまま', async () => {
