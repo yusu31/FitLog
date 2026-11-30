@@ -75,7 +75,8 @@ function TodayLine() {
         </div>
       </div>
       <div className="min-w-0 flex-1 basis-32 space-y-2">
-        <p className="font-extrabold">{status === null ? '　' : text}</p>
+        {/* 02-10 E-009: 「はじめよ／う」と1文字だけ落ちないよう、語の切れ目で折り返し、行の長さをそろえる */}
+        <p className="font-extrabold text-balance [word-break:auto-phrase]">{status === null ? '　' : text}</p>
         {ghost && (
           <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
             前回 {ghost.date}（{ghost.text}）と並べよう

@@ -54,7 +54,7 @@ const noSubscribe = () => () => {};
 const nowMs = () => Date.now();
 
 // 「できた」の下に並べる副ボタンの形（D3-7）。共通の副ボタンを、横に3つ並ぶ大きさにしたもの
-const SUB_BUTTON = buttonClass({ variant: 'secondary', size: 'sm' }, 'min-h-12 px-2 text-[15px]');
+const SUB_BUTTON = buttonClass({ variant: 'secondary', size: 'sm' }, 'min-h-12 px-2 text-[15px] [word-break:auto-phrase]');
 
 type Outcome = { result: GhostResult | null; isPersonalBest: boolean };
 
@@ -445,8 +445,9 @@ export function RecordView() {
             >
               次の種目へ
             </Link>
+            {/* 02-10 E-024: 390 幅で「今日はここ／まで」と折れていた。幅が狭いときは月の絵を外し、折れるときも語の切れ目で */}
             <Link href={closeHref} className={`${SUB_BUTTON} flex-1`}>
-              <Moon aria-hidden className="size-5" />
+              <Moon aria-hidden className="size-5 max-[429px]:hidden" />
               {RECORD_MESSAGES.stop}
             </Link>
             {(day === 'today' || canFilm) && (
