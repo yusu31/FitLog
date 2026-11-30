@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { clearJustSignedIn, loginRedirectPath } from '@/lib/login-failure';
 import { useAppSession } from '@/lib/use-app-session';
-import { PhoneViewSwitch } from './phone-view-switch';
 import { SideFriends } from './side-friends';
 import { SyncBanner } from './sync-banner';
 import { TabBar } from './tab-bar';
@@ -53,7 +52,6 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
       {/* メニューは3列の行の直下に置く（中央の列の中だと縦に積まれて中身が下へ押し出される）。スマホでは fixed なので位置は変わらない */}
       <TabBar signedIn={Boolean(session)} activeTab={tab} />
       {session && <SideFriends />}
-      {session && <PhoneViewSwitch />}
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { NotificationBell } from '@/components/fitlog/notification-bell';
 import { PageTitle } from '@/components/fitlog/app-shell';
 import { MyChara } from '@/components/fitlog/my-chara';
-import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
+import { buttonClass } from '@/components/fitlog/thick-button';
 import { FeedSection } from '@/components/friends/feed-section';
 import { DemoFriends } from '@/components/home/demo-friends';
 import { GroupEvents } from '@/components/home/group-events';
@@ -13,8 +13,9 @@ import { TodayBand } from '@/components/home/today-band';
 import { WeekVideoStrip } from '@/components/video-grid/week-video-strip';
 import { useGetCurrentGroup, useGetWeek, useListRecords } from '@/lib/api/generated';
 import { pickHomeGhost } from '@/lib/home-ghost';
-import { DEMO_FRIENDS_MESSAGES, HOME_MESSAGES } from '@/lib/messages';
-import { setDemoFriends, useDemoFriends } from '@/lib/demo-mode';
+import { HOME_MESSAGES } from '@/lib/messages';
+import { useDemoFriends } from '@/lib/demo-mode';
+import { DemoFriendsSwitch } from '@/components/fitlog/view-controls';
 import { toLocalDate } from '@/lib/shared/local-date';
 import { useAppSession } from '@/lib/use-app-session';
 
@@ -23,7 +24,17 @@ import { useAppSession } from '@/lib/use-app-session';
 export function HomeView() {
   return (
     <>
-      <PageTitle action={<NotificationBell />}>ホーム</PageTitle>
+      {/* 右上: スマホはデモ仲間の切替＋ベル。PC はデモ仲間を画面の右上（view-controls）に出すので、ここはベルだけ（02-10 C-02） */}
+      <PageTitle
+        action={
+          <div className="flex items-center gap-1">
+            <DemoFriendsSwitch className="min-[1024px]:hidden" />
+            <NotificationBell />
+          </div>
+        }
+      >
+        ホーム
+      </PageTitle>
       <div className="space-y-4 px-4 pt-3">
         <TodayLine />
         <Timeline />
@@ -76,19 +87,8 @@ function Timeline() {
   const demo = useDemoFriends();
   return (
     <div className="relative">
-      {/* 02-9 ⑭: 講師・転職先に見せるための「デモ仲間 有り／無し」。見出しの横。見出しの開閉（details）の外に置く */}
-      <ThickButton
-        tone="white"
-        size="sm"
-        aria-pressed={demo}
-        aria-label={`${DEMO_FRIENDS_MESSAGES.toggleLabel} ${demo ? DEMO_FRIENDS_MESSAGES.toggleOn : DEMO_FRIENDS_MESSAGES.toggleOff}`}
-        className="absolute top-1 right-9 z-10"
-        onClick={() => setDemoFriends(!demo)}
-      >
-        {DEMO_FRIENDS_MESSAGES.toggleLabel} {demo ? DEMO_FRIENDS_MESSAGES.toggleOn : DEMO_FRIENDS_MESSAGES.toggleOff}
-      </ThickButton>
     <details open className="group space-y-3">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-fl px-1 text-lg font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-teal/40 pr-44 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-fl px-1 text-lg font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-teal/40 [&::-webkit-details-marker]:hidden">
         {HOME_MESSAGES.timeline}
         <ChevronDown aria-hidden className="size-5 text-fg-muted transition-transform group-open:rotate-180" />
       </summary>

@@ -4,6 +4,7 @@ import "./globals.css";
 import "@fontsource/barlow-condensed/800-italic.css";
 import { Providers } from "./providers";
 import { SwRegister } from "@/components/fitlog/sw-register";
+import { ViewControls } from "@/components/fitlog/view-controls";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { PHONE_VIEW_BOOT_SCRIPT } from "@/lib/phone-view-boot";
 
@@ -28,7 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <SwRegister>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            {/* 右上の切替（デモ仲間・スマホ表示）。全画面に1つ（02-10 C-02） */}
+            <ViewControls />
+          </Providers>
         </SwRegister>
       </body>
     </html>
