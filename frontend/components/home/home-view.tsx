@@ -54,14 +54,25 @@ function TodayLine() {
   const ghost = recent.data?.status === 200 ? pickHomeGhost(recent.data.data.items, today) : null;
   return (
     <section aria-label="今日" className="fl-slab flex flex-wrap items-center gap-3 px-4 py-3">
-      <div className="flex shrink-0 items-end gap-1">
+      {/* 02-10 C-11: ゴースト（前回の自分）はレースゲームのゴーストと同じ。2体の足元に名札を付けて、何と何を並べているかを見せる */}
+      <div className="flex shrink-0 items-end gap-2">
         {ghost && (
-          // 半透明の「前回の自分」。飾りなので読み上げない（読み上げ用の説明は下の1行）
-          <div data-testid="home-ghost" aria-hidden="true" className="opacity-40 grayscale">
-            <MyChara pose="idle" size={56} />
-          </div>
+          // 半透明の「前回の自分」。飾りなので読み上げない（読み上げ用の説明は右の1行）
+          <figure data-testid="home-ghost" aria-hidden="true" className="flex flex-col items-center gap-1">
+            <div className="opacity-40 grayscale">
+              <MyChara pose="idle" size={56} />
+            </div>
+            <figcaption className="fl-tag bg-canvas text-note text-fg-muted">{HOME_MESSAGES.ghostLabel}</figcaption>
+          </figure>
         )}
-        <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
+        <div className="flex flex-col items-center gap-1">
+          <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
+          {ghost && (
+            <span aria-hidden="true" className="fl-tag bg-teal-light text-note text-fg">
+              {HOME_MESSAGES.nowLabel}
+            </span>
+          )}
+        </div>
       </div>
       <div className="min-w-0 flex-1 basis-32 space-y-2">
         <p className="font-extrabold">{status === null ? '　' : text}</p>
