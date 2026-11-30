@@ -23,17 +23,10 @@ export function ViewControls() {
 // 「デモ仲間 有り／無し」（02-9 ⑭）。講師・転職先に見せるため、見本の仲間4人をホームのタイムラインに入れる。既定は無し・端末に覚える
 export function DemoFriendsSwitch({ className }: { className?: string }) {
   const demo = useDemoFriends();
-  const state = demo ? DEMO_FRIENDS_MESSAGES.toggleOn : DEMO_FRIENDS_MESSAGES.toggleOff;
+  // 名前が押した後の動きを言うので、aria-pressed は付けない（名前と押された状態が二重になる）
   return (
-    <ThickButton
-      tone="white"
-      size="sm"
-      aria-pressed={demo}
-      aria-label={`${DEMO_FRIENDS_MESSAGES.toggleLabel} ${state}`}
-      className={cn('shrink-0', className)}
-      onClick={() => setDemoFriends(!demo)}
-    >
-      {DEMO_FRIENDS_MESSAGES.toggleLabel} {state}
+    <ThickButton tone="white" size="sm" className={cn('shrink-0', className)} onClick={() => setDemoFriends(!demo)}>
+      {demo ? DEMO_FRIENDS_MESSAGES.toggleHide : DEMO_FRIENDS_MESSAGES.toggleShow}
     </ThickButton>
   );
 }
