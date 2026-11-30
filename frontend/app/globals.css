@@ -388,6 +388,12 @@ body {
     gap: 12px;
     width: 100%;
     transform: translateY(-8px) scale(0.9);
+    /* 02-10: 下にある左のメニュー（ホーム・記録…）の文字と重ならないよう、白い面で覆う */
+    z-index: 20;
+    padding: 4px 8px;
+    border-radius: var(--radius-fl, 16px);
+    background: var(--color-surface);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
   }
   .fan[data-open='true'] .fan-item {
     transform: none;
