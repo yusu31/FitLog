@@ -61,6 +61,15 @@ const SCREENS: Shot[] = [
     },
   },
   {
+    // 中央の ● の扇を開いたところ（02-10 C-04: 名前はタイルの中・白い札なし）
+    name: 'fan-open',
+    path: '/home/',
+    prepare: async (page) => {
+      await page.getByRole('button', { name: 'START 記録を始める' }).click();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
     // 仲間のプロフィール（02-10: 詳細画面にも下のタブ・PC の3列が出るか）
     name: 'member',
     path: '/friends/',

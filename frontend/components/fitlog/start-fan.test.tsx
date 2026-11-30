@@ -21,7 +21,7 @@ afterEach(() => {
 const renderFan = () => render(<ul><StartFan /></ul>);
 const plus = () => screen.getByRole('button', { name: 'START 記録を始める' });
 // 丸は、行き先のあるものはリンク・撮影はボタン（その場で撮影を開く）。どちらも data-fan-item を持つ
-const item = (name: string) => screen.getByText(name).closest('[data-fan-item]') as HTMLElement;
+const item = (name: string) => screen.getAllByText(name)[0].closest('[data-fan-item]') as HTMLElement;
 const touch = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', x = 0, y = 0) =>
   fireEvent[type](plus(), { pointerType: 'touch', pointerId: 1, clientX: x, clientY: y });
 // 指の下にある要素（jsdom は座標から要素を引けないので差し替える）
@@ -34,8 +34,12 @@ describe('StartFan（中央の ● の扇）', () => {
     renderFan();
     expect(plus()).toHaveAttribute('aria-expanded', 'false');
     for (const label of ['筋トレ', 'ラン', '撮影', 'おやすみ']) {
-      expect(screen.getByText(label)).toBeInTheDocument();
+      // 02-10 C-04: 名前はタイルの中（スマホ）と右（PC）の2か所。読み上げの名前は1つ（aria-label）
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+      expect(item(label)).toHaveAccessibleName(label);
       expect(item(label)).toHaveAttribute('tabindex', '-1');
+      // 撮影（button）も含めて指のカーソル
+      expect(item(label)).toHaveClass('cursor-pointer');
     }
     expect(item('筋トレ')).toHaveAttribute('href', '/exercises');
     expect(item('ラン')).toHaveAttribute('href', '/run');
