@@ -54,6 +54,12 @@ const renderWith = (ui: React.ReactElement) => {
 };
 
 describe('NotificationsView（S-35 通知）', () => {
+  it('E-067: 「＜」でホームへ戻れる（ベルはホームにある）', async () => {
+    renderWith(<NotificationsView />);
+    expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('heading', { level: 1, name: 'おしらせ' })).toBeInTheDocument();
+  });
+
   it('設定でオフにした種類は一覧に出さない', async () => {
     savePrefs({ ...DEFAULT_PREFS, notify: { ...DEFAULT_PREFS.notify, comment: false } });
     list = { status: 200, body: { unreadCount: 2, items: [item({ id: 'comment:2', kind: 'comment', stampKey: null }), item({ id: 'friend_joined:4', kind: 'friend_joined', recordId: null, recordKind: null, stampKey: null })] } };

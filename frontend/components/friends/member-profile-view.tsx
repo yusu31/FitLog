@@ -61,7 +61,7 @@ export function MemberProfileView() {
       <section aria-label="プロフィール" className="flex flex-col items-center gap-1 px-4 pt-2">
         <Chara settings={normalizeChara(member.avatar)} pose={TODAY_POSE[member.today]} size={128} />
         <h1 className="text-page-title font-extrabold">{member.name}</h1>
-        <span className="fl-tag bg-canvas text-fg">今日: {TODAY_LABEL[member.today]}</span>
+        <span className="fl-tag bg-canvas text-fg">{member.today === 'none' ? TODAY_LABEL.none : `今日: ${TODAY_LABEL[member.today]}`}</span>
         {member.bio && <p className="mt-1 text-center text-sm text-fg-muted [word-break:auto-phrase]">{member.bio}</p>}
       </section>
       <section aria-labelledby="member-feed" className="space-y-2 px-4 pt-5 pb-8">
