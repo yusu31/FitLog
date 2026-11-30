@@ -244,7 +244,8 @@ export const GPS_MESSAGES = {
   noticeOk: 'わかった',
   // START を押す前の画面に出す1行（D4-2。端末ごと）
   beforeStartIosWeb: 'iPhone のブラウザでは、走っている間は画面を点けたままにしてください',
-  beforeStartAndroidWeb: 'Android のブラウザでは、走っている間は画面を点けたままに。ポケットに入れるならアプリで',
+  // 02-10 E-035: Android 用アプリ（APK）はまだ配っていないので勧めない。何をすればよいかと、しないとどうなるかを書く（iPhone と同じ形）
+  beforeStartAndroidWeb: 'Android のブラウザでは、走っている間は画面を点けたままにしてください。画面が消えると、記録が止まります',
   beforeStartApp: 'アプリなので、画面を消しても記録が続きます',
   noticeHelp: '画面を消すと？',
   noWakeLock: 'この端末は 画面を点けたままにできません。画面を消さずに走ってね（消えると記録が止まります）',
