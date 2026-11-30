@@ -13,7 +13,7 @@ const roundButton = cn(
 );
 
 const bigButton = cn(
-  'inline-flex min-h-11 min-w-24 items-center justify-center rounded-fl bg-line px-4 text-sm font-extrabold text-fg outline-none',
+  'inline-flex min-h-11 min-w-24 items-center justify-center rounded-fl bg-line px-4 text-sm font-extrabold text-fg outline-none max-[239px]:min-w-0 max-[239px]:flex-1 max-[239px]:px-2',
   'shadow-[0_3px_0_var(--color-line-dark)] active:translate-y-0.5 active:shadow-none focus-visible:ring-4 focus-visible:ring-teal/40',
 );
 
@@ -52,11 +52,12 @@ export function StepperField({
   const [typing, setTyping] = useState<string | null>(null);
   return (
     <div className="space-y-2">
-    <div className="flex items-center justify-between gap-2 max-[239px]:gap-1">
+    {/* 狭い画面（240px 未満）は、数字を1行目に幅いっぱいで出し、−・＋は2行目に並べる（数字が切れない。02-10 E-026） */}
+    <div className="flex items-center justify-between gap-2 max-[239px]:flex-wrap max-[239px]:gap-y-2">
       <button type="button" className={roundButton} aria-label={`${label === '回数' ? '回数を 1回' : `重量を ${stepLabel}`} へらす`} onClick={() => onStep(-1)}>
         <Minus aria-hidden className="size-6" />
       </button>
-      <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
+      <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 max-[239px]:order-first max-[239px]:basis-full">
         <input
           type="number"
           inputMode={label === '回数' ? 'numeric' : 'decimal'}
@@ -76,7 +77,7 @@ export function StepperField({
             setTyping(null);
           }}
           className={cn(
-            'fl-num field-sizing-content max-w-[9ch] min-w-[3ch] rounded-lg border-b-4 border-dashed border-line-dark bg-canvas text-center text-[56px] leading-none outline-none max-[239px]:text-[36px]',
+            'fl-num field-sizing-content max-w-[9ch] min-w-[3ch] rounded-lg border-b-4 border-dashed border-line-dark bg-canvas text-center text-[56px] leading-none outline-none max-[239px]:text-[44px]',
             'focus-visible:ring-4 focus-visible:ring-teal/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
             color ?? 'text-fg',
           )}

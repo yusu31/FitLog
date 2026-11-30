@@ -157,7 +157,8 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
     it('02-10 E-026: 狭い画面（240px 未満＝200%拡大）では数字・丸ボタンを小さくし、種目名は途中で折り返す（数字が切れない）', async () => {
       renderView();
       await ready();
-      expect(weight()).toHaveClass('max-[239px]:text-[36px]');
+      expect(weight()).toHaveClass('max-[239px]:text-[44px]');
+      expect(weight().parentElement).toHaveClass('max-[239px]:basis-full');
       expect(screen.getAllByRole('button', { name: /^重量を .* へらす$/ })[0]).toHaveClass('max-[239px]:size-11');
       expect(screen.getByRole('heading', { level: 1 })).toHaveClass('[overflow-wrap:anywhere]');
     });
