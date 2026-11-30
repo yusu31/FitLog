@@ -6,6 +6,12 @@ import { FORBIDDEN_WORDS } from '@/lib/forbidden-words';
 import { calls, installFakeApi, renderWithQuery, restRecord, runRecord, workout } from '@/lib/test/fake-api';
 import { RecordDetailView } from './record-detail-view';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 let search = 'id=r1&from=me';
 const replace = vi.fn();
 const push = vi.fn();
@@ -106,11 +112,35 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
       expect(screen.getByRole('link', { name: '仲間へ戻る' })).toHaveAttribute('href', '/friends');
     });
 
-    it('戻り先が無ければ今までどおり（自分の記録→自分）', async () => {
+    it('戻り先が無ければ、自分の記録は記録タブへ（02-10 R-NAV-2: したことを見る所が親）', async () => {
       install({ [REC]: ok(workout('r1', '2026-10-22', [squat])), [prevUrl('sq')]: ok(prev([], null)) });
       renderWithQuery(<RecordDetailView />);
       await screen.findByRole('button', { name: 'いつものメニューに保存' });
-      expect(screen.getByRole('link', { name: '自分にもどる' })).toHaveAttribute('href', '/me');
+      expect(screen.getByRole('link', { name: '記録へ戻る' })).toHaveAttribute('href', '/log');
+    });
+
+    it('タイムライン（ホーム）から来たら、ホームへ戻る（back=home。02-10 指摘⑩）', async () => {
+      search = 'id=r1&by=u2&back=home';
+      install({ [REC]: ok(workout('r1', '2026-10-22', [squat])), '/api/exercises': ok([]) });
+      renderWithQuery(<RecordDetailView />);
+      await screen.findByRole('button', { name: 'コピーして始める' });
+      expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/home');
+    });
+
+    it('仲間のプロフィールから来たら、その仲間のプロフィールへ戻る（back=member）', async () => {
+      search = 'id=r1&by=u2&back=member';
+      install({ [REC]: ok(workout('r1', '2026-10-22', [squat])), '/api/exercises': ok([]) });
+      renderWithQuery(<RecordDetailView />);
+      await screen.findByRole('button', { name: 'コピーして始める' });
+      expect(screen.getByRole('link', { name: 'プロフィールにもどる' })).toHaveAttribute('href', '/member?id=u2');
+    });
+
+    it('知らない戻り先（外のサイト）は受けない', async () => {
+      search = 'id=r1&by=u2&back=https://evil.example';
+      install({ [REC]: ok(workout('r1', '2026-10-22', [squat])), '/api/exercises': ok([]) });
+      renderWithQuery(<RecordDetailView />);
+      await screen.findByRole('button', { name: 'コピーして始める' });
+      expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/home');
     });
   });
 
@@ -404,17 +434,17 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
       install({ [REC]: { status: 404, body: { code: 'RECORD_NOT_FOUND', message: 'x', details: null } } });
       renderWithQuery(<RecordDetailView />);
       expect(await screen.findByRole('heading', { name: '記録が見つかりませんでした' })).toBeInTheDocument();
-      expect(screen.getAllByRole('link', { name: '自分にもどる' })[0]).toHaveAttribute('href', '/me');
+      expect(screen.getAllByRole('link', { name: '記録へ戻る' })[0]).toHaveAttribute('href', '/log');
       expect(screen.queryByRole('button', { name: /消す/ })).not.toBeInTheDocument();
     });
 
-    it('id が無いときも 404 の画面（APIは呼ばない）。from=me が無ければ戻り先は仲間', async () => {
+    it('id が無いときも 404 の画面（APIは呼ばない）。from=me が無ければ戻り先はホーム（タイムライン）', async () => {
       search = '';
       install({});
       renderWithQuery(<RecordDetailView />);
       expect(await screen.findByRole('heading', { name: '記録が見つかりませんでした' })).toBeInTheDocument();
       expect(calls).toEqual([]);
-      expect(screen.getAllByRole('link', { name: '仲間にもどる' })[0]).toHaveAttribute('href', '/friends');
+      expect(screen.getAllByRole('link', { name: 'ホームへ戻る' })[0]).toHaveAttribute('href', '/home');
     });
 
     it('5xx は「読み込めませんでした」（内部の事情を出さない）', async () => {

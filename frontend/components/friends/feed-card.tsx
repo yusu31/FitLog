@@ -27,6 +27,7 @@ import {
   type StampKey,
 } from '@/lib/feed';
 import { LateTag } from '@/components/fitlog/late-tag';
+import type { BackKey } from '@/lib/back-target';
 import { formatJstTime, formatMonthDay } from '@/lib/format';
 import { FEED_MESSAGES, FRIEND_MESSAGES } from '@/lib/messages';
 import { useOnline } from '@/lib/use-browser-state';
@@ -42,7 +43,8 @@ const SEEN_AFTER_MS = 1500;
 // 足跡の1件。スタンプ（付け外し）とコメント（定型4つ／休みは2つ＋自由入力 50字まで）。
 // 付け外しは電波があるときだけ（F-30）。送ったあとは足跡を取り直すので、数と「自分が付けた」はサーバーの値になる。
 // コメントの本文を読む画面は記録の詳細（S-21）。ここでは件数だけ出す
-export function FeedCard({ item }: { item: FeedItem }) {
+// back: 詳細から「＜」で戻る先（02-10 R-NAV-2）。既定はホーム（タイムラインはホームにある）。仲間のプロフィールの中では member
+export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackKey | 'member' }) {
   const online = useOnline();
   const { data: session } = useAppSession();
   const isOwn = session?.user.id === item.author.id;
@@ -150,8 +152,8 @@ export function FeedCard({ item }: { item: FeedItem }) {
             <Link
               href={
                 isOwn
-                  ? `/record-detail?id=${encodeURIComponent(item.id)}&from=me&back=friends`
-                  : `/record-detail?id=${encodeURIComponent(item.id)}&by=${encodeURIComponent(item.author.id)}`
+                  ? `/record-detail?id=${encodeURIComponent(item.id)}&from=me&back=${back === 'member' ? 'friends' : back}`
+                  : `/record-detail?id=${encodeURIComponent(item.id)}&by=${encodeURIComponent(item.author.id)}&back=${back}`
               }
               className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), 'w-full')}
             >

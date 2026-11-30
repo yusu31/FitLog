@@ -2,6 +2,12 @@ import { render, screen, within } from '@testing-library/react';
 import { CREDIT_PARTS, CREDIT_SOURCE_URL } from '@/lib/credits-data';
 import { CreditsView } from './credits-view';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('@/lib/use-require-session', () => ({ useRequireSession: () => ({ signedIn: true }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => '/settings/credits/' }));
 

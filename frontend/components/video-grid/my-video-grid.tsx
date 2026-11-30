@@ -42,7 +42,7 @@ function Page({ cursor, isFirst = false }: { cursor: string | undefined; isFirst
         layout="grid"
         onSelect={(id) => {
           const rid = recordOf(id);
-          if (rid) router.push(`/record-detail?id=${encodeURIComponent(rid)}&from=me`);
+          if (rid) router.push(`/record-detail?id=${encodeURIComponent(rid)}&from=me&back=mePosts`);
         }}
       />
       {nextCursor &&

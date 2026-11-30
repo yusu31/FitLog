@@ -3,8 +3,9 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { BACK_TARGETS, backTarget } from '@/lib/back-target';
 import { Chara } from '@/components/fitlog/chara';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { useGetCurrentGroup, useGetFeed } from '@/lib/api/generated';
 import { normalizeChara } from '@/lib/chara';
@@ -16,14 +17,17 @@ import { TODAY_POSE } from './ground';
 // 大きいキャラ（今日のポーズ）・名前・ひとこと・今日のようす、その仲間の足跡（動画つきも）。体重・からだの数字・順位・連続日数は出さない。
 // 足跡は GET /feed の最初のページ（新しい順 20 件）を、書いた人で絞る。仲間ごとの API は無い（5 人・最近の分で足りる）
 export function MemberProfileView() {
-  const id = useSearchParams().get('id') ?? '';
+  const params = useSearchParams();
+  const id = params.get('id') ?? '';
+  // 来た所へ（仲間タブ・グループの設定）。直接開いたら仲間タブ（02-10 R-NAV-2）
+  const back = backTarget(params.get('back'), ['friends', 'group'], BACK_TARGETS.friends);
   const group = useGetCurrentGroup();
   const feed = useGetFeed({});
   const member = group.data?.status === 200 ? group.data.data.members.find((m) => m.id === id) : undefined;
 
   const header = (
     <header className="flex items-center px-2 pt-4 pr-4">
-      <Link href="/friends" aria-label={FRIENDS_TEXT.profileBack} className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+      <Link href={back.href} aria-label={back.label} className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
         <ChevronLeft aria-hidden className="size-6" />
       </Link>
     </header>
@@ -31,28 +35,28 @@ export function MemberProfileView() {
 
   if (group.isPending) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <div aria-busy="true" aria-label="読み込み中" className="space-y-3 px-4 pt-4">
           <div className="h-40 animate-pulse rounded-fl bg-canvas" />
         </div>
-      </FullScreen>
+      </AppShell>
     );
   }
   if (!member) {
     return (
-      <FullScreen>
+      <AppShell tab={back.tab}>
         {header}
         <p role="alert" className="mx-4 mt-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
           {FRIENDS_TEXT.profileNotFound}
         </p>
-      </FullScreen>
+      </AppShell>
     );
   }
 
   const items = feed.data?.status === 200 ? feed.data.data.items.filter((it) => it.author.id === member.id) : [];
   return (
-    <FullScreen>
+    <AppShell tab={back.tab}>
       {header}
       <section aria-label="プロフィール" className="flex flex-col items-center gap-1 px-4 pt-2">
         <Chara settings={normalizeChara(member.avatar)} pose={TODAY_POSE[member.today]} size={128} />
@@ -71,11 +75,11 @@ export function MemberProfileView() {
         ) : (
           <ul aria-label={`${member.name}さんの足跡`} className="space-y-2">
             {items.map((item) => (
-              <FeedCard key={item.id} item={item} />
+              <FeedCard key={item.id} item={item} back="member" />
             ))}
           </ul>
         )}
       </section>
-    </FullScreen>
+    </AppShell>
   );
 }

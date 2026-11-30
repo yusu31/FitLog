@@ -137,7 +137,7 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
     <li className="fl-slab relative flex min-h-16 items-center gap-3 py-1 pr-1 pl-3">
       {/* 日付と中身をまとめて、記録の詳細（S-21）へのリンクにする。自分の記録なので from=me を付ける */}
       <Link
-        href={`/record-detail?id=${encodeURIComponent(record.id)}&from=me`}
+        href={`/record-detail?id=${encodeURIComponent(record.id)}&from=me&back=log`}
         className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-fl outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
       >
       <div className="w-[68px] shrink-0 leading-tight">

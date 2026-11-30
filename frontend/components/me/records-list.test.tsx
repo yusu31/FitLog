@@ -23,8 +23,8 @@ describe('RecordsList（記録タブの記録の一覧。旧 自分タブ S-30�
       renderWithQuery(<RecordsList />);
       await screen.findByText('おやすみ');
       const rows = within(screen.getByRole('list', { name: '記録' })).getAllByRole('listitem');
-      expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', '/record-detail?id=r3&from=me');
-      expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/record-detail?id=r1&from=me');
+      expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', '/record-detail?id=r3&from=me&back=log');
+      expect(within(rows[1]).getByRole('link')).toHaveAttribute('href', '/record-detail?id=r1&from=me&back=log');
     });
 
     it('あとから記録（late）の行にだけ「あとから記録」の札が付く（F-21）', async () => {

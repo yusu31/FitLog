@@ -4,7 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
+import { useSearchParams } from 'next/navigation';
+import { BACK_TARGETS, backTarget } from '@/lib/back-target';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,6 +38,8 @@ type Notice = { ok: boolean; text: string } | null;
 // 判定の言葉（肥満・標準など）は出さない。体重と身長は自分だけに見える
 export function BodyPage() {
   useRequireSession();
+  // 入口はプロフィールと「設定 > アカウント」。来た所へ戻す。直接開いたらプロフィール（02-10 R-NAV-2）
+  const back = backTarget(useSearchParams()?.get('back'), ['meProfile', 'account'], BACK_TARGETS.meProfile);
   const body = useGetBody();
   const oneRm = useGetOneRepMax();
   const profile = useGetMyProfile();
@@ -44,11 +48,11 @@ export function BodyPage() {
   const mine = profile.data?.status === 200 ? profile.data.data : null;
 
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
-          href="/me"
-          aria-label={BODY_MESSAGES.back}
+          href={back.href}
+          aria-label={back.label}
           className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}
         >
           <ChevronLeft aria-hidden className="size-7" />
@@ -89,7 +93,7 @@ export function BodyPage() {
           </p>
         )}
       </div>
-    </FullScreen>
+    </AppShell>
   );
 }
 
