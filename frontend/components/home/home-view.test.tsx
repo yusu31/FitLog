@@ -84,12 +84,16 @@ describe('HomeView（ホーム）', () => {
     renderView();
     expect(await screen.findByTestId('home-ghost-text')).toHaveTextContent('前回 11/27（筋トレ 2種目 5セット）と並べよう');
     expect(screen.getByTestId('home-ghost')).toHaveAttribute('aria-hidden', 'true');
+    // 02-10 C-11: 何と何を並べているかの名札
+    expect(screen.getByTestId('home-ghost')).toHaveTextContent('前回の自分');
+    expect(screen.getByText('今日の自分')).toBeInTheDocument();
   });
 
   it('前回の記録が無い・読めないときは、ゴーストを出さない（責めない）', async () => {
     const first = renderView();
     await screen.findByText('今日の 1セットから はじめよう');
     expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
+    expect(screen.queryByText('今日の自分')).not.toBeInTheDocument();
     first.unmount();
     routes['/api/records'] = { status: 500, body: { code: 'INTERNAL', message: 'x' } };
     renderView();
