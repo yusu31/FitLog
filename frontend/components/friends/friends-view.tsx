@@ -10,7 +10,7 @@ import { InvitePanel } from '@/components/settings/invite-panel';
 import { GROUP_MESSAGES } from '@/lib/messages';
 import { FRIENDS_TEXT } from './friends-text';
 import { Ground } from './ground';
-import { GroupBand, MemberList } from './member-list';
+import { GROUP_MEMBER_MAX, GroupBand, MemberList } from './member-list';
 import { NoGroupGuide } from './no-group-guide';
 
 // S-20 仲間（docs/screen-design.md 4章）。グループがないときは「作る」と「招待リンクで参加する」の2つだけ（NoGroupGuide）。
@@ -46,9 +46,11 @@ export function FriendsView() {
           ) : (
             <>
               <Ground group={data.data} />
-              <GroupBand group={data.data} />
+              {/* 02-10 E-043: 招待の入口は下の招待パネル1つ（帯の小さい「招待」リンクは出さない） */}
+              <GroupBand group={data.data} withInvite={false} />
               {data.data.description && <p className="px-1 text-sm text-fg-muted [word-break:auto-phrase]">{data.data.description}</p>}
               <MemberList group={data.data} />
+              <InvitePanel full={data.data.members.length >= GROUP_MEMBER_MAX} />
             </>
           )}
           <Link
