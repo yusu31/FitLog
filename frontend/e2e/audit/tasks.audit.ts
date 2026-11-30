@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { test, type Locator, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, type SeedResult } from './seed';
+import { hideDevOverlay } from './hide-dev-overlay';
 
 // 共通タスク T1〜T13（実施要領 6章）を実機でたどり、操作数・画面数・縦スクロールを数える。
 // 「操作」＝入力欄への入力・ボタンやリンクを押す・選ぶ、を1つずつ。ページを開く（goto）は数えない（最初の画面として与えられるため）。
@@ -101,6 +102,7 @@ async function loginAs(page: Page, state: keyof SeedResult['users'], s: SeedResu
 test.use({ viewport: { width: 390, height: 844 } });
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(AUDIT_NOW);
+  await hideDevOverlay(page);
 });
 
 const tab = (page: Page, name: string) => page.getByRole('link', { name }).last();
@@ -114,6 +116,8 @@ test('T1 初めて開いて登録し、今日の筋トレを1セット記録す�
   await t.fill(page.getByLabel(/^パスワード/), PASSWORD, 'パスワード');
   await page.getByRole('checkbox', { name: /同意/ }).check();
   await t.click(page.getByRole('button', { name: '登録する' }), '登録する');
+  // 登録するとホームに移る（#449）。記録の入口は「記録を開く」→記録タブの「種目を選ぶ」
+  await t.click(page.getByRole('link', { name: '記録を開く' }), '記録を開く');
   await t.click(page.getByRole('link', { name: '種目を選ぶ' }), '種目を選ぶ');
   // P6: 種目選びは「はじめての人向け」が先頭に出る。ベンチプレスは部位の見出しを開かないと出ないので、最初に見える腕立て伏せを選ぶ
   await t.click(page.getByRole('link', { name: /腕立て伏せ/ }).first(), '種目（腕立て伏せ）');
@@ -284,7 +288,8 @@ test('T5b 仲間の足跡のくわしく見る（動画再生の入口）', asyn
   await page.goto('/log/');
   const t = new Tracker(page, 'T5b');
   await t.start();
-  await t.click(tab(page, '仲間'), 'タブ「仲間」');
+  // 仲間の足跡のタイムラインはホームにある（#449。仲間タブには無い）
+  await t.click(tab(page, 'ホーム'), 'タブ「ホーム」');
   await t.click(page.getByRole('list', { name: '仲間の足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }), 'くわしく見る');
   t.finish();
 });

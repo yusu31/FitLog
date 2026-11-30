@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, type SeedResult } from './seed';
+import { hideDevOverlay } from './hide-dev-overlay';
 
 // V0 確かめ（P4 束 V0）。要確認の項目が本物か環境由来かを、撮り直しと再現で判定する。
 // 待ちは「通信が落ち着き、本文に文字が出て、aria-busy が無い」まで。地図は load と描画の落ち着きまで。
@@ -12,6 +13,7 @@ mkdirSync(OUT, { recursive: true });
 test.use({ viewport: { width: 390, height: 844 } });
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(AUDIT_NOW);
+  await hideDevOverlay(page);
 });
 
 async function loginAs(page: Page, state: string) {
@@ -291,8 +293,9 @@ test('A10-3b 保存後に設定画面へ（画面内の移動）で名前が変�
   await loginAs(page, 'solo');
   await page.goto('/settings/');
   await settle(page);
-  const before = await page.locator('main p.text-lg').first().innerText().catch(() => 'n/a');
   await page.getByLabel('表示名').waitFor();
+  // 設定の上の欄が、名前の表示場所（#397）。待ち時間なしで読む（要素が無いとテストの上限まで待つため）
+  const before = await page.getByLabel('表示名').inputValue();
   await page.getByLabel('表示名').fill('ヨシコさん2');
   await page.getByRole('button', { name: '名前を保存' }).click();
   await page.getByText('保存しました').waitFor();
@@ -300,6 +303,6 @@ test('A10-3b 保存後に設定画面へ（画面内の移動）で名前が変�
   await settle(page);
   await page.waitForTimeout(1000);
   await shot(page, 'A10-3b_settings-after-save');
-  const after = await page.locator('main p.text-lg').first().innerText().catch(() => 'n/a');
+  const after = await page.getByLabel('表示名').inputValue();
   note('A10-3b', `保存前の設定画面の名前=${before}\n保存後の設定画面の名前=${after}`);
 });
