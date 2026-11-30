@@ -308,3 +308,7 @@ Lambda は、同時に来たリクエストの数だけ**別々の実行環境**
 | Secrets Manager を最初から使う | 1つにつき月 $0.40。Parameter Store で足りるなら無駄（8章。ただし B が使えないときの逃げ道として残す） |
 | S3 を1つにまとめる／3つに分ける | 2.2章の比較のとおり |
 | 地図を外部サービス（Google Maps 等）で配る | 外部に頼らない方針（tech-stack.md） |
+
+## 追記: 応答の守りのヘッダ（02-10 G-06・Issue #531・2026-12-02）
+
+CloudFront の応答ヘッダポリシー `security` を、画面（既定の振る舞い）と `/api/*` に付けた。`/serwist/*` は Service Worker 用のポリシーに同じ4つを書き足した（1つの振る舞いにポリシーは1つだけ）。中身: HSTS 1年（include_subdomains なし＝cloudfront.net の他の名前に及ばない）・`X-Content-Type-Options: nosniff`・`X-Frame-Options: DENY`（アプリの中に iframe は無い）・`Referrer-Policy: strict-origin-when-cross-origin`（招待の ?token= を外へ渡さない）。料金は変わらない。**CSP は入れない**（MapLibre の worker・OpenFreeMap・動画の blob:・Service Worker と食い違うと画面が壊れる。入れるなら Report-Only で測ってから）。反映は terraform apply が要る（公開版の更新と一緒に、本人の指示で）。
