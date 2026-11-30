@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { CreateGroupForm } from '@/components/friends/create-group-form';
 import { GROUP_MEMBER_MAX, GroupBand, MemberList } from '@/components/friends/member-list';
-import { FullScreen } from '@/components/fitlog/full-screen';
+import { AppShell } from '@/components/fitlog/app-shell';
 import { MissionForm } from '@/components/friends/mission-form';
 import { useGetCurrentGroup } from '@/lib/api/generated';
 import { backTarget } from '@/lib/back-target';
@@ -24,7 +24,7 @@ const LIMIT_REASON = '1人が入れるグループは1つ・5人までです。�
 export function GroupSettingsView() {
   const { signedIn } = useRequireSession();
   // 仲間タブの「招待」から来たら仲間へ、設定から来たら設定へ戻す（N5）
-  const back = backTarget(useSearchParams().get('back'), ['friends'], { href: '/settings', label: '設定へ戻る' });
+  const back = backTarget(useSearchParams().get('back'), ['friends'], { href: '/settings', label: '設定へ戻る', tab: '/me' });
   const { data, isPending, isError } = useGetCurrentGroup({ query: { enabled: signedIn } });
   // 作った直後だけ「つぎは招待リンク」の案内を出す
   const [justCreated, setJustCreated] = useState(false);
@@ -34,7 +34,7 @@ export function GroupSettingsView() {
   const notInGroup = data?.status === 404;
 
   return (
-    <FullScreen>
+    <AppShell tab="/me">
       <header className="flex items-center gap-1 px-2 pt-3">
         <Link
           href={back.href}
@@ -65,7 +65,7 @@ export function GroupSettingsView() {
             )}
             <GroupBand group={group} withInvite={false} />
             <MissionForm key={`${group.name}|${group.description}|${group.background}`} group={group} />
-            <MemberList group={group} />
+            <MemberList group={group} back="group" />
             <p className="text-note text-fg-muted [word-break:auto-phrase]">{LIMIT_REASON}</p>
             <InvitePanel full={group.members.length >= GROUP_MEMBER_MAX} />
             <LeaveGroup onLeft={() => setJustCreated(false)} />
@@ -86,6 +86,6 @@ export function GroupSettingsView() {
           </section>
         )}
       </div>
-    </FullScreen>
+    </AppShell>
   );
 }

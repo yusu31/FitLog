@@ -4,6 +4,12 @@ import { FORBIDDEN_WORDS } from '@/lib/forbidden-words';
 import { renderWithQuery, installFakeApi } from '@/lib/test/fake-api';
 import { AccountSettingsView } from './account-settings-view';
 
+// 詳細画面の枠（AppShell＝ログイン確認・下のタブ・PC の3列）は app-shell.test.tsx で確かめる。ここでは中身だけを見る（02-10 R-NAV-1）
+vi.mock('@/components/fitlog/app-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/fitlog/app-shell')>()),
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 const replace = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }), usePathname: () => '/settings/account/' }));
 const updateUser = vi.fn();
@@ -37,7 +43,7 @@ describe('AccountSettingsView（アカウントの設定）', () => {
     });
     renderWithQuery(<AccountSettingsView />);
     expect(await screen.findByText('170cm')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '「からだ」で変える' })).toHaveAttribute('href', '/me/body');
+    expect(screen.getByRole('link', { name: '「からだ」で変える' })).toHaveAttribute('href', '/me/body?back=account');
     expect(screen.queryByLabelText('身長（cm）')).not.toBeInTheDocument();
     expect(screen.getByLabelText('ひとこと')).toBeInTheDocument();
   });

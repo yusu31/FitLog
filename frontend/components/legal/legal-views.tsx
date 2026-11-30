@@ -12,7 +12,7 @@ import { FullScreen } from '@/components/fitlog/full-screen';
 // 個人が学習のために作った最大5人の招待制アプリ向けの、やさしい言葉の約束事。書いてあることは実装の事実だけにする（D1 PR-2・判断ログ 65）
 function LegalPage({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   // 設定から開いたら設定へ戻す（N2。ログイン中に登録画面へ戻ると、ログアウトしたように見える）
-  const back = backTarget(useSearchParams().get('back'), ['settings'], { href: '/signup', label: '登録画面へ戻る' });
+  const back = backTarget(useSearchParams().get('back'), ['settings'], { href: '/signup', label: '登録画面へ戻る', tab: '/me' });
   return (
     <FullScreen>
       <header className="flex items-center gap-1 px-2 pt-3">

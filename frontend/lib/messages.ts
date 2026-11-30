@@ -293,6 +293,7 @@ export const DETAIL_MESSAGES = {
   copyExplain: 'この内容で今日を始めます。記録はまだ作られず、「できた」を押したときに残ります',
   backMe: '自分にもどる',
   backFriends: '仲間にもどる',
+  backMember: 'プロフィールにもどる',
 } as const;
 
 // 送信待ちの帯（screen-design.md「送信待ちの表示（F-30）」）。電波や通信のせいで、本人の落ち度ではない。責めない
