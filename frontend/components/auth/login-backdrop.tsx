@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import {
-  DEFAULT_FRAME_MS,
   LOGIN_BACKGROUNDS,
   LOGIN_BG_KEY,
   SCENE_FADE_MS,
+  frameHold,
   nextScene,
   pickBackground,
+  playOrder,
   sceneFrames,
   sceneHoldMs,
   type LoginBackground,
@@ -46,7 +47,7 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
   const [index, setIndex] = useState<number | null>(null);
   const [fixed, setFixed] = useState(false);
   const [shown, setShown] = useState<LoginBackground | null>(null);
-  const [frame, setFrame] = useState(0);
+  const [step, setStep] = useState(0); // 再生の順番の何番目か（往復なら 0,1,2,3,4,3,2,1,0…）
   const [visible, setVisible] = useState(false);
 
   // 1) 開いたとき、最初の場面を決める（前回と違う場面。?bg=番号 なら固定）
@@ -84,7 +85,7 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
     const scene = backgrounds[index];
     const cancel = preload(sceneFrames(scene), (ok) => {
       if (!ok) return;
-      setFrame(0);
+      setStep(0);
       setShown(scene);
       // 1コマ置いてから濃くする（フェードが効くように）
       requestAnimationFrame(() => setVisible(true));
@@ -97,15 +98,17 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
     };
   }, [index, backgrounds]);
 
-  // 3) コマ送り（動きを減らす設定・1枚の場面では動かさない）
+  // 3) コマ送り（動きを減らす設定・1枚の場面では動かさない）。コマごとの長さ（holds）で次へ進む
   const scene = index === null ? null : backgrounds[index];
-  const frames = scene ? sceneFrames(scene) : [];
-  const frameMs = scene?.ms ?? DEFAULT_FRAME_MS;
+  const order = scene ? playOrder(sceneFrames(scene).length, scene.pingPong) : [];
+  const frame = order.length > 0 ? order[step % order.length] : 0;
   useEffect(() => {
-    if (reduced || frames.length <= 1) return;
-    const timer = setInterval(() => setFrame((f) => (f + 1) % frames.length), frameMs);
-    return () => clearInterval(timer);
-  }, [reduced, frames.length, frameMs, index]);
+    if (reduced || !scene || order.length <= 1) return;
+    const timer = setTimeout(() => setStep((s) => s + 1), frameHold(scene, frame));
+    return () => clearTimeout(timer);
+    // order は scene から作るので scene と step で足りる
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, scene, step]);
 
   // 4) 場面の長さがたったら、フェードで消して次の場面へ（固定・動きを減らす設定・場面が1つだけのときは切り替えない）
   useEffect(() => {
