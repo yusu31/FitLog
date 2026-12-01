@@ -53,7 +53,7 @@ deploy_site() {
   echo "== CloudFront のキャッシュを消す"
   aws cloudfront create-invalidation --distribution-id "$dist_id" --paths "/*" --query "Invalidation.Id" --output text
   echo "完了: $("${TF[@]}" output -raw site_url)"
-  "$ROOT/scripts/smoke-prod.sh"
+  SMOKE_EXPECT_HEAD=1 "$ROOT/scripts/smoke-prod.sh"
 }
 
 deploy_api() {
