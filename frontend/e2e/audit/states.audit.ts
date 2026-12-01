@@ -94,7 +94,7 @@ test('states 状態 初日と満員', async ({ browser, baseURL }) => {
   for (const user of ['first', 'full'] as const) {
     const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, user);
     try {
-      const dir = join(OUT, 'states', user);
+      const dir = join(OUT, 'named', user);
       for (const [name, path] of [['home', '/home/'], ['log', '/log/'], ['friends', '/friends/'], ['me', '/me/'], ['settings-group', '/settings/group/']] as const) {
         await shoot(page, dir, name, path);
       }
@@ -105,7 +105,7 @@ test('states 状態 初日と満員', async ({ browser, baseURL }) => {
   // グループに入っていない人（solo）が満員のグループの招待を開く → 参加の入口を出さずに「満員」と知らせる
   const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'solo');
   try {
-    await shoot(page, join(OUT, 'states', 'solo'), 'invite-full', `/invite/?token=${s.fullGroupToken}`);
+    await shoot(page, join(OUT, 'named', 'solo'), 'invite-full', `/invite/?token=${s.fullGroupToken}`);
     await check('invite-full', '満員の知らせ', true, page.getByText('このグループは満員です'));
     await check('invite-full', '参加するボタン', false, page.getByRole('button', { name: '参加する' }));
   } finally {
@@ -145,7 +145,8 @@ test('states 失敗の注入', async ({ browser, baseURL }) => {
 // テストごとに書き出す（途中で落ちて作業者が入れ替わっても、それまでの結果が消えないように）
 test.afterEach(({}, info) => {
   mkdirSync(OUT, { recursive: true });
-  const file = `result-${info.title.replace(/[^\w-]+/g, '_')}.json`;
+  // 日本語の題も残す（\w だけにすると「状態」と「失敗」がどちらも states_ になり上書きされた）
+  const file = `result-${info.title.replace(/[\/:*?"<>|\s]+/g, '_')}.json`;
   writeFileSync(join(OUT, file), JSON.stringify({ title: info.title, status: info.status, results }, null, 1), 'utf-8');
   for (const k of Object.keys(results)) delete results[k];
 });
