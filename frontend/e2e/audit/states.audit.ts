@@ -97,6 +97,14 @@ test('states 状態 初日と満員', async ({ browser, baseURL }) => {
       const dir = join(OUT, 'named', user);
       for (const [name, path] of [['home', '/home/'], ['log', '/log/'], ['friends', '/friends/'], ['me', '/me/'], ['settings-group', '/settings/group/']] as const) {
         await shoot(page, dir, name, path);
+        // 02-10 #541: 仲間の一覧で名前が「リ…」と切れない（札が「今日はまだ」「あなた」と2つ並ぶ自分の行で起きた）
+        if (name === 'friends' && user === 'full') {
+          const names = page.getByRole('list', { name: 'メンバー' }).locator('li p.truncate:first-child');
+          const cut = await names.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+          (results['named/full'] ??= []).push({ name: `仲間の名前が切れない（切れた: ${cut.join('・') || 'なし'}）`, pass: cut.length === 0 });
+          expect.soft(cut, 'full friends 切れた名前').toEqual([]);
+          expect.soft(await names.count(), 'full friends 名前の数').toBe(5);
+        }
       }
     } finally {
       await ctx.close();
