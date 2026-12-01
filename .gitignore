@@ -1,5 +1,8 @@
 node_modules/
 spike/fit-gpx/sample.fit
+# 作業用（ブラウザ操作の記録・並行作業の置き場）
+.claude/worktrees/
+.playwright-mcp/
 spike/video/*.mp4
 spike/video/*.mov
 spike/video/*.webm
