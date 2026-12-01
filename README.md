@@ -154,4 +154,6 @@ Issue → ブランチ → PR → マージの順で進め、main への直接�
 
 ## ライセンス・素材
 
+コードは [MIT License](./LICENSE) です（コードのみ。下の素材は、それぞれの元のライセンスのままです）。
+
 キャラクターのドット絵は LPC（Liberated Pixel Cup）の素材を使っています。作者・ライセンスは [`frontend/public/characters/CREDITS.md`](./frontend/public/characters/CREDITS.md) とアプリ内のクレジット画面にあります。数字用フォントは Barlow Condensed（SIL Open Font License）です。種目の写真は yuhonas/free-exercise-db（Unlicense）、地図は OpenFreeMap（© OpenMapTiles・© OpenStreetMap contributors・Natural Earth）、アイコンは Lucide（ISC）です。運動場の背景はこのアプリのために描いたドット絵、ログイン画面の背景は作者が画像生成 AI で作った絵です。
