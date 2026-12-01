@@ -53,7 +53,7 @@ export function DoneSets({
             </span>
             {bestIds.has(s.id) && <span className="fl-tag bg-gold !py-0 !text-note !leading-4 text-fg">{RECORD_MESSAGES.best}</span>}
             <ThickButton variant="icon"
-              aria-label={`セット${s.setNo}の メニュー`}
+              aria-label={`セット${s.setNo}の 操作`}
               aria-haspopup="menu"
               aria-expanded={menuFor === s.id}
               onClick={() => setMenuFor(menuFor === s.id ? null : s.id)}

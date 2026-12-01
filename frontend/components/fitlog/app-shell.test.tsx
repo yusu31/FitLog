@@ -72,6 +72,6 @@ describe('AppShell（タブのある画面の枠）', () => {
   it('枠にはベル（通知）を置かない', () => {
     session = { data: { user: { id: 'u1' } }, isPending: false };
     render(<AppShell>中身</AppShell>);
-    expect(screen.queryByRole('link', { name: '通知' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'おしらせ' })).not.toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ const PAGES: [path: string, title: string][] = [
   ['me', 'レポート'],
   ['me/posts', '投稿'],
   ['me/profile', 'プロフィール'],
-  ['me/stats', '記録のまとめ'],
+  ['me/stats', 'レポートへ移動'],
   ['me/chara', 'キャラを変える'],
   ['exercises', '種目を選ぶ'],
   ['record', '筋トレを記録'],

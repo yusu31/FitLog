@@ -19,7 +19,7 @@ export function NotificationBell() {
   return (
     <Link
       href="/notifications"
-      aria-label={count > 0 ? `通知（未読${count}件）` : '通知'}
+      aria-label={count > 0 ? `おしらせ（未読${count}件）` : 'おしらせ'}
       className="relative flex size-11 items-center justify-center rounded-full text-fg-muted outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
     >
       <Bell aria-hidden className="size-6" />

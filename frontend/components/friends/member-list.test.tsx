@@ -39,7 +39,7 @@ describe('MemberList（メンバーの一覧・ひとこと）', () => {
     const rows = screen.getAllByRole('listitem');
     expect(rows[0]).toHaveTextContent('筋トレ済み');
     expect(rows[1]).toHaveTextContent('ラン済み');
-    expect(rows[2]).toHaveTextContent('休み');
+    expect(rows[2]).toHaveTextContent('おやすみ');
   });
 
   it('自分には「あなた」を付ける', () => {

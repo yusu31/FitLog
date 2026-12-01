@@ -94,10 +94,10 @@ describe('StatsPage（S-35 記録のまとめ）', () => {
     const band = await screen.findByTestId('stats-count');
     // 今週（11/9〜）は 11/11 の筋トレ1回・ラン1回。休みは 11/10 の1日
     expect(band).toHaveTextContent('2回');
-    expect(screen.getByTestId('stats-breakdown')).toHaveTextContent('筋トレ 1回・ラン 1回・休み 1日');
+    expect(screen.getByTestId('stats-breakdown')).toHaveTextContent('筋トレ 1回・ラン 1回・おやすみ 1日');
     await user.click(screen.getByRole('button', { name: '月' }));
     expect(screen.getByTestId('stats-count')).toHaveTextContent('4回'); // 11/3 と 11/11 の2日ぶん
-    expect(screen.getByTestId('stats-breakdown')).toHaveTextContent('筋トレ 2回・ラン 2回・休み 1日');
+    expect(screen.getByTestId('stats-breakdown')).toHaveTextContent('筋トレ 2回・ラン 2回・おやすみ 1日');
   });
 
   // ⑧ その日のまとめ（02-9 PR 2）。今日は 2026-11-12（木）。11/11 は筋トレ（きのう）、11/10 は休み（statsOf の設定）

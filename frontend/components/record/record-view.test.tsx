@@ -569,7 +569,7 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       const user = userEvent.setup();
       renderView();
       await recordOne(user);
-      await user.click(screen.getByRole('button', { name: 'セット1の メニュー' }));
+      await user.click(screen.getByRole('button', { name: 'セット1の 操作' }));
       await user.click(screen.getByRole('menuitem', { name: '削除' }));
       const dialog = screen.getByRole('alertdialog', { name: 'このセットを 消しますか？' });
       expect(dialog).toHaveTextContent('40kg × 10回');
@@ -585,7 +585,7 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       const user = userEvent.setup();
       renderView();
       await recordOne(user);
-      await user.click(screen.getByRole('button', { name: 'セット1の メニュー' }));
+      await user.click(screen.getByRole('button', { name: 'セット1の 操作' }));
       await user.click(screen.getByRole('menuitem', { name: '削除' }));
       await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'やめる' }));
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -598,7 +598,7 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       renderView();
       await recordOne(user);
       act(() => onlineManager.setOnline(false));
-      await user.click(screen.getByRole('button', { name: 'セット1の メニュー' }));
+      await user.click(screen.getByRole('button', { name: 'セット1の 操作' }));
       const item = screen.getByRole('menuitem', { name: /削除/ });
       expect(item).toBeDisabled();
       expect(screen.getByRole('menu')).toHaveTextContent('電波があるときだけ');
@@ -611,7 +611,7 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       await user.click(doneButton());
       await waitFor(() => expect(setCalls()).toHaveLength(2));
       await user.click(await screen.findByTestId('result-sheet'));
-      await user.click(screen.getByRole('button', { name: 'セット1の メニュー' }));
+      await user.click(screen.getByRole('button', { name: 'セット1の 操作' }));
       await user.click(screen.getByRole('menuitem', { name: '削除' }));
       await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: '削除する' }));
       await waitFor(() => expect(within(screen.getByRole('list', { name: 'できたセット' })).getAllByRole('listitem')).toHaveLength(1));
@@ -1256,7 +1256,7 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
     await user.click(screen.getByRole('button', { name: '回数を 1回 へらす' }));
     await user.click(doneButton()); // 下回りのシート
     for (const word of FORBIDDEN_WORDS) expect(container.textContent).not.toContain(word);
-    await user.click(screen.getByRole('button', { name: 'セット1の メニュー' }));
+    await user.click(screen.getByRole('button', { name: 'セット1の 操作' }));
     await user.click(screen.getByRole('menuitem', { name: '削除' }));
     for (const word of FORBIDDEN_WORDS) expect(container.textContent).not.toContain(word);
   });

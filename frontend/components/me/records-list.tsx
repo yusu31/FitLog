@@ -162,7 +162,7 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
       </div>
       </Link>
       <ThickButton variant="icon"
-        aria-label={`${formatMonthDay(record.localDate)} ${title}の メニュー`}
+        aria-label={`${formatMonthDay(record.localDate)} ${title}の 操作`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => actions.setMenuFor(open ? null : record.id)}

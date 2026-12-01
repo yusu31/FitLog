@@ -20,7 +20,7 @@ export const GROUND_ORDER: readonly GroupBackground[] = ['yard', 'gym', 'park', 
 export const GROUND_NAMES: Record<GroupBackground, string> = { yard: '運動場', gym: 'ジム', park: '公園', city: '街' };
 
 // メンバーの今日のようす（運動場のポーズと、一覧の札）
-export const TODAY_LABEL: Record<MemberToday, string> = { workout: '筋トレ済み', run: 'ラン済み', rest: '休み', none: '今日はまだ' };
+export const TODAY_LABEL: Record<MemberToday, string> = { workout: '筋トレ済み', run: 'ラン済み', rest: 'おやすみ', none: '今日はまだ' };
 
 // 定型コメント。軽い言葉を前に置き、「今度いっしょにやろう」のような約束に聞こえる言葉は後ろに回す
 export const LIGHT_QUICK_COMMENTS: Record<FeedItemKind, readonly string[]> = {

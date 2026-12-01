@@ -64,7 +64,7 @@ export const HOME_MESSAGES = {
   todayRecorded: '今日は記録できたよ。おつかれさま',
   todayRest: '今日はおやすみ。ゆっくり休もう',
   todayNone: '今日の 1セットから はじめよう',
-  timeline: '仲間のタイムライン',
+  timeline: '仲間の足跡',
   // 今日の記録の帯（02-9 PR 7a）。分母は出さない
   todayBand: '今日の記録',
   todayBandComplete: '今日は全員そろった！',
@@ -180,10 +180,10 @@ export const TODAY_FRIENDS_MESSAGES = {
 
 export const REST_MESSAGES = {
   title: 'おやすみ',
-  body: '休むのも 記録のひとつ。今週の「休み」に ちゃんと数えたよ。',
+  body: '休むのも 記録のひとつ。今週の「おやすみ」に ちゃんと数えたよ。',
   back: 'もどる',
   changeMind: 'やっぱり記録する',
-  sendError: '休みを 送れませんでした。電波の良い所でもう一度ためしてください',
+  sendError: 'おやすみを 送れませんでした。電波の良い所でもう一度ためしてください',
 } as const;
 
 // 筋トレの「記録中」と「今日はここまで」（N1。S-10 今日）。開始は自動（最初の「できた」）で、終わりはこのボタン（または3時間）。

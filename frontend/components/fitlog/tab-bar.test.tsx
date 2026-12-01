@@ -53,7 +53,7 @@ describe('TabBar（下のタブ）', () => {
     const user = userEvent.setup();
     render(<TabBar />);
     await user.click(screen.getByRole('button', { name: 'START 記録を始める' }));
-    const menu = screen.getByRole('group', { name: '記録のメニュー' });
+    const menu = screen.getByRole('group', { name: '記録を始める' });
     expect(within(menu).getByRole('link', { name: '筋トレ' })).toHaveAttribute('href', '/exercises');
     expect(within(menu).getByRole('link', { name: 'ラン' })).toHaveAttribute('href', '/run');
     expect(within(menu).getByRole('link', { name: 'おやすみ' })).toHaveAttribute('href', '/rest');

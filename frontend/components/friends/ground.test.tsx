@@ -38,7 +38,7 @@ describe('Ground（運動場。02-9 PR 6）', () => {
     expect(TODAY_POSE).toEqual({ workout: 'cheer', run: 'run', rest: 'relax', none: 'idle' });
     const poses = screen.getAllByTestId('chara').map((c) => c.getAttribute('data-pose'));
     expect(poses).toEqual(['cheer', 'run', 'relax', 'idle']);
-    expect(screen.getByRole('group', { name: '公園：たろうは筋トレ済み、はなこはラン済み、じろうは休み、さぶろうは今日はまだ' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: '公園：たろうは筋トレ済み、はなこはラン済み、じろうはおやすみ、さぶろうは今日はまだ' })).toBeInTheDocument();
   });
 
   it('名前が上に出る', () => {
