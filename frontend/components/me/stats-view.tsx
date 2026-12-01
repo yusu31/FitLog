@@ -247,7 +247,7 @@ function CountBand({ totals }: { totals: ReturnType<typeof sumRange> }) {
         <small className="text-sm font-bold">回</small>
       </p>
       <p data-testid="stats-breakdown" className="text-note font-bold text-fg-muted">
-        筋トレ {totals.workouts}回・ラン {totals.runs}回・休み {totals.rest}日
+        筋トレ {totals.workouts}回・ラン {totals.runs}回・おやすみ {totals.rest}日
       </p>
     </div>
   );

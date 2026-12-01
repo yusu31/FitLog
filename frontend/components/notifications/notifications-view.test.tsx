@@ -124,14 +124,14 @@ describe('NotificationBell（右上のベル）', () => {
   it('未読があれば数字と読み上げの名前を出す。0件なら数字は出さない', async () => {
     list = { status: 200, body: { unreadCount: 3, items: [item({ id: 'stamp:1' }), item({ id: 'stamp:2' }), item({ id: 'stamp:3' })] } };
     const { unmount } = renderWith(<NotificationBell />);
-    const link = await screen.findByRole('link', { name: '通知（未読3件）' });
+    const link = await screen.findByRole('link', { name: 'おしらせ（未読3件）' });
     expect(link).toHaveAttribute('href', '/notifications');
     expect(screen.getByTestId('notification-badge')).toHaveTextContent('3');
     unmount();
 
     list = { status: 200, body: { unreadCount: 0, items: [] } };
     renderWith(<NotificationBell />);
-    expect(await screen.findByRole('link', { name: '通知' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'おしらせ' })).toBeInTheDocument();
     expect(screen.queryByTestId('notification-badge')).not.toBeInTheDocument();
   });
 
@@ -145,6 +145,6 @@ describe('NotificationBell（右上のベル）', () => {
     savePrefs({ ...DEFAULT_PREFS, notify: { ...DEFAULT_PREFS.notify, stamp: false } });
     list = { status: 200, body: { unreadCount: 2, items: [item({ id: 'stamp:1' }), item({ id: 'comment:2', kind: 'comment', stampKey: null })] } };
     renderWith(<NotificationBell />);
-    expect(await screen.findByRole('link', { name: '通知（未読1件）' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'おしらせ（未読1件）' })).toBeInTheDocument();
   });
 });

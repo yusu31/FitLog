@@ -124,7 +124,7 @@ describe('RecordsList（記録タブの記録の一覧。旧 自分タブ S-30�
     async function openDialog(user: ReturnType<typeof userEvent.setup>, rowText = '10/22') {
       await screen.findByText(rowText); // 読み込み中の骨組みも listitem なので、日付が出るのを待つ
       const row = screen.getAllByRole('listitem').find((li) => li.textContent?.includes(rowText))!;
-      await user.click(within(row).getByRole('button', { name: /メニュー/ }));
+      await user.click(within(row).getByRole('button', { name: /操作/ }));
       await user.click(screen.getByRole('menuitem', { name: '削除' }));
       return screen.findByRole('alertdialog');
     }
@@ -135,9 +135,9 @@ describe('RecordsList（記録タブの記録の一覧。旧 自分タブ S-30�
       renderWithQuery(<RecordsList />);
       await screen.findByText('おやすみ');
       const rows = within(screen.getByRole('list', { name: '記録' })).getAllByRole('listitem');
-      for (const row of rows) expect(within(row).getByRole('button', { name: /メニュー/ })).toBeInTheDocument();
+      for (const row of rows) expect(within(row).getByRole('button', { name: /操作/ })).toBeInTheDocument();
       expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
-      await user.click(within(rows[1]).getByRole('button', { name: /メニュー/ }));
+      await user.click(within(rows[1]).getByRole('button', { name: /操作/ }));
       expect(screen.getByRole('menuitem', { name: '削除' })).toBeEnabled();
     });
 
@@ -238,7 +238,7 @@ describe('RecordsList（記録タブの記録の一覧。旧 自分タブ S-30�
       await screen.findByText('10/22');
       const row = screen.getAllByRole('listitem').find((li) => li.textContent?.includes('10/22'))!;
       onlineManager.setOnline(false);
-      await user.click(within(row).getByRole('button', { name: /メニュー/ }));
+      await user.click(within(row).getByRole('button', { name: /操作/ }));
       expect(screen.getByRole('menuitem', { name: '削除' })).toBeDisabled();
       expect(screen.getByText('電波があるときだけ 消せます')).toBeInTheDocument();
     });

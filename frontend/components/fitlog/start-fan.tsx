@@ -138,7 +138,7 @@ export function StartFan() {
           START
         </span>
       </button>
-      <div id={groupId} role="group" aria-label="記録のメニュー" onPointerEnter={cancelLeave}>
+      <div id={groupId} role="group" aria-label="記録を始める" onPointerEnter={cancelLeave}>
         {items.map((it, i) => {
           const common = {
             'data-fan-item': it.id,

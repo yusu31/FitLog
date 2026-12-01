@@ -64,7 +64,7 @@ describe('HomeView（ホーム）', () => {
   it('見出し「ホーム」と同じ行に、通知のベルがある', async () => {
     renderView();
     const h1 = screen.getByRole('heading', { level: 1, name: 'ホーム' });
-    expect(h1.parentElement).toContainElement(screen.getByRole('link', { name: '通知' }));
+    expect(h1.parentElement).toContainElement(screen.getByRole('link', { name: 'おしらせ' }));
     await screen.findByText('今日の 1セットから はじめよう');
   });
 
@@ -103,7 +103,7 @@ describe('HomeView（ホーム）', () => {
 
   it('仲間のタイムラインは畳める（<details>）。仲間がいれば今週の2秒動画の列も出る', async () => {
     renderView();
-    const summary = screen.getByText('仲間のタイムライン');
+    const summary = screen.getByText('仲間の足跡');
     expect(summary.closest('details')).toHaveAttribute('open');
     expect(await screen.findByRole('heading', { name: '今週の2秒動画' })).toBeInTheDocument();
   });

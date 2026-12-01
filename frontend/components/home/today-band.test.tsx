@@ -30,11 +30,11 @@ describe('TodayBand（今日の記録の帯。02-9 PR 7a）', () => {
     expect(faces[1]).toHaveAccessibleName('なまえ3：まだ');
   });
 
-  it('休みは紫のふち（休みも記録）で、読み上げは「休み」', () => {
+  it('休みは紫のふち（休みも記録）で、読み上げは「おやすみ」', () => {
     render(<TodayBand group={group(['rest', 'workout'])} meId="u2" />);
     const [rest, workout] = screen.getAllByTestId('today-band-face');
     expect(rest).toHaveClass('border-grape');
-    expect(rest).toHaveAccessibleName('なまえ1：休み');
+    expect(rest).toHaveAccessibleName('なまえ1：おやすみ');
     expect(workout).toHaveClass('border-teal');
   });
 
