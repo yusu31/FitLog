@@ -38,6 +38,7 @@ const SCREENS: Shot[] = [
   { name: 'settings-account', path: '/settings/account/' },
   { name: 'settings-group', path: '/settings/group/' },
   { name: 'settings-credits', path: '/settings/credits/' },
+  { name: 'settings-help', path: '/settings/help/' }, // 02-10 G-29: 検査（audit-routes-in-sync）が足し忘れを見つけた
   // 2026-11-24（P5）: P1 の後に増えた画面を足した（前後の比較は元の画面どうしで行い、足した分は別に数える）
   { name: 'me-body', path: '/me/body/' },
   { name: 'me-chara', path: '/me/chara/' },
