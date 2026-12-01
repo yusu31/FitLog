@@ -62,8 +62,11 @@ export function MemberList({ group, back = 'friends' }: { group: GroupDetailResp
                 {m.bio && <p className="truncate text-sm text-fg-muted">{m.bio}</p>}
               </div>
             </Link>
-            <span className="fl-tag bg-canvas text-fg">{TODAY_LABEL[m.today]}</span>
-            {m.id === me && <span className="fl-tag bg-gold text-fg">あなた</span>}
+            {/* 札は右端に縦に積む。横に2つ並べると、自分の行だけ名前の場所が無くなり「リ…」と切れた（02-10 #541。#536 で札が「今日はまだ」に伸びた後戻り） */}
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span className="fl-tag bg-canvas text-fg">{TODAY_LABEL[m.today]}</span>
+              {m.id === me && <span className="fl-tag bg-gold text-fg">あなた</span>}
+            </div>
           </li>
         ))}
       </ul>
