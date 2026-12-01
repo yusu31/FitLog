@@ -352,12 +352,12 @@ describe('パスワードの表示切替（A01-5）', () => {
   });
 });
 
-// A01-6・D1: 再設定機能は作らず、小さな「忘れたときは？」を開くと管理者への連絡を案内する
+// A01-6・D1: 再設定機能は作らず、小さな「忘れたときは？」を開くとアプリの運営者への連絡を案内する（グループに管理者の役割は無い。#543）
 describe('パスワードを忘れたとき（A01-6・D1）', () => {
-  it('「パスワードを忘れたとき」があり、開くと管理者へ連絡する案内が見える（E-003）', async () => {
+  it('「パスワードを忘れたとき」があり、開くと運営者へ連絡する案内が見える（E-003）', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    const note = screen.getByText('パスワードの再設定の機能はありません。グループの管理者に連絡してください');
+    const note = screen.getByText('パスワードの再設定の機能はありません。このアプリの運営者に連絡してください');
     expect(note).not.toBeVisible();
     await user.click(screen.getByText('パスワードを忘れたとき'));
     expect(note).toBeVisible();

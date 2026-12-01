@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GPS_NOTICE_SEEN_KEY } from '@/lib/gps/device';
 import { FORBIDDEN_WORDS } from '@/lib/forbidden-words';
+import { FIRST_TAB_OPTIONS } from '@/lib/preferences';
 import { DISMISSED_KEY } from './add-to-home';
 import { FAQ, HelpView } from './help-view';
 
@@ -30,6 +31,16 @@ describe('HelpView（ヘルプ・使い方。D6-5）', () => {
     expect(FAQ.length).toBeGreaterThan(5);
     for (const { q } of FAQ) expect(screen.getByText(q)).toBeInTheDocument();
     expect(document.querySelectorAll('details')).toHaveLength(FAQ.length);
+  });
+
+  // 設定に無い選択肢や、無い役割を案内しない（#543）
+  it('最初に開くタブの答えは設定の選択肢と同じ名前で、パスワードは運営者への連絡を案内する', () => {
+    const tab = FAQ.find(({ q }) => q.includes('最初に見たい'));
+    for (const { label } of FIRST_TAB_OPTIONS) expect(tab?.a).toContain(label);
+    expect(tab?.q).not.toContain('今日');
+    const pw = FAQ.find(({ q }) => q === 'パスワードを忘れた');
+    expect(pw?.a).toContain('このアプリの運営者に連絡');
+    expect(FAQ.some(({ a }) => a.includes('管理者'))).toBe(false);
   });
 
   it('「案内をもう一度出す」で、ホーム画面に追加とランの案内の「見た」印を消す', async () => {

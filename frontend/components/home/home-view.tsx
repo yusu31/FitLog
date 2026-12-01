@@ -111,7 +111,7 @@ function Timeline() {
         <div className="fl-slab space-y-2 px-4 py-3">
           <p className="text-sm font-bold">{HOME_MESSAGES.noGroup}</p>
           <Link href="/friends" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-            仲間を探す
+            グループを作る・参加する
           </Link>
         </div>
       ) : (
