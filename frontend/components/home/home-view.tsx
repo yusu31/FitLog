@@ -111,7 +111,12 @@ function Timeline() {
         <div className="fl-slab space-y-2 px-4 py-3">
           <p className="text-sm font-bold">{HOME_MESSAGES.noGroup}</p>
           <Link href="/friends" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-            グループを作る・参加する
+            {/* 195幅では3行に折れる。言葉の途中で切れないよう、まとまりごとに折れない塊にする（#543） */}
+            {['グループを', '作る・', '参加する'].map((w) => (
+              <span key={w} className="inline-block">
+                {w}
+              </span>
+            ))}
           </Link>
         </div>
       ) : (
