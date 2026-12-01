@@ -40,6 +40,9 @@ describe('利用規約・プライバシーの扱い（D1 PR-2）', () => {
     const text = document.body.textContent ?? '';
     expect(text).toContain('同じグループの仲間に見えます');
     expect(text).toContain('再設定の機能はありません');
+    // グループに管理者の役割は無い。直せるのはアプリの運営者だけ（#543）
+    expect(text).toContain('このアプリの運営者に連絡');
+    expect(text).not.toContain('管理者');
     expect(text).toContain('退会の手続きへ');
   });
 

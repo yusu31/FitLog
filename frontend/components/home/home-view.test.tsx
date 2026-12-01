@@ -134,7 +134,7 @@ describe('HomeView（ホーム）', () => {
   it('グループが無いときは、足跡を読みに行かず、仲間タブへ案内する', async () => {
     routes['/api/groups/current'] = { status: 404, body: { code: 'NOT_FOUND', message: 'x', details: null } };
     renderView();
-    expect(await screen.findByRole('link', { name: '仲間を探す' })).toHaveAttribute('href', '/friends');
+    expect(await screen.findByRole('link', { name: 'グループを作る・参加する' })).toHaveAttribute('href', '/friends');
     expect(calls).not.toContain('/api/feed');
   });
 });
