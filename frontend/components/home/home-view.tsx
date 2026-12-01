@@ -111,12 +111,15 @@ function Timeline() {
         <div className="fl-slab space-y-2 px-4 py-3">
           <p className="text-sm font-bold">{HOME_MESSAGES.noGroup}</p>
           <Link href="/friends" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-            {/* 195幅では3行に折れる。言葉の途中で切れないよう、まとまりごとに折れない塊にする（#543） */}
-            {['グループを', '作る・', '参加する'].map((w) => (
-              <span key={w} className="inline-block">
-                {w}
-              </span>
-            ))}
+            {/* 195幅では3行に折れる。言葉の途中で切れないよう、まとまりごとに折れない塊にする（#543）。
+                ボタンは flex なので、塊を1つの span で包まないと塊ごとに別の列になって間が空く */}
+            <span>
+              {['グループを', '作る・', '参加する'].map((w) => (
+                <span key={w} className="inline-block">
+                  {w}
+                </span>
+              ))}
+            </span>
           </Link>
         </div>
       ) : (
