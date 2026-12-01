@@ -2,10 +2,20 @@
 # ローカルで動かすとメモリが 90% 近くまで上がるため、重い処理を PC から外す。
 # 実行: gh workflow run audit.yml → 成果物（写真・ui-result.json）を artifact から取る。
 # DB は毎回新しい使い捨てなので、シードの再作成は要らない。localhost 以外には接続しない（frontend/e2e/guard.ts）。
-name: 監査（手動）
+name: 監査（手動・画面を変えた PR で自動）
 
 on:
   workflow_dispatch:
+  # 02-10 G-29: 画面（frontend）を変えた PR では自動で回す。マージの必須にはしない（結果を見るだけ。赤の原因が分かるまで止めないため）。
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/audit.yml'
+
+# 同じ PR に続けて push したら、古い実行は止める（無駄な待ちを作らない）
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
