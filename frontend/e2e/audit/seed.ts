@@ -21,9 +21,14 @@ export type SeedResult = {
   password: string;
   users: Record<string, SeedUser>;
   groupToken: string;
+  // 満員（5人）のグループの招待リンク。グループに入っていない人が開くと「満員」と出る（02-10 H-05）
+  fullGroupToken: string;
   // 状態の別名: new=記録0／active=昨日まで記録あり・グループあり／back6=最後の記録が6日前・グループなし／solo=記録あり・グループなし
-  states: Record<'new' | 'active' | 'back6' | 'solo', string>;
+  // first=今日はじめて記録した（記録は今日の1件だけ・グループなし）／full=5人（上限）のグループにいる（02-10 H-05）
+  states: Record<StateName, string>;
 };
+
+export type StateName = 'new' | 'active' | 'back6' | 'solo' | 'first' | 'full';
 
 type Exercise = { id: string; name: string };
 
@@ -100,6 +105,13 @@ export async function seedAll(baseURL: string): Promise<SeedResult> {
     ['new', 'あたらしい人'],
     ['back6', 'ケンタ'],
     ['solo', 'ヨシコ'],
+    // 02-10 H-05: 初日の人と、満員のグループ（5人）
+    ['first', 'ハルカ'],
+    ['full', 'リョウ'],
+    ['full2', 'サキ'],
+    ['full3', 'ダイチ'],
+    ['full4', 'ナナ'],
+    ['full5', 'コウ'],
   ];
   for (const [key, name] of roster) {
     const { ctx, id } = await signUp(baseURL, name, email(key));
@@ -152,6 +164,13 @@ export async function seedAll(baseURL: string): Promise<SeedResult> {
   // solo: グループなしで記録あり
   await addWorkout(ctxs.solo, exList, at(1, 10, 0), [squat]);
   await addRun(ctxs.solo, at(3, 8, 0), 2500, 1500);
+  // first: 今日はじめての記録（今朝の1件だけ）
+  await addWorkout(ctxs.first, exList, at(0, 7, 0), [BENCH]);
+  // full: リョウが作り、4人が入って5人（上限）。全員が今週1回は記録している
+  await post(ctxs.full, '/api/groups', { name: 'ぜんいん会' });
+  const fullInv = await post<{ token: string }>(ctxs.full, '/api/groups/current/invitations');
+  for (const key of ['full2', 'full3', 'full4', 'full5']) await post(ctxs[key], `/api/invitations/${fullInv.token}/accept`);
+  for (const [i, key] of ['full', 'full2', 'full3', 'full4', 'full5'].entries()) await addWorkout(ctxs[key], exList, at(i % 3, 18, 0), [BENCH]);
 
   for (const c of Object.values(ctxs)) await c.dispose();
   return {
@@ -159,6 +178,7 @@ export async function seedAll(baseURL: string): Promise<SeedResult> {
     password: PASSWORD,
     users,
     groupToken: inv.token,
-    states: { new: 'new', active: 'active', back6: 'back6', solo: 'solo' },
+    fullGroupToken: fullInv.token,
+    states: { new: 'new', active: 'active', back6: 'back6', solo: 'solo', first: 'first', full: 'full' },
   };
 }
