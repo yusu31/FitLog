@@ -11,4 +11,32 @@ for path in / /api/health; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL$path" || echo 000)"
   if [ "$code" = "200" ]; then echo "OK: $URL$path → $code"; else echo "NG: $URL$path → $code" >&2; ng=1; fi
 done
+
+# 画面の版: 設定画面の JS に入っている SW_REVISION（コミットのハッシュ）を読み、手元の HEAD と比べる（02-10 G-08）。
+# 公開版の更新日時だけでは、どのコミットが出ているか分からない（11/30 の版を「11/9」と思い込んだ実例）。
+# SMOKE_EXPECT_HEAD=1（deploy.sh site が付ける）のときは、違えば NG。単独で使うときは版を表示するだけ
+head_rev="$(git -C "$ROOT" rev-parse --short HEAD)"
+found=""
+tmp="$(mktemp -d)"
+for p in $(curl -s --max-time 20 "$URL/settings/" | grep -o '/_next/static/[^"]*\.js' | sort -u); do
+  curl -s --max-time 20 "$URL$p" -o "$tmp/$(basename "$p")" || true
+done
+if grep -rq -- "$head_rev" "$tmp" 2>/dev/null; then found="$head_rev"; fi
+rm -rf "$tmp"
+if [ -n "$found" ]; then
+  echo "OK: 公開版の版は手元の HEAD（$head_rev）と同じ"
+elif [ "${SMOKE_EXPECT_HEAD:-}" = "1" ]; then
+  echo "NG: 公開版の画面に HEAD（$head_rev）の版が見つかりません（置き忘れ・キャッシュの可能性）" >&2; ng=1
+else
+  echo "INFO: 公開版の画面に手元の HEAD（$head_rev）の版は見つかりません（古い版が出ている可能性。確かめるなら SMOKE_EXPECT_HEAD=1）"
+fi
+
+# ログインの画面は 200
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/login/" || echo 000)"
+if [ "$code" = "200" ]; then echo "OK: $URL/login/ → $code"; else echo "NG: $URL/login/ → $code" >&2; ng=1; fi
+
+# 知らない URL は 404 の画面（#509 の CloudFront Function を apply した後）。apply 前は 403 なので、警告だけで落とさない
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/this-page-does-not-exist/" || echo 000)"
+if [ "$code" = "404" ]; then echo "OK: 知らない URL → 404"; else echo "WARN: 知らない URL → $code（404 のはず。#509 の terraform apply 前なら 403 のまま）"; fi
+
 exit $ng
