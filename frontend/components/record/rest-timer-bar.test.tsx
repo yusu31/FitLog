@@ -34,6 +34,14 @@ describe('RestTimerBar（F-34 休憩タイマー）', () => {
     }
   });
 
+  // 監査 2026-12-03: PC で帯が列幅（430px）を超えて 600px に伸び、セットの行を隠した。列と同じ幅に収める
+  it('下に固定の帯は、画面の列と同じ幅（430px）に収まる', () => {
+    renderBar(90);
+    const bar = screen.getByRole('region', { name: '休憩タイマー' });
+    expect(bar.className).toMatch(/max-w-\[430px\]/);
+    expect(bar.className).not.toMatch(/max-w-\[600px\]/);
+  });
+
   // T-REST-04: 残りが1秒ずつ減る
   it('はじめは長さどおり、時間がたつと残りが減る', () => {
     renderBar(90);
