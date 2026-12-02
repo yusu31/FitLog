@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'おしらせ' };
 
 export default function NotificationsPage() {
   return (
-    <AppShell tab="/home">
+    <AppShell tab="/me">
       <NotificationsView />
     </AppShell>
   );

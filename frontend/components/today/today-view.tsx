@@ -27,6 +27,7 @@ import { toLocalDate } from '@/lib/shared/local-date';
 import { buildMenu, type MenuItem, type TodayMenu } from '@/lib/today-menu';
 import { shouldWelcomeBack } from '@/lib/welcome-back';
 import { RoutineStarter } from '@/components/routine/routine-starter';
+import { SettingsLink } from '@/components/fitlog/settings-link';
 import { WeekStrip } from './week-strip';
 import { useWeightUnit } from '@/lib/use-preferences';
 
@@ -87,7 +88,7 @@ export function TodayView() {
     <>
       <h1 className="sr-only">記録</h1>
       {days.length === 7 ? (
-        <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} />
+        <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} corner={<SettingsLink onDark />} />
       ) : (
         <p role="alert" className="m-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
           {LOAD_ERROR}

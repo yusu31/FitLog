@@ -1,4 +1,5 @@
 import { Check, Moon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import type { WeekDay } from '@/lib/api/generated';
 import { WEEKDAYS, formatMonthDay, weekdayIndex } from '@/lib/format';
@@ -18,15 +19,19 @@ export function WeekStrip({
   selected = today,
   selectable = [],
   onSelect,
+  corner,
 }: {
   days: readonly WeekDay[];
   today: string;
   selected?: string;
   selectable?: readonly string[];
   onSelect?: (date: string) => void;
+  // 右上に置く部品（歯車。02-10 C-21）
+  corner?: ReactNode;
 }) {
   return (
-    <section aria-label="今週" className="bg-teal-dark pb-2 text-white">
+    <section aria-label="今週" className="relative bg-teal-dark pb-2 text-white">
+      {corner && <div className="absolute top-0 right-3">{corner}</div>}
       <p className="fl-num h-11 px-4 pt-2.5 text-[26px] leading-none short:h-7 short:pt-1 short:text-lg" aria-hidden>
         {Number(today.slice(5, 7))}月
       </p>

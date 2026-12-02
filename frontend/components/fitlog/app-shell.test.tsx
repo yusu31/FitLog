@@ -68,8 +68,8 @@ describe('AppShell（タブのある画面の枠）', () => {
     expect(screen.queryByTestId('sync-banner')).not.toBeInTheDocument();
   });
 
-  // 02-9 ①: ベルは枠の右上には置かず、ホームの見出しと同じ行に置く（home-view.test.tsx）
-  it('枠にはベル（通知）を置かない', () => {
+  // 02-9 ①・02-10 C-21: 歯車は枠の右上には置かず、各タブの見出しと同じ行に置く（home-view.test.tsx など）
+  it('枠には歯車・ベル（通知）を置かない', () => {
     session = { data: { user: { id: 'u1' } }, isPending: false };
     render(<AppShell>中身</AppShell>);
     expect(screen.queryByRole('link', { name: 'おしらせ' })).not.toBeInTheDocument();

@@ -39,6 +39,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
+      if (url === '/api/notifications') return new Response(JSON.stringify({ unreadCount: 0, items: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       if (url !== '/api/groups/current') throw new Error(`想定外の呼び出し: ${url}`);
       return new Response(JSON.stringify(groupReply.body ?? {}), { status: groupReply.status, headers: { 'Content-Type': 'application/json' } });
     }),
@@ -56,6 +57,16 @@ const renderView = () => {
 };
 
 describe('SettingsView（S-31 設定）', () => {
+  // 02-10 C-21: 通知（おしらせ）の入口はここ。一番上の行
+  it('一番上に「おしらせ」の行があり、おしらせ（/notifications）へのリンクになる', () => {
+    renderView();
+    const link = screen.getByRole('link', { name: /おしらせ/ });
+    expect(link).toHaveAttribute('href', '/notifications');
+    // 先頭の「＜」（自分へ戻る）の次、つまり設定の中身の一番上
+    const links = screen.getAllByRole('link');
+    expect(links[1]).toBe(link);
+  });
+
   it('見出しと、自分タブへ戻るリンクを出す', () => {
     renderView();
     expect(screen.getByRole('heading', { level: 1, name: '設定' })).toBeInTheDocument();

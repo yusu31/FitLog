@@ -9,7 +9,7 @@ export const BACK_TARGETS = {
   me: { href: '/me', label: '自分へ戻る', tab: '/me' },
   mePosts: { href: '/me/posts', label: '投稿へ戻る', tab: '/me' },
   meProfile: { href: '/me/profile', label: 'プロフィールへ戻る', tab: '/me' },
-  notifications: { href: '/notifications', label: '通知へ戻る', tab: '/home' },
+  notifications: { href: '/notifications', label: '通知へ戻る', tab: '/me' },
   settings: { href: '/settings', label: '設定へ戻る', tab: '/me' },
   group: { href: '/settings/group', label: 'グループへ戻る', tab: '/me' },
   account: { href: '/settings/account', label: 'アカウントへ戻る', tab: '/me' },

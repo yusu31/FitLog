@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, CircleHelp, Info, LogOut, UserRound, Users } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, Info, LogOut, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -16,6 +16,7 @@ import { useGetCurrentGroup } from '@/lib/api/generated';
 import { authClient } from '@/lib/auth-client';
 import { clearCachedUser } from '@/lib/session-cache';
 import { useAppSession } from '@/lib/use-app-session';
+import { useUnreadCount } from '@/lib/use-unread-count';
 import { GROUP_MESSAGES } from '@/lib/messages';
 import { useRequireSession } from '@/lib/use-require-session';
 
@@ -26,6 +27,7 @@ export function SettingsView() {
   const router = useRouter();
   const { signedIn } = useRequireSession();
   const { data: session } = useAppSession();
+  const unread = useUnreadCount();
   const group = useGetCurrentGroup({ query: { enabled: signedIn } });
   const [error, setError] = useState<string | null>(null);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => 'light' as ThemeMode);
@@ -62,6 +64,15 @@ export function SettingsView() {
           アカウント（ログアウト・退会の入口）は上に置く（盲検 L19: 下にあると見つからない）。退会の操作はアカウントの設定の一番下（D-156）。
           項目は約17で見出しで区切れるので、検索窓は置かない */}
       <div className="space-y-5 px-4 pt-3 pb-28">
+        <section aria-label="おしらせ">
+          <Row
+            href="/notifications"
+            icon={<Bell aria-hidden className="size-5" />}
+            label="おしらせ"
+            value={unread > 0 ? `未読 ${unread}件` : 'スタンプ・コメント・仲間の動き'}
+          />
+        </section>
+
         {user && <InlineNameEdit key={user.name} initialName={user.name} email={user.email} />}
 
         <section aria-labelledby="account-heading" className="space-y-2">
