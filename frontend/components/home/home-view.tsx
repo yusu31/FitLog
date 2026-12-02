@@ -71,7 +71,6 @@ function TodayLine() {
       <div className="min-w-0 flex-1 basis-32 space-y-2">
         {/* 02-10 E-009: 「はじめよ／う」と1文字だけ落ちないよう、語の切れ目で折り返し、行の長さをそろえる */}
         <p className="font-extrabold text-balance [word-break:auto-phrase]">{status === null ? '　' : text}</p>
-        {status === 'none' && <p className="text-note font-bold text-fg-muted">{HOME_MESSAGES.invite}</p>}
         {status === 'rest' && <p className="text-note font-bold text-fg-muted">{HOME_MESSAGES.restNote}</p>}
         {beat ? (
           <p data-testid="home-beat" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-note font-bold">
@@ -80,12 +79,12 @@ function TodayLine() {
               {beat.prev.text} → {beat.nowText}
             </span>
           </p>
-        ) : status === 'rec' ? (
-          <p className="text-note font-bold text-fg-muted">{HOME_MESSAGES.recordedNote}</p>
         ) : (
+          status === 'none' &&
           ghost && (
             <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
-              前回 {ghost.date}（{ghost.text}）
+              {/* 「セット／）」で折れないよう、日付と中身をそれぞれ折れない塊にする */}
+              <span className="inline-block">前回 {ghost.date}</span><span className="inline-block">（{ghost.text}）</span>
             </p>
           )
         )}

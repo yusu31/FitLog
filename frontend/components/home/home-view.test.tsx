@@ -92,7 +92,6 @@ describe('HomeView（ホーム）', () => {
     routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r1', '2026-11-27', 60, 8)] } };
     renderView();
     expect(await screen.findByTestId('home-ghost-text')).toHaveTextContent('前回 11/27（筋トレ 1種目 2セット）');
-    expect(screen.getByText('今日の1回、やってみる？')).toBeInTheDocument();
     expect(document.querySelector('[data-pose="welcome"]')).toBeInTheDocument();
     expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
     expect(screen.queryByText('前回の自分')).not.toBeInTheDocument();
@@ -103,7 +102,6 @@ describe('HomeView（ホーム）', () => {
   it('前回の記録が無い・読めないときも、まだの日は誘うだけ（数字は出さない・責めない）', async () => {
     const first = renderView();
     await screen.findByText('今日の 1セットから はじめよう');
-    expect(screen.getByText('今日の1回、やってみる？')).toBeInTheDocument();
     expect(screen.queryByTestId('home-ghost-text')).not.toBeInTheDocument();
     first.unmount();
     routes['/api/records'] = { status: 500, body: { code: 'INTERNAL', message: 'x' } };
@@ -118,7 +116,7 @@ describe('HomeView（ホーム）', () => {
     renderView();
     expect(await screen.findByText('休むのも 記録のうち')).toBeInTheDocument();
     expect(document.querySelector('[data-pose="relax"]')).toBeInTheDocument();
-    expect(screen.queryByText('今日の1回、やってみる？')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-ghost-text')).not.toBeInTheDocument();
   });
 
   it('記録した日は cheer と紙吹雪。前回を上回ったときだけ金の「前回超え」と前回→今日の数字', async () => {
@@ -136,7 +134,7 @@ describe('HomeView（ホーム）', () => {
     routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
     routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r2', today, 60, 6), WORKOUT('r1', '2026-11-27', 60, 8)] } };
     renderView();
-    expect(await screen.findByText('今日もえらい！')).toBeInTheDocument();
+    expect(await screen.findByText('今日は記録できたよ。おつかれさま')).toBeInTheDocument();
     expect(screen.queryByTestId('home-beat')).not.toBeInTheDocument();
     expect(screen.queryByText('前回超え')).not.toBeInTheDocument();
     expect(screen.getByTestId('home-confetti')).toBeInTheDocument();
