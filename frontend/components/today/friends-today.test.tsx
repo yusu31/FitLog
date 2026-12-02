@@ -84,6 +84,21 @@ describe('FriendsToday（A01-8・A02-1 今日画面の上の仲間の足跡）',
     expect(link).not.toHaveTextContent('わたし');
   });
 
+  it("layout='list'（PC の右の列）は、1人1行で名前と状態を並べ、状態は途中で折れない（02-10 監査 #30）", async () => {
+    installFakeApi({
+      [GROUP]: ok(group(member('u1', 'わたし'), member('u2', '田中'), member('u3', '佐藤'))),
+      [FEED]: feed(item('1', 'u2', '田中', TODAY), item('2', 'u3', '佐藤', TODAY, 'rest')),
+    });
+    renderWithQuery(<FriendsToday today={TODAY} layout="list" />);
+    const list = await screen.findByTestId('friends-today-list');
+    const rows = within(list).getAllByRole('listitem', { hidden: true });
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('田中記録');
+    expect(rows[1]).toHaveTextContent('佐藤おやすみ');
+    expect(within(rows[0]).getByText('記録')).toHaveClass('whitespace-nowrap', 'break-keep');
+    expect(screen.getByRole('link', { name: /仲間の今日/ })).toHaveAttribute('href', '/friends');
+  });
+
   it('まだだれも記録していなければ、一言（責めない）を出す', async () => {
     installFakeApi({ [GROUP]: ok(group(member('u1', 'わたし'), member('u2', '田中'))), [FEED]: feed() });
     renderWithQuery(<FriendsToday today={TODAY} />);

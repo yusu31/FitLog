@@ -30,6 +30,14 @@ describe('TabBar（下のタブ）', () => {
     expect(screen.getByRole('button', { name: 'START 記録を始める' })).toBeInTheDocument();
   });
 
+  it('PC の左の列の上にロゴと名前がある（スマホでは hidden。02-10 監査 #30）', () => {
+    pathname = '/home/';
+    render(<TabBar />);
+    const logo = screen.getByTestId('logo');
+    expect(logo).toHaveTextContent('FitLog');
+    expect(logo.parentElement).toHaveClass('hidden', 'pc:block');
+  });
+
   it('/me/posts など自分の下の画面でも「自分」が選択中。/log では「記録」だけが選択中', () => {
     pathname = '/me/posts/';
     const first = render(<TabBar />);

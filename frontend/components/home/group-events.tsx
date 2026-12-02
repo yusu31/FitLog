@@ -10,6 +10,25 @@ export function groupEventText(e: Pick<GroupEventResponse, 'kind' | 'actorId' | 
   return e.kind === 'joined' ? `${who}が仲間に加わりました` : `${who}がミッションを変えました`;
 }
 
+type Line = { key: string; kind: GroupEventResponse['kind']; text: string; at: string };
+
+// 出来事を新しい順にそろえ、続けて並ぶ「仲間に加わりました」は1行にまとめる（02-10 監査 #9。
+// 同じ日に3人入ると「◯さんが仲間に加わりました」が3行並び、足跡より上を占めていた）。日付はまとめた中で一番新しいもの
+export function groupEventLines(events: GroupEventResponse[], meId: string | undefined): Line[] {
+  const sorted = [...events].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  const lines: Line[] = [];
+  for (const e of sorted) {
+    const prev = lines[lines.length - 1];
+    if (e.kind === 'joined' && prev?.kind === 'joined') {
+      const who = groupEventText(e, meId).replace('が仲間に加わりました', '');
+      prev.text = prev.text.replace('が仲間に加わりました', `・${who}が仲間に加わりました`);
+      continue;
+    }
+    lines.push({ key: `${e.kind}-${e.at}-${e.actorId ?? 'x'}`, kind: e.kind, text: groupEventText(e, meId), at: e.at });
+  }
+  return lines;
+}
+
 const dayOf = (at: string) => {
   const d = new Date(at);
   return `${d.getMonth() + 1}/${d.getDate()}`;
@@ -19,12 +38,12 @@ export function GroupEvents({ events, meId }: { events: GroupEventResponse[] | u
   if (!events || events.length === 0) return null;
   return (
     <ul aria-label="グループの出来事" data-testid="group-events" className="space-y-1.5">
-      {events.map((e) => {
+      {groupEventLines(events, meId).map((e) => {
         const Icon = e.kind === 'joined' ? UserPlus : Flag;
         return (
-          <li key={`${e.kind}-${e.at}-${e.actorId ?? 'x'}`} className="flex items-center gap-2 rounded-fl bg-surface/70 px-3 py-1.5 text-sm font-bold text-fg-muted">
+          <li key={e.key} className="flex items-center gap-2 rounded-fl bg-surface/70 px-3 py-1.5 text-sm font-bold text-fg-muted">
             <Icon aria-hidden className="size-4 shrink-0 text-brand" />
-            <span className="min-w-0 flex-1 truncate">{groupEventText(e, meId)}</span>
+            <span className="min-w-0 flex-1">{e.text}</span>
             <time dateTime={e.at} className="shrink-0 text-note text-fg-subtle">
               {dayOf(e.at)}
             </time>

@@ -36,7 +36,8 @@ const joinNames = (names: string[]): string =>
 // 今日画面の上の「仲間の今日の足跡」1行（A02-1）と、グループが無い・自分だけのときの招待の入口（A01-8）。
 // 仲間タブと同じフィード（GET /feed）を使う。足跡の最初の20件だけを見る。取れなかったときは何も出さない
 // part: 'summary'＝足跡の1行だけ（上）、'invite'＝招待の入口だけ（主ボタンの下。P5 N1）、省略＝両方
-export function FriendsToday({ today, part = 'all' }: { today: string; part?: 'all' | 'summary' | 'invite' }) {
+// layout: 'list'＝PC の右の列用。1人1行（名前＋状態）で並べる（02-10 監査 #30。幅 288px に「A・B・C が記録」を1行で詰めると「記/録」で折れた）
+export function FriendsToday({ today, part = 'all', layout = 'line' }: { today: string; part?: 'all' | 'summary' | 'invite'; layout?: 'line' | 'list' }) {
   const group = useGetCurrentGroup();
   const { data: session } = useAppSession();
   const members = group.data?.status === 200 ? group.data.data.members.length : 0;
@@ -55,6 +56,34 @@ export function FriendsToday({ today, part = 'all' }: { today: string; part?: 'a
     recorded.length > 0 ? TODAY_FRIENDS_MESSAGES.recorded(joinNames(recorded)) : null,
     rested.length > 0 ? TODAY_FRIENDS_MESSAGES.rested(joinNames(rested)) : null,
   ].filter((p): p is string => p !== null);
+
+  if (layout === 'list') {
+    const rows = [
+      ...recorded.map((name) => ({ name, status: '記録' })),
+      ...rested.map((name) => ({ name, status: 'おやすみ' })),
+    ];
+    return (
+      <Link
+        href="/friends"
+        aria-label={`${TODAY_FRIENDS_MESSAGES.label} ${parts.length > 0 ? parts.join('　') : TODAY_FRIENDS_MESSAGES.none}`}
+        className={`block rounded-fl bg-teal-light px-4 py-2 text-sm font-extrabold text-fg ${FOCUS}`}
+      >
+        {rows.length === 0 ? (
+          <span aria-hidden>{TODAY_FRIENDS_MESSAGES.none}</span>
+        ) : (
+          <ul aria-hidden data-testid="friends-today-list" className="space-y-1">
+            {rows.map((r) => (
+              <li key={`${r.status}-${r.name}`} className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate">{r.name}</span>
+                {/* 単語の途中（「記/録」）で折れないよう、状態は1つの塊にして折り返さない */}
+                <span className="shrink-0 whitespace-nowrap break-keep text-brand">{r.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Link>
+    );
+  }
 
   return (
     <Link

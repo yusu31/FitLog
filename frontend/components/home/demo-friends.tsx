@@ -22,7 +22,7 @@ export function DemoFriends() {
           return (
             <li key={item.id} className="fl-slab space-y-3 px-4 py-4">
               <div className="flex items-center gap-3">
-                <Avatar avatar={item.author.avatar} size={44} />
+                <Avatar avatar={item.author.avatar} seedId={item.author.id} size={44} />
                 <p className="min-w-0 flex-1 truncate text-[15px] leading-tight font-extrabold">{item.author.name}</p>
                 <span className="rounded-full bg-gold-light px-2.5 py-0.5 text-note font-extrabold text-fg">{DEMO_FRIENDS_MESSAGES.tag}</span>
               </div>

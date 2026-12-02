@@ -85,6 +85,30 @@ export function normalizeChara(raw: Partial<Record<keyof CharaSettings, unknown>
   };
 }
 
+// 保存したキャラの設定が無い人（デモの仲間・まだ作っていない仲間）の見た目を、id から決める（02-10 監査 #7。
+// 全員が既定の1体で、仲間が区別できなかった）。同じ id ならいつも同じ見た目（FNV-1a の簡易ハッシュ）。
+// 選ぶのは既存の髪型・髪色・服の色・ズボンの色だけ。体型と小物は既定のまま（自分のキャラは触らない）
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+export function deriveChara(id: string): CharaSettings {
+  const h = hashId(id);
+  const pick = <T,>(list: readonly { value: T }[], shift: number): T => list[Math.floor(h / 2 ** shift) % list.length].value;
+  return {
+    ...DEFAULT_CHARA,
+    hair: pick(HAIR_OPTIONS, 0),
+    hairColor: pick(HAIR_COLORS, 3),
+    shirtColor: pick(SHIRT_COLORS, 7),
+    pantsColor: pick(PANTS_COLORS, 11),
+  };
+}
+
 // 部品のシート（64px のコマを横に28枚並べた PNG）。コマの並びは POSE_ORDER の順
 export const SHEET_FRAMES = 28;
 const BASE = '/characters/parts';

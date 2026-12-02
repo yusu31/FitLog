@@ -28,7 +28,7 @@ export function LoginHero() {
       <ul aria-hidden="true" data-testid="login-friends" className="mt-4 flex gap-3">
         {DEMO_FRIENDS.map(({ item }) => (
           <li key={item.author.id} className="flex flex-col items-center gap-1">
-            <Avatar avatar={item.author.avatar} size={44} className="ring-2 ring-white" />
+            <Avatar avatar={item.author.avatar} seedId={item.author.id} size={44} className="ring-2 ring-white" />
             <span className="text-note font-extrabold [text-shadow:0_1px_4px_rgb(0_0_0/0.6)]">{item.author.name}</span>
           </li>
         ))}

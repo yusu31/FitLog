@@ -104,7 +104,7 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
   return (
     <li ref={cardRef} className="fl-slab space-y-3 px-4 py-4" onClickCapture={() => setSeen(true)}>
       <div className="flex items-center gap-3">
-        <Avatar avatar={item.author.avatar} size={44} />
+        <Avatar avatar={item.author.avatar} seedId={item.author.id} size={44} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] leading-tight font-extrabold">
             {item.author.name}
