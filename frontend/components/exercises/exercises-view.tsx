@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useMemo, useState, type FormEvent } from 'react';
 import { cn } from 'cn';
 import { FullScreen } from '@/components/fitlog/full-screen';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,7 +43,7 @@ export function ExercisesView() {
   const { signedIn } = useRequireSession();
   // きのうの分（F-21）から来たときは、選んだ先の記録画面にも引き継ぐ
   const day = parseDayMode(useSearchParams().get('day'));
-  const { data, isPending, isError } = useListExercises({ query: { enabled: signedIn } });
+  const { data, isPending, isError, refetch } = useListExercises({ query: { enabled: signedIn } });
   const [query, setQuery] = useState('');
   // 部位で絞る（E3）。null は「すべて」
   const [part, setPart] = useState<BodyPart | null>(null);
@@ -178,9 +179,7 @@ export function ExercisesView() {
           ))}
         </div>
       ) : isError || !exercises ? (
-        <p role="alert" className="mx-4 mt-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-          読み込めませんでした。電波の良い所で開き直してください
-        </p>
+        <LoadFailure message="読み込めませんでした。電波の良い所で開き直してください" onRetry={() => void refetch()} className="mx-4 mt-4" />
       ) : groups.length === 0 ? (
         <div className="px-4 pt-6 text-center">
           <p className="font-bold text-fg-muted">

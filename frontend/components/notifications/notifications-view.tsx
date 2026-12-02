@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { useEffect, useRef } from 'react';
 import { Avatar } from '@/components/fitlog/avatar';
@@ -15,7 +16,7 @@ import { EmptyState } from '@/components/fitlog/empty-state';
 // S-37 通知（D7-3）。スタンプ／コメントをもらった・仲間が記録した・仲間が加わった を新しい順に。
 // 開いて一覧が読めたら「見た」を送る。ベルの数字は0にするが、この画面では「どれが新しかったか」の点を残す
 export function NotificationsView() {
-  const { data, isPending, isError } = useListNotifications();
+  const { data, isPending, isError, refetch } = useListNotifications();
   const ready = data?.status === 200;
   useMarkSeen(ready);
   const { notify } = usePreferences();
@@ -35,9 +36,7 @@ export function NotificationsView() {
         {isPending ? (
           <div aria-busy="true" aria-label="読み込み中" className="h-40 animate-pulse rounded-fl bg-canvas" />
         ) : isError || !data || data.status !== 200 ? (
-          <p role="alert" className="rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-            通知を読み込めませんでした。電波の良い所でもう一度ためしてください
-          </p>
+          <LoadFailure message="通知を読み込めませんでした。電波の良い所でもう一度ためしてください" onRetry={() => void refetch()} />
         ) : items.length === 0 ? (
           <EmptyState as="section" title="まだ おしらせは ありません" hint="仲間がスタンプやコメントをくれると、ここに届きます" character={<MyChara pose="idle" size={96} />} />
         ) : (

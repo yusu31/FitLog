@@ -4,6 +4,7 @@ import { Ellipsis, Moon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cn } from 'cn';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { ThickButton } from '@/components/fitlog/thick-button';
 import { sendErrorText } from '@/lib/api/api-error';
 import { useListRecords, type RecordDetailResponse } from '@/lib/api/generated';
@@ -91,7 +92,7 @@ export function RecordsList() {
 }
 
 function RecordsPage({ cursor, isFirst = false, actions }: { cursor: string | undefined; isFirst?: boolean; actions: Actions }) {
-  const { data, isPending, isError } = useListRecords({ limit: PAGE_SIZE, ...(cursor ? { cursor } : {}) });
+  const { data, isPending, isError, refetch } = useListRecords({ limit: PAGE_SIZE, ...(cursor ? { cursor } : {}) });
   const [more, setMore] = useState(false);
 
   if (isPending) {
@@ -101,8 +102,8 @@ function RecordsPage({ cursor, isFirst = false, actions }: { cursor: string | un
   }
   if (isError || !data || data.status !== 200) {
     return (
-      <li role="alert" className="rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-        {LOAD_ERROR}
+      <li className="list-none">
+        <LoadFailure message={LOAD_ERROR} onRetry={() => void refetch()} />
       </li>
     );
   }
