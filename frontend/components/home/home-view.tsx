@@ -12,7 +12,7 @@ import { GroupEvents } from '@/components/home/group-events';
 import { TodayBand } from '@/components/home/today-band';
 import { WeekVideoStrip } from '@/components/video-grid/week-video-strip';
 import { useGetCurrentGroup, useGetWeek, useListRecords } from '@/lib/api/generated';
-import { pickHomeGhost } from '@/lib/home-ghost';
+import { pickHomeBeat, pickHomeGhost } from '@/lib/home-ghost';
 import { HOME_MESSAGES } from '@/lib/messages';
 import { useDemoFriends } from '@/lib/demo-mode';
 import { DemoFriendsSwitch } from '@/components/fitlog/view-controls';
@@ -43,44 +43,50 @@ export function HomeView() {
   );
 }
 
-// 自分のキャラと、今日の状態を1行で。記録の入口（記録タブ）へのリンクつき
+// 自分のキャラと、今日の状態。02-10 C-23: ゴーストの2体はやめ、キャラが誘う（まだ）・休みを肯定する（おやすみ）・祝う（記録済み・紙吹雪）。
+// 前回の数字は小さく添えるだけ。今日が前回を上回ったときだけ金の「前回超え」。責める言葉・下回りの表示は出さない
+const CONFETTI = ['bg-gold left-1 top-1', 'bg-coral left-8 top-0', 'bg-teal left-16 top-2', 'bg-gold left-24 top-0', 'bg-coral left-3 top-8'];
+
 function TodayLine() {
   const today = toLocalDate(new Date());
   const week = useGetWeek({ date: today });
   const status = week.data?.status === 200 ? (week.data.data.days.find((d) => d.date === today)?.status ?? 'none') : null;
   const text = status === 'rec' ? HOME_MESSAGES.todayRecorded : status === 'rest' ? HOME_MESSAGES.todayRest : HOME_MESSAGES.todayNone;
-  // 前回の自分（ゴースト。02-9 ⑱）。今日より前の直近の記録。無い・読めないときは何も出さない（責めない）
   const recent = useListRecords({ limit: '10' });
-  const ghost = recent.data?.status === 200 ? pickHomeGhost(recent.data.data.items, today) : null;
+  const items = recent.data?.status === 200 ? recent.data.data.items : [];
+  const ghost = pickHomeGhost(items, today);
+  const beat = status === 'rec' ? pickHomeBeat(items, today) : null;
+  const pose = status === 'rec' ? 'cheer' : status === 'rest' ? 'relax' : 'welcome';
   return (
-    <section aria-label="今日" className="fl-slab flex flex-wrap items-center gap-3 px-4 py-3">
-      {/* 02-10 C-11: ゴースト（前回の自分）はレースゲームのゴーストと同じ。2体の足元に名札を付けて、何と何を並べているかを見せる */}
-      <div className="flex shrink-0 items-end gap-2">
-        {ghost && (
-          // 半透明の「前回の自分」。飾りなので読み上げない（読み上げ用の説明は右の1行）
-          <figure data-testid="home-ghost" aria-hidden="true" className="flex flex-col items-center gap-1">
-            <div className="opacity-40 grayscale">
-              <MyChara pose="idle" size={56} />
-            </div>
-            <figcaption className="fl-tag bg-canvas text-note text-fg-muted">{HOME_MESSAGES.ghostLabel}</figcaption>
-          </figure>
-        )}
-        <div className="flex flex-col items-center gap-1">
-          <MyChara pose={status === 'rec' ? 'cheer' : 'idle'} size={72} className="shrink-0" tappable />
-          {ghost && (
-            <span aria-hidden="true" className="fl-tag bg-teal-light text-note text-fg">
-              {HOME_MESSAGES.nowLabel}
-            </span>
-          )}
+    <section aria-label="今日" className="fl-slab relative flex flex-wrap items-center gap-3 px-4 py-3">
+      {status === 'rec' && (
+        // 紙吹雪は飾り（読み上げない・動かさない）
+        <div data-testid="home-confetti" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-12">
+          {CONFETTI.map((c) => (
+            <span key={c} className={`absolute size-1.5 rotate-12 ${c}`} />
+          ))}
         </div>
-      </div>
+      )}
+      <MyChara pose={pose} size={72} className="shrink-0" tappable />
       <div className="min-w-0 flex-1 basis-32 space-y-2">
         {/* 02-10 E-009: 「はじめよ／う」と1文字だけ落ちないよう、語の切れ目で折り返し、行の長さをそろえる */}
         <p className="font-extrabold text-balance [word-break:auto-phrase]">{status === null ? '　' : text}</p>
-        {ghost && (
-          <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
-            前回 {ghost.date}（{ghost.text}）と並べよう
+        {status === 'rest' && <p className="text-note font-bold text-fg-muted">{HOME_MESSAGES.restNote}</p>}
+        {beat ? (
+          <p data-testid="home-beat" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-note font-bold">
+            <span className="fl-tag bg-gold text-fg">{HOME_MESSAGES.beatBadge}</span>
+            <span className="text-fg-muted">
+              {beat.prev.text} → {beat.nowText}
+            </span>
           </p>
+        ) : (
+          status === 'none' &&
+          ghost && (
+            <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
+              {/* 「セット／）」で折れないよう、日付と中身をそれぞれ折れない塊にする */}
+              <span className="inline-block">前回 {ghost.date}</span><span className="inline-block">（{ghost.text}）</span>
+            </p>
+          )
         )}
         <Link href="/log" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
           記録を開く
