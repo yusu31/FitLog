@@ -1,0 +1,135 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, type Page } from '@playwright/test';
+import { AUDIT_NOW, PASSWORD, seedAll, type SeedResult } from './seed';
+import { hideDevOverlay } from './hide-dev-overlay';
+
+// 02-10 監査: 全画面の「押せる物」を1つずつ押し、反応したか（画面が変わった・URL が変わった・ダイアログが開いた）を記録する。
+// 本人の指摘「ボタンが反応しない」を、どのボタンかを機械で見つけるための検査。
+// 重いので、AUDIT_BUTTONS=1 のときだけ動く（buttons.yml）。PR ごとの監査（audit.yml）には混ぜない。
+// buttons.yml はこのファイルだけを動かすので、シード（.seed.json）が無ければ自分で作る。
+const OUT = join(__dirname, 'out', 'buttons');
+const SEED = join(__dirname, '.seed.json');
+const seed = (): SeedResult => JSON.parse(readFileSync(SEED, 'utf-8'));
+
+test.beforeAll(async ({ baseURL }) => {
+  if (!process.env.AUDIT_BUTTONS || existsSync(SEED)) return;
+  writeFileSync(SEED, JSON.stringify(await seedAll(baseURL!), null, 2), 'utf-8');
+});
+
+// 押すと後の検査が続けられなくなる物（セッションが切れる・アカウントが消える）は押さない
+const SKIP = /ログアウト|退会|アカウントを削除|ファイルを選ぶ|写真を選ぶ/;
+
+const SCREENS = [
+  '/home/', '/log/', '/exercises/', '/run/', '/rest/', '/friends/', '/me/', '/me/posts/', '/me/profile/', '/me/body/',
+  '/me/chara/', '/me/stats/', '/notifications/', '/settings/', '/settings/account/', '/settings/group/', '/settings/credits/',
+  '/settings/help/',
+];
+const PUBLIC = ['/login/', '/signup/', '/terms/', '/privacy/', '/invite/?token=invalid', '/no-such-page/'];
+const VIEWPORTS = [
+  { id: '390x844', width: 390, height: 844 },
+  { id: '1280x800', width: 1280, height: 800 },
+];
+
+type Row = { screen: string; vp: string; i: number; role: string; label: string; result: string; detail: string };
+
+const SELECTOR = 'a[href],button,[role="button"],[role="tab"],[role="switch"],[role="checkbox"],input[type="checkbox"],input[type="radio"],summary,select';
+
+async function listTargets(page: Page) {
+  return page.evaluate((sel) => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(sel));
+    return els
+      .map((el, idx) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const visible = r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+        const label = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.getAttribute('href') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        const disabled = (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true';
+        return { idx, visible, label, disabled, role: el.getAttribute('role') || el.tagName.toLowerCase() };
+      })
+      .filter((t) => t.visible);
+  }, SELECTOR);
+}
+
+// 押す前後の DOM の変化を数える（押した物そのものの focus は数えない）
+async function arm(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __mut: number; __obs?: MutationObserver };
+    w.__mut = 0;
+    w.__obs?.disconnect();
+    w.__obs = new MutationObserver((list) => {
+      for (const m of list) if (!(m.type === 'attributes' && m.attributeName === 'data-focus-visible')) w.__mut += 1;
+    });
+    w.__obs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
+}
+const mutations = (page: Page) => page.evaluate(() => (window as unknown as { __mut: number }).__mut);
+
+for (const vp of VIEWPORTS) {
+  for (const [group, list] of [['public', PUBLIC], ['app', SCREENS]] as const) {
+    test(`buttons ${group} ${vp.id}`, async ({ browser, baseURL }) => {
+      test.skip(!process.env.AUDIT_BUTTONS, 'AUDIT_BUTTONS=1 のときだけ（重い）');
+      test.setTimeout(40 * 60_000);
+      const s = seed();
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
+      const page = await ctx.newPage();
+      await page.clock.setFixedTime(AUDIT_NOW);
+      await hideDevOverlay(page);
+      page.on('dialog', (d) => d.dismiss().catch(() => {}));
+      if (group === 'app') {
+        const res = await page.request.post('/api/auth/sign-in/email', {
+          data: { email: s.users.active.email, password: PASSWORD },
+          headers: { Origin: baseURL as string },
+        });
+        if (!res.ok()) throw new Error(`login 失敗: ${res.status()}`);
+      }
+      const rows: Row[] = [];
+      for (const screen of list) {
+        await page.goto(screen);
+        await page.waitForLoadState('networkidle').catch(() => {});
+        const targets = await listTargets(page);
+        for (let n = 0; n < targets.length; n++) {
+          const t = targets[n];
+          const row: Row = { screen, vp: vp.id, i: n, role: t.role, label: t.label, result: '', detail: '' };
+          rows.push(row);
+          if (t.disabled) { row.result = 'disabled'; continue; }
+          if (SKIP.test(t.label)) { row.result = 'skipped'; continue; }
+          try {
+            if (n > 0) {
+              await page.goto(screen);
+              await page.waitForLoadState('networkidle').catch(() => {});
+            }
+            const now = await listTargets(page);
+            const same = now.find((x) => x.label === t.label && x.role === t.role) ?? now[n];
+            if (!same) { row.result = 'gone'; continue; }
+            const before = page.url();
+            await arm(page);
+            const popup = ctx.waitForEvent('page', { timeout: 1200 }).catch(() => null);
+            await page.locator(SELECTOR).nth(same.idx).click({ timeout: 3000 });
+            await page.waitForTimeout(800);
+            const p = await popup;
+            const after = page.url();
+            const mut = after === before ? await mutations(page).catch(() => -1) : -1;
+            const dialog = await page.locator('[role="dialog"],[role="alertdialog"],dialog[open]').count();
+            if (p) { row.result = 'new-tab'; row.detail = p.url(); await p.close(); }
+            else if (after !== before) { row.result = 'navigated'; row.detail = new URL(after).pathname + new URL(after).search; }
+            else if (dialog > 0) { row.result = 'dialog'; }
+            else if (mut > 0) { row.result = 'changed'; row.detail = `${mut} mutations`; }
+            else {
+              row.result = 'NO-REACTION';
+              const dir = join(OUT, vp.id);
+              mkdirSync(dir, { recursive: true });
+              await page.screenshot({ path: join(dir, `${screen.replace(/[^a-z0-9]+/gi, '_')}-${n}.png`) });
+            }
+          } catch (e) {
+            row.result = 'error';
+            row.detail = String(e).split('\n')[0].slice(0, 160);
+          }
+        }
+      }
+      mkdirSync(OUT, { recursive: true });
+      writeFileSync(join(OUT, `${group}-${vp.id}.json`), JSON.stringify(rows, null, 1), 'utf-8');
+      await ctx.close();
+    });
+  }
+}
