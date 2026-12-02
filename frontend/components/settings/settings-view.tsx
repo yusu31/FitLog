@@ -8,6 +8,7 @@ import { AppShell } from '@/components/fitlog/app-shell';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Segmented } from '@/components/ui/segmented';
 import { AddToHome } from './add-to-home';
+import { SettingsSearchButton, SettingsSearchPanel } from './settings-search';
 import { ExportRecords } from './export-records';
 import { InlineNameEdit } from './inline-name-edit';
 import { PreferencesSection } from './preferences-section';
@@ -30,6 +31,7 @@ export function SettingsView() {
   const unread = useUnreadCount();
   const group = useGetCurrentGroup({ query: { enabled: signedIn } });
   const [error, setError] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => 'light' as ThemeMode);
 
   async function onSignOut() {
@@ -58,11 +60,13 @@ export function SettingsView() {
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
         <h1 className="text-page-title font-extrabold">設定</h1>
+        <SettingsSearchButton open={searching} onToggle={() => setSearching((v) => !v)} />
       </header>
+      {searching && <SettingsSearchPanel onClose={() => setSearching(false)} />}
 
       {/* 02-10 C-09: 並びは Android の設定ガイドに合わせる（関係する物をまとめ、今の値を行に出す）。
           アカウント（ログアウト・退会の入口）は上に置く（盲検 L19: 下にあると見つからない）。退会の操作はアカウントの設定の一番下（D-156）。
-          項目は約17で見出しで区切れるので、検索窓は置かない */}
+          検索窓は見出しの右の虫眼鏡で開く（C-09・S2。ふだんは項目だけが見える） */}
       <div className="space-y-5 px-4 pt-3 pb-28">
         <section aria-label="おしらせ">
           <Row

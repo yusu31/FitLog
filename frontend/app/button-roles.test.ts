@@ -30,6 +30,7 @@ const RAW_BUTTONS: Record<string, [count: number, role: Role]> = {
   'components/record/stepper-field.tsx': [4, '数字の操作'],
   'components/routine/routine-starter.tsx': [2, 'タイル'],
   'components/run/gps-tracker.tsx': [1, '開始'],
+  'components/settings/settings-search.tsx': [2, '切り替え'], // 虫眼鏡（開閉）と、検索結果から見出しへ移る行
   'components/today/week-strip.tsx': [1, '切り替え'],
   'components/ui/segmented.tsx': [1, '部品'],
   'components/ui/switch.tsx': [1, '部品'],
