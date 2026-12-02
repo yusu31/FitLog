@@ -28,6 +28,26 @@ describe('完成の定義（G-01）', () => {
     expect(junk).toEqual([]);
   });
 
+  it('G-37: 既知の制限の台帳があり、README から辿れ、種類と理由を持つ', () => {
+    const doc = readFileSync(join(repo, 'docs', 'known-limitations.md'), 'utf8');
+    expect(readme).toContain('./docs/known-limitations.md');
+    const rows = doc.split('\n').filter((l) => /^\|/.test(l)).slice(2);
+    expect(rows.length).toBeGreaterThanOrEqual(8);
+    for (const r of rows) {
+      const cells = r.split('|').slice(1, -1).map((c) => c.trim());
+      expect(cells, r).toHaveLength(4);
+      expect(['作らない', '先送り', '却下', '行わない'], r).toContain(cells[1]);
+      expect(cells[2].length, r).toBeGreaterThan(5);
+    }
+  });
+
+  it('G-13: README に「試してみる」があり、デモ仲間と2人で試す手順がある（パスワード等の秘密は載せない）', () => {
+    const sec = readme.split(/^## 試してみる$/m)[1]?.split(/^## /m)[0] ?? '';
+    expect(sec).toContain('デモ仲間を出す');
+    expect(sec).toContain('2人で試す');
+    expect(sec).not.toMatch(/example\.com|fitlog-demo/);
+  });
+
   it('項目9: 既知の制限に「作っていないもの」が書かれている', () => {
     const limits = readme.split(/^## 既知の制限$/m)[1]?.split(/^## /m)[0] ?? '';
     expect(limits).toContain('作っていないもの');
