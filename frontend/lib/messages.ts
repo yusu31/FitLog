@@ -64,7 +64,7 @@ export const HOME_MESSAGES = {
   todayRecorded: '今日は記録できたよ。おつかれさま',
   todayRest: '今日はおやすみ。ゆっくり休もう',
   todayNone: '今日の 1セットから はじめよう',
-  timeline: '仲間の足跡',
+  timeline: '足跡',
   // 今日の記録の帯（02-9 PR 7a）。分母は出さない
   todayBand: '今日の記録',
   todayBandComplete: '今日は全員そろった！',
@@ -78,10 +78,10 @@ export const DEMO_FRIENDS_MESSAGES = {
   title: '仲間がいると、こう見えます（見本）',
   lead: 'この4人は見本です。招待すると、本物の仲間の足跡がここに流れます',
   // 押すと何が起きるかを書く（02-10 C-15。「デモ」はデモアカウントと紛れるので使わない）
-  toggleShow: '仲間の見本を出す',
-  toggleHide: '仲間の見本を消す',
+  toggleShow: 'デモ仲間を出す',
+  toggleHide: 'デモ仲間を消す',
   tag: '見本',
-  listLabel: '見本の仲間の足跡',
+  listLabel: '見本の足跡',
 } as const;
 
 // PC で、スマホと同じ画面に切り替えるボタン（02-9 ⑪。PC 幅のときだけ出る）

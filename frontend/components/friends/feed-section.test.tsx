@@ -123,7 +123,7 @@ describe('FeedSection（S-20 の足跡・週の合計）', () => {
     renderFeed();
     expect(await screen.findByText('足跡は まだないよ。最初の1つを どうぞ')).toBeInTheDocument();
     expect(screen.getByText('今週は まだ だれも記録していないよ')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: '仲間の足跡' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '足跡' })).not.toBeInTheDocument();
   });
 
   it('今週の足跡（おやすみだけ）が並ぶときは、合計が0人でも「だれも記録していない」を出さない。先週より前だけなら出す（#438）', async () => {
@@ -389,7 +389,7 @@ describe('新着の印', () => {
     replies['GET /api/feed'] = [{ status: 200, body: feed({ items: [item({ id: 'r1', isNew: true }), item({ id: 'r2' })] }) }];
     replies['POST /api/feed/seen'] = [{ status: 204 }];
     renderFeed();
-    const list = await screen.findByRole('list', { name: '仲間の足跡' });
+    const list = await screen.findByRole('list', { name: '足跡' });
     const items = within(list).getAllByRole('listitem').filter((li) => li.parentElement === list);
     expect(within(items[0]).getByText('新着')).toBeInTheDocument();
     expect(within(items[1]).queryByText('新着')).not.toBeInTheDocument();
@@ -607,7 +607,7 @@ describe('B05 仲間タブの改善', () => {
     expect(seps[0]).toHaveAccessibleName('先週');
     expect(seps[1]).toHaveAccessibleName(/\d+\/\d+の週/);
     // 区切りは足跡どうしの間（今週の足跡の後ろ・先週の足跡の前）に入る
-    const list = screen.getByRole('list', { name: '仲間の足跡' });
+    const list = screen.getByRole('list', { name: '足跡' });
     expect(list.children[1]).toBe(seps[0]);
     expect(list.children).toHaveLength(5);
   });
