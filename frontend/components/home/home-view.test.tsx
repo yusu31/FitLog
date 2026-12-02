@@ -80,26 +80,66 @@ describe('HomeView（ホーム）', () => {
     expect(await screen.findByText('今日はおやすみ。ゆっくり休もう')).toBeInTheDocument();
   });
 
-  it('前回の記録があれば、キャラの横に半透明のゴーストと「前回 11/27（筋トレ 2種目 5セット）と並べよう」を出す。ゴーストは読み上げない', async () => {
-    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [{ id: 'r1', kind: 'workout', recordedAt: '2026-11-27T01:00:00.000Z', localDate: '2026-11-27', exercises: [{ exerciseId: 'e1', name: 'ベンチ', sets: [{ id: 's1', setNo: 1, weightKg: 60, reps: 8 }, { id: 's2', setNo: 2, weightKg: 60, reps: 8 }, { id: 's3', setNo: 3, weightKg: 60, reps: 8 }] }, { exerciseId: 'e2', name: 'スクワット', sets: [{ id: 's4', setNo: 1, weightKg: 80, reps: 5 }, { id: 's5', setNo: 2, weightKg: 80, reps: 5 }] }] }] } };
-    renderView();
-    expect(await screen.findByTestId('home-ghost-text')).toHaveTextContent('前回 11/27（筋トレ 2種目 5セット）と並べよう');
-    expect(screen.getByTestId('home-ghost')).toHaveAttribute('aria-hidden', 'true');
-    // 02-10 C-11: 何と何を並べているかの名札
-    expect(screen.getByTestId('home-ghost')).toHaveTextContent('前回の自分');
-    expect(screen.getByText('今日の自分')).toBeInTheDocument();
+  const WORKOUT = (id: string, date: string, weight: number, reps: number) => ({
+    id,
+    kind: 'workout',
+    recordedAt: `${date}T01:00:00.000Z`,
+    localDate: date,
+    exercises: [{ exerciseId: 'e1', name: 'ベンチ', sets: [{ id: `${id}s1`, setNo: 1, weightKg: weight, reps }, { id: `${id}s2`, setNo: 2, weightKg: weight, reps }] }],
   });
 
-  it('前回の記録が無い・読めないときは、ゴーストを出さない（責めない）', async () => {
+  it('02-10 C-23: ゴーストの2体と名札は出さない。まだの日は手招き（welcome）で誘い、前回の数字を小さく添える', async () => {
+    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r1', '2026-11-27', 60, 8)] } };
+    renderView();
+    expect(await screen.findByTestId('home-ghost-text')).toHaveTextContent('前回 11/27（筋トレ 1種目 2セット）');
+    expect(screen.getByText('今日の1回、やってみる？')).toBeInTheDocument();
+    expect(document.querySelector('[data-pose="welcome"]')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
+    expect(screen.queryByText('前回の自分')).not.toBeInTheDocument();
+    expect(screen.queryByText('今日の自分')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-confetti')).not.toBeInTheDocument();
+  });
+
+  it('前回の記録が無い・読めないときも、まだの日は誘うだけ（数字は出さない・責めない）', async () => {
     const first = renderView();
     await screen.findByText('今日の 1セットから はじめよう');
-    expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
-    expect(screen.queryByText('今日の自分')).not.toBeInTheDocument();
+    expect(screen.getByText('今日の1回、やってみる？')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-ghost-text')).not.toBeInTheDocument();
     first.unmount();
     routes['/api/records'] = { status: 500, body: { code: 'INTERNAL', message: 'x' } };
     renderView();
     await screen.findByText('今日の 1セットから はじめよう');
-    expect(screen.queryByTestId('home-ghost')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-ghost-text')).not.toBeInTheDocument();
+  });
+
+  it('おやすみの日は、休むのも記録のうち（relax）。誘わない・前回の数字も出さない', async () => {
+    routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rest' }) };
+    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r1', '2026-11-27', 60, 8)] } };
+    renderView();
+    expect(await screen.findByText('休むのも 記録のうち')).toBeInTheDocument();
+    expect(document.querySelector('[data-pose="relax"]')).toBeInTheDocument();
+    expect(screen.queryByText('今日の1回、やってみる？')).not.toBeInTheDocument();
+  });
+
+  it('記録した日は cheer と紙吹雪。前回を上回ったときだけ金の「前回超え」と前回→今日の数字', async () => {
+    routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
+    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r2', today, 60, 10), WORKOUT('r1', '2026-11-27', 60, 8)] } };
+    renderView();
+    const beat = await screen.findByTestId('home-beat');
+    expect(beat).toHaveTextContent('前回超え');
+    expect(beat).toHaveTextContent('筋トレ 1種目 2セット → 筋トレ 1種目 2セット');
+    expect(screen.getByTestId('home-confetti')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('[data-pose="cheer"]')).toBeInTheDocument();
+  });
+
+  it('記録した日でも、前回と同じか下回りなら「前回超え」は出さず、今日もえらい！だけ（下回りを見せない）', async () => {
+    routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
+    routes['/api/records'] = { status: 200, body: { nextCursor: null, items: [WORKOUT('r2', today, 60, 6), WORKOUT('r1', '2026-11-27', 60, 8)] } };
+    renderView();
+    expect(await screen.findByText('今日もえらい！')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-beat')).not.toBeInTheDocument();
+    expect(screen.queryByText('前回超え')).not.toBeInTheDocument();
+    expect(screen.getByTestId('home-confetti')).toBeInTheDocument();
   });
 
   it('仲間のタイムラインは畳める（<details>）。仲間がいれば今週の2秒動画の列も出る', async () => {

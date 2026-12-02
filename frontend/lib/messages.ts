@@ -53,9 +53,11 @@ export const RECORD_CLOSE_MESSAGES = {
 
 // ホームの一言（おかえり・前日の記録の有無に応じた出し分け）。あいた日数は責めずに一言添える程度にとどめる
 export const HOME_MESSAGES = {
-  // 02-10 C-11: ゴーストの名札
-  ghostLabel: '前回の自分',
-  nowLabel: '今日の自分',
+  // 02-10 C-23: ホームはゴーストをやめ、キャラが誘う・祝う（前回の数字は小さく添えるだけ）
+  invite: '今日の1回、やってみる？',
+  restNote: '休むのも 記録のうち',
+  recordedNote: '今日もえらい！',
+  beatBadge: '前回超え',
   welcomeBack: 'おかえり。また 一緒に はじめよう',
   recordedYesterday: '昨日も記録したね。今日も できる分だけ',
   restYesterday: '昨日は お休み。今日は 気が向いたら',
