@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { AuthLayout, AuthLinkButton } from '@/components/auth/auth-layout';
 import { LoginHero } from '@/components/auth/login-hero';
-import { PasswordField } from '@/components/auth/password-field';
-import { ThickButton } from '@/components/fitlog/thick-button';
+import { PHOTO_FIELD, PasswordField } from '@/components/auth/password-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authClient } from '@/lib/auth-client';
@@ -52,13 +51,13 @@ export function LoginForm() {
     <AuthLayout title="ログイン" tone="photo" hero={<LoginHero />}>
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label className="font-extrabold" htmlFor="email">メールアドレス</Label>
-          <Input className="h-12 text-base" id="email" name="email" type="email" autoComplete="email" required />
+          <Label className="sr-only" htmlFor="email">メールアドレス</Label>
+          <Input className={PHOTO_FIELD} id="email" name="email" type="email" autoComplete="email" placeholder="メールアドレス" required />
         </div>
-        <PasswordField label="パスワード" autoComplete="current-password" />
+        <PasswordField label="パスワード" autoComplete="current-password" tone="photo" />
         {/* A01-6・D1: 再設定の機能は作らない（要件 4.3）。「パスワードを忘れたとき」を開くと（02-10 E-003: 何を忘れたかを書く）、アプリの運営者への連絡を案内する（グループに管理者の役割は無い。#543） */}
-        <details className="-mt-2 text-sm text-fg-subtle">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-brand underline outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
+        <details className="-mt-2 text-sm text-white/90">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-white underline outline-none focus-visible:ring-4 focus-visible:ring-white/40">
             パスワードを忘れたとき
           </summary>
           <p>パスワードの再設定の機能はありません。このアプリの運営者に連絡してください</p>
@@ -74,13 +73,18 @@ export function LoginForm() {
             {error}
           </p>
         )}
-        <ThickButton type="submit" disabled={pending}>
+        {/* 透明なボタン（背景の絵を邪魔しない。02-10 C-06）。白い枠線と白い文字 */}
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-12 w-full rounded-fl border-2 border-white bg-transparent font-extrabold text-white outline-none hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/50 disabled:opacity-60 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]"
+        >
           {pending ? 'ログイン中…' : 'ログイン'}
-        </ThickButton>
+        </button>
       </form>
       {/* A01-2: 新規登録は塗りのボタンとして、ログインの下に並べる */}
       <div className="flex flex-col gap-2">
-        <p className="text-center text-sm text-fg-subtle">はじめての方は</p>
+        <p className="text-center text-sm text-white/90 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">はじめての方は</p>
         <AuthLinkButton href={withNext('/signup', next)}>新規登録</AuthLinkButton>
       </div>
     </AuthLayout>

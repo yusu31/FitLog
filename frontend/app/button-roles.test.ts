@@ -8,6 +8,7 @@ const ROOT = join(__dirname, '..');
 
 type Role = '切り替え' | 'タイル' | '開閉' | '数字の操作' | 'メニュー' | '開始' | '部品';
 const RAW_BUTTONS: Record<string, [count: number, role: Role]> = {
+  'components/auth/login-form.tsx': [1, '開始'], // 透明なログインボタン（背景の絵を邪魔しない・02-10 C-06）
   'components/auth/password-field.tsx': [1, '切り替え'],
   'components/body/weight-chart.tsx': [1, '切り替え'],
   'components/chara/chara-editor.tsx': [3, '切り替え'],

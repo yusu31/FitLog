@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/fitlog/logo';
 import { LoginBackdrop } from '@/components/auth/login-backdrop';
+import { LoginStage } from '@/components/auth/login-stage';
 
 // 入口の「塗りのボタン」に見えるリンク（A01-2・N-06）。副ボタンと同じ見た目
 
@@ -37,13 +38,14 @@ export function SignupHero() {
 }
 
 // ログイン・新規登録の枠（S-01・S-02）。幅は 430px までで中央に寄せる。ログインか登録かは、フォームの上の見出し（h2）で伝える（D1・判断ログ 65）。
-// tone="photo"（ログイン・02-10 C-06＝見本 S-1）: コマ撮りの背景を画面全面に敷き、上に白い見出し、下にガラス風のフォームを重ねる。
+// tone="photo"（ログイン・02-10 C-06＝見本 L8＋W3）: コマ撮りの背景を画面全面に敷き、上に巨大なロゴのポスター、下に線だけの最小のフォーム（箱は作らない）を重ねる。
+//   入力中だけ下から暗幕が上がる（LoginStage）。
 //   PC（pc:）は中身はそのまま、並べ方だけ横（左＝見出し・右＝フォーム）。
 // tone="light"（登録）: 上は明るい地に紺の文字。
 export function AuthLayout({ title, hero, tone = 'light', children }: { title: string; hero: ReactNode; tone?: 'photo' | 'light'; children: ReactNode }) {
   const body = (
     <>
-      <h2 className="text-xl font-extrabold">{title}</h2>
+      <h2 className={tone === 'photo' ? 'sr-only' : 'text-xl font-extrabold'}>{title}</h2>
       {children}
     </>
   );
@@ -52,8 +54,11 @@ export function AuthLayout({ title, hero, tone = 'light', children }: { title: s
       <div className="min-h-dvh bg-line pc:py-6">
         <main className="fl-stripes relative mx-auto flex min-h-dvh max-w-[430px] flex-col overflow-hidden bg-teal-dark [--stripe:rgb(0_0_0/0.14)] text-white pc:min-h-[calc(100dvh-48px)] pc:max-w-[1040px] pc:flex-row pc:items-end pc:rounded-3xl">
           <LoginBackdrop />
-          <header className="relative px-6 pt-10 pb-10 pc:flex-1 pc:self-start pc:px-12 pc:pt-16">{hero}</header>
-          <div className="relative z-10 mx-3 mt-auto mb-3 flex flex-col gap-6 rounded-3xl border border-white/50 bg-surface/92 px-5 pt-6 pb-8 text-fg shadow-[0_12px_32px_rgb(0_0_0/0.25)] backdrop-blur-md pc:m-8 pc:w-[400px] pc:shrink-0">{body}</div>
+          <header className="relative px-6 pt-10 pb-6 pc:flex-1 pc:self-start pc:px-12 pc:pt-16">{hero}</header>
+          <LoginStage>
+            {/* 箱は作らない。PC は写真が明るいと文字が読みにくいので、PC のときだけ薄い暗幕の面を敷く */}
+            <div className="relative z-10 mt-auto flex flex-col gap-6 px-6 pt-4 pb-8 pc:m-8 pc:w-[400px] pc:shrink-0 pc:rounded-3xl pc:bg-black/55 pc:p-8">{body}</div>
+          </LoginStage>
         </main>
       </div>
     );
