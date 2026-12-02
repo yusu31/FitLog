@@ -61,6 +61,8 @@ flowchart LR
 
 **画面のファイルの引き方（`index.html` の読み替え）:** S3 を OAC で読む（REST 形式の origin）と、`/records/` のようなパスが自動では `index.html` に読み替わらず、403/404 になる（既知の挙動とされるが、今回は公式で確認していないので**推測寄り**）。直し方は2つを組み合わせる。①`next.config` の `trailingSlash` を **02-1 ② で決める**（書き出されるファイルの形が変わるため、早く決める） ②CloudFront Function（CloudFront の手前で動く短い関数）で、末尾が `/` のパスに `index.html` を付ける。②は 02-3 で作り、スパイクで先に試してもよい。
 
+**知らない URL の状態（02-10 #583・2026-12-02）:** 知らない URL は、`/404.html`（「ページが見つかりません」の画面）に読み替えて返す（#509）。読み替えただけだと S3 の 200 のままで、検索や自動確認から「存在するページ」に見える（soft 404）ので、同じ関数ファイル（`infra/functions/index-html.js`）を応答の段階（viewer-response）にも付け、知らない URL の画面を返すときだけ HTTP の状態を 404 にした（`aws_cloudfront_function.index_html_response`・画面側の default behavior だけ）。判定は元の URL でも読み替え後の URL でも同じ結果になる作り。**API（`/api/*`）には付けない**＝API の 403・404（JSON）は変えない（CloudFront 全体の `custom_error_response` は API の 403 まで変えてしまうので使わない）。`scripts/smoke-prod.sh` が、知らない URL が 404 で返ることを毎回確かめる。
+
 **外向きアドレスと転送の設定:** better-auth に教える外向きアドレス（`https://xxxx.cloudfront.net`）は、環境変数ではなく **Parameter Store に手で入れて起動時に読む**（8章）。環境変数に入れようとすると「Lambda の設定に CloudFront のドメインが要る → CloudFront の行き先は Function URL → Function URL は Lambda に依存」と輪になり、1回の `apply` で作れないため（依存関係からの推論で、**推測**）。あわせて CloudFront の origin request policy では **Cookie・Origin・クエリ文字列を転送し、Host は渡さない**。better-auth が送信元の検査に Origin を使うかは**未確認**で、スパイクで確かめる。
 
 **同じサイトに見せる理由:** Cookie は「どのサイトから来たか」で扱いが決まる。画面が `https://xxxx.cloudfront.net`、API が別ホストだと、Cookie が別サイト扱いになり、iPhone の Safari では特に送られにくい。入口を1つにすれば、この問題がそもそも起きない。

@@ -48,3 +48,35 @@ describe('CloudFront Function の読み替え', () => {
     expect(go('/me/body/extra')).toBe('/404.html');
   });
 });
+
+// #583: 知らない URL の画面（/404.html）を返すときだけ、応答の状態を 404 にする（soft 404 を防ぐ）。
+// viewer-response の event.request.uri が「元の URL」でも「読み替えた後の URL」でも、同じ結果になること
+type Res = { statusCode: number; statusDescription: string };
+const respondHandler = new Function(`${FN}; return handler;`)() as (e: { context: { eventType: string }; request: Req; response: Res }) => Res;
+const respond = (uri: string): number => respondHandler({ context: { eventType: 'viewer-response' }, request: { uri }, response: { statusCode: 200, statusDescription: 'OK' } }).statusCode;
+
+describe('CloudFront Function の応答（viewer-response・soft 404 を防ぐ）', () => {
+  it('知らないパスは、元の URL でも読み替え後（/404.html）でも 404', () => {
+    for (const uri of ['/nope', '/nope/', '/settings/nope/', '/me/body/extra', '/404.html']) expect(respond(uri), uri).toBe(404);
+  });
+
+  it('知っている画面は、元の URL でも読み替え後（…/index.html）でも 200 のまま', () => {
+    for (const uri of ['/', '/index.html', '/login', '/login/', '/login/index.html', '/settings/group', '/settings/group/index.html']) expect(respond(uri), uri).toBe(200);
+  });
+
+  it('ファイル（js・画像・manifest）は触らない', () => {
+    for (const uri of ['/_next/static/chunks/app.js', '/icons/icon-192.png', '/manifest.webmanifest', '/serwist/sw.js']) expect(respond(uri), uri).toBe(200);
+  });
+
+  it('404 にするときは説明の文言も Not Found にし、本文・ヘッダーは変えない', () => {
+    const res = respondHandler({ context: { eventType: 'viewer-response' }, request: { uri: '/nope' }, response: { statusCode: 200, statusDescription: 'OK', headers: { 'content-type': { value: 'text/html' } }, body: 'x' } as Res });
+    expect(res.statusDescription).toBe('Not Found');
+    expect(res).toMatchObject({ headers: { 'content-type': { value: 'text/html' } }, body: 'x' });
+  });
+
+  it('viewer-request としての動き（読み替え）は変わらない', () => {
+    expect(go('/nope')).toBe('/404.html');
+    expect(go('/login')).toBe('/login/index.html');
+  });
+});
+

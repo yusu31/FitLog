@@ -35,8 +35,9 @@ fi
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/login/" || echo 000)"
 if [ "$code" = "200" ]; then echo "OK: $URL/login/ → $code"; else echo "NG: $URL/login/ → $code" >&2; ng=1; fi
 
-# 知らない URL は 404 の画面（#509 の CloudFront Function を apply した後）。apply 前は 403 なので、警告だけで落とさない
+# 知らない URL は、404 の画面を HTTP 404 で返す（#509 の CloudFront Function と、#583 の応答の関数を apply した後）。
+# 200（soft 404）や 403（apply 前）のままなら、terraform apply が済んでいないので落とす
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/this-page-does-not-exist/" || echo 000)"
-if [ "$code" = "404" ]; then echo "OK: 知らない URL → 404"; else echo "WARN: 知らない URL → $code（404 のはず。#509 の terraform apply 前なら 403 のまま）"; fi
+if [ "$code" = "404" ]; then echo "OK: 知らない URL → 404"; else echo "NG: 知らない URL → $code（404 のはず。200 は応答の関数 #583、403 は #509 の terraform apply が済んでいない）" >&2; ng=1; fi
 
 exit $ng
