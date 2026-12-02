@@ -278,6 +278,38 @@ describe('ログインの上半分（案 R）', () => {
     expect(screen.getByTestId('login-hero')).not.toHaveTextContent('見せ合');
   });
 
+  it('02-10 C-06（L8）: ロゴはダンベル全体（full）と巨大な字のポスター。字は飾りで、読み上げはロゴの img が担う', () => {
+    render(<LoginForm />);
+    const hero = screen.getByTestId('login-hero');
+    expect(hero.querySelector('svg')).toHaveAttribute('data-variant', 'full');
+    const word = within(hero).getByTestId('logo-name');
+    expect(word).toHaveAttribute('aria-hidden', 'true');
+    expect(within(word).getByText('Log')).toHaveClass('text-gold');
+  });
+
+  it('02-10 C-06（W3）: ふだんは暗幕が下に隠れ、入力欄に触れると上がり、外れると下がる。次の入力欄へ移る間は下げない', async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const curtain = screen.getByTestId('login-curtain');
+    expect(curtain).toHaveAttribute('aria-hidden', 'true');
+    expect(curtain).toHaveAttribute('data-typing', 'false');
+    await user.click(screen.getByLabelText('メールアドレス'));
+    expect(curtain).toHaveAttribute('data-typing', 'true');
+    await user.tab();
+    expect(screen.getByLabelText('パスワード')).toHaveFocus();
+    expect(curtain).toHaveAttribute('data-typing', 'true');
+    await user.click(document.body);
+    expect(curtain).toHaveAttribute('data-typing', 'false');
+  });
+
+  it('02-10 C-06: フォームは箱でなく線だけ。ラベルは読み上げ用に残し、ログインボタンは透明（白い枠線）', () => {
+    render(<LoginForm />);
+    expect(screen.getByLabelText('メールアドレス')).toHaveAttribute('placeholder', 'メールアドレス');
+    expect(screen.getByLabelText('パスワード')).toHaveAttribute('placeholder', 'パスワード');
+    const login = screen.getByRole('button', { name: 'ログイン' });
+    expect(login).toHaveClass('bg-transparent', 'border-white');
+  });
+
   it('背景の絵が無くても、暗いグラデーションは重なる（文字の読みやすさ）。絵は出ない', () => {
     render(<LoginForm />);
     expect(screen.getByTestId('login-backdrop')).toHaveAttribute('data-shown', '');
