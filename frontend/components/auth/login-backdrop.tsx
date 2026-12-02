@@ -42,6 +42,8 @@ function preload(urls: readonly string[], onDone: (ok: boolean) => void): () => 
 // ?bg=番号 のときはその場面に固定（動かすが、切り替えない。E2E・監査・撮影用）。
 // 「動きを減らす」設定のときは、1コマ目で止めて切り替えもしない。
 // 文字の読みやすさのため、絵の上には必ず暗いグラデーションを重ねる（色のコントラスト）
+// 02-10 監査 ⑤: ドットの拡大（image-rendering: pixelated）はやめた。絵は AI 生成の JPEG で格子がそろっておらず（4.0〜4.75px でばらつく）、
+// 半端な倍率で角を立てると、ドットの大きさが不ぞろいに見えて「画質の悪い画像」になっていたため。滑らかな拡大・縮小で表示する
 export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds?: readonly LoginBackground[] }) {
   const reduced = usePrefersReducedMotion();
   const [index, setIndex] = useState<number | null>(null);
@@ -132,10 +134,11 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
         data-testid="login-backdrop"
         data-shown={shown ? shown.src : ''}
         data-frame={shown ? String(frame) : ''}
-        className={`pointer-events-none absolute inset-0 bg-cover transition-opacity duration-700 motion-reduce:transition-none ${visible ? 'opacity-80' : 'opacity-0'}`}
-        style={shown ? { backgroundImage: `url(${url})`, backgroundPosition: shown.position ?? 'center', imageRendering: 'pixelated' } : undefined}
+        className={`pointer-events-none absolute inset-0 bg-cover transition-opacity duration-700 motion-reduce:transition-none ${visible ? 'opacity-80 pc:opacity-100' : 'opacity-0'}`}
+        style={shown ? { backgroundImage: `url(${url})`, backgroundPosition: shown.position ?? 'center' } : undefined}
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/55" />
+      {/* スマホは絵の上に白い字を置くので、暗いグラデーションで読みやすくする。PC は字を右の面に置くので、絵はそのまま見せる（下だけ少し締める） */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/55 pc:from-transparent pc:via-transparent pc:to-black/20" />
     </>
   );
 }
