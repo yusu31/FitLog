@@ -146,7 +146,7 @@ test('T4 仲間の今日の運動を見て、スタンプとコメントを送�
   await t.start();
   await t.click(tab(page, 'ホーム'), 'タブ「ホーム」');
   // 仲間（ユウスケ）の足跡にだけ反応する（先頭は自分の足跡なので使わない）
-  const card = page.getByRole('list', { name: '仲間の足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first();
+  const card = page.getByRole('list', { name: '足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first();
   await t.click(card.getByRole('button', { name: /ナイス/ }), 'スタンプ（ナイス）');
   await t.click(card.getByRole('button', { name: /^コメント/ }), 'コメントを開く');
   await t.click(card.getByRole('button', { name: 'いい調子！' }), '定型コメントを送る');
@@ -290,7 +290,7 @@ test('T5b 仲間の足跡のくわしく見る（動画再生の入口）', asyn
   await t.start();
   // 仲間の足跡のタイムラインはホームにある（#449。仲間タブには無い）
   await t.click(tab(page, 'ホーム'), 'タブ「ホーム」');
-  await t.click(page.getByRole('list', { name: '仲間の足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }), 'くわしく見る');
+  await t.click(page.getByRole('list', { name: '足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }), 'くわしく見る');
   t.finish();
 });
 
@@ -310,7 +310,7 @@ test('E1 アプリの中を見て回る（自分と仲間の足跡の詳細を�
   // 自分の足跡は自分用の詳細（from=me）で開くので、戻る先は「自分」タブ（#329）。仲間の足跡へ行くにはホームへ入り直す
   await t.click(page.getByRole('link', { name: /(にもどる|へ戻る)$/ }).first(), '画面上の「にもどる」（自分タブへ）', settle);
   await t.click(tab(page, 'ホーム'), 'タブ「ホーム」', settle);
-  await t.click(page.getByRole('list', { name: '仲間の足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }), '仲間（ユウスケ）の足跡の「くわしく見る」', settle);
+  await t.click(page.getByRole('list', { name: '足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first().getByRole('link', { name: 'くわしく見る' }), '仲間（ユウスケ）の足跡の「くわしく見る」', settle);
   // 詳細画面には下タブが無いので、いったん戻ってから「記録」へ（記録の一覧は記録タブにある）
   await t.click(page.getByRole('link', { name: /(にもどる|へ戻る)$/ }).first(), '画面上の「にもどる」', settle);
   await t.click(tab(page, '記録'), 'タブ「記録」', settle);

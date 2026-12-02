@@ -48,7 +48,7 @@ function FeedPage({ cursor, isFirst = false, hideEmptyTotals = false, prevDate }
         <EmptyState title={FEED_MESSAGES.empty} pose="cheer" />
       )}
       {items.length > 0 && (
-        <ul aria-label="仲間の足跡" className="space-y-2">
+        <ul aria-label="足跡" className="space-y-2">
           {items.map((item, i) => {
             const label = weekDividerLabel(i === 0 ? prevDate : items[i - 1]!.localDate, item.localDate, today);
             return (
