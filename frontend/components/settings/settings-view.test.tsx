@@ -258,3 +258,38 @@ describe('SettingsView（S-31 設定）', () => {
     expect(screen.queryByRole('button', { name: 'ホーム画面に追加する' })).not.toBeInTheDocument();
   });
 });
+
+// 02-10 C-09（Issue #573）: 見出しの右の虫眼鏡で開く検索。ふだんは項目だけが見える
+describe('設定の検索（虫眼鏡）', () => {
+  it('ふだんは検索窓が見えない。虫眼鏡を押すと開き、閉じるボタンで閉じる', async () => {
+    const user = userEvent.setup();
+    renderView();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '設定を探す' }));
+    expect(screen.getByRole('searchbox', { name: '設定を探す' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: '設定の検索を閉じる' }));
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+  });
+
+  it('「通知」と打つと、別名で「おしらせ」が出て、押すとおしらせの画面へ行ける', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByRole('button', { name: '設定を探す' }));
+    await user.type(screen.getByRole('searchbox'), '通知');
+    const results = within(screen.getByRole('search'));
+    expect(results.getByRole('link', { name: /おしらせ/ })).toHaveAttribute('href', '/notifications');
+  });
+
+  it('この画面の中の項目（画面の色）は、押すと窓が閉じて見出しへ移る。見つからない言葉は案内を出す', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByRole('button', { name: '設定を探す' }));
+    await user.type(screen.getByRole('searchbox'), 'ぜったいにない');
+    expect(screen.getByText(/見つかりませんでした/)).toBeInTheDocument();
+    await user.clear(screen.getByRole('searchbox'));
+    await user.type(screen.getByRole('searchbox'), 'ダークモード');
+    await user.click(within(screen.getByRole('search')).getByRole('button', { name: /画面の色/ }));
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+  });
+});
+
