@@ -10,7 +10,7 @@ const base: SheetData = { setId: 's1', result: 'up', diff: 100, isPersonalBest: 
 describe('ResultSheet（左右の余白 監査2026-12-03）', () => {
   it('おわりカードは画面の端に付かず、左右の余白がある', () => {
     renderWithQuery(<ResultSheet sheet={base} onDismiss={() => {}} />);
-    expect(screen.getByRole('status').className).toMatch(/px-4/);
+    expect(screen.getByRole('status').className).toMatch(/(^| )px-4( |$)/);
   });
 });
 
