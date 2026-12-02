@@ -323,6 +323,8 @@ describe('ログインの上半分（案 R）', () => {
     expect(screen.getAllByTestId('login-backdrop')).toHaveLength(1);
     expect(screen.getByTestId('entrance-art')).toHaveClass('pc:fixed', 'pc:aspect-[578/1028]', 'pc:h-dvh');
     expect(screen.getByTestId('login-backdrop').getAttribute('style') ?? '').not.toMatch(/pixelated/);
+    // PC で斜線の飾りが画面の外へはみ出さない（横スクロールを出さない）
+    expect(screen.getByRole('main')).toHaveClass('pc:before:hidden');
   });
 
   it('背景の絵が無くても、暗いグラデーションは重なる（文字の読みやすさ）。絵は出ない', () => {

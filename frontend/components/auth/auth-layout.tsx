@@ -61,7 +61,8 @@ export function AuthLayout({ title, hero, kind, children }: { title: string; her
       <main
         className={cn(
           'relative mx-auto flex min-h-dvh max-w-[430px] flex-col overflow-hidden pc:max-w-none pc:flex-1 pc:items-center pc:justify-center pc:overflow-visible pc:bg-canvas pc:px-12 pc:py-10 pc:text-fg',
-          login ? 'fl-stripes bg-teal-dark [--stripe:rgb(0_0_0/0.14)] text-white pc:[background-image:none]' : 'bg-canvas',
+          // PC は右が明るい面なので斜線の飾り（::before・右へ 30px はみ出す作り）を消す。残すと画面の外へはみ出して横スクロールが出る（監査 #588 で 42px）
+          login ? 'fl-stripes bg-teal-dark [--stripe:rgb(0_0_0/0.14)] text-white pc:before:hidden' : 'bg-canvas',
         )}
       >
         {/* 背景の絵（1つだけ置く。場面のランダム選びを1回にするため）。スマホは列の中（login は全面・signup は上の帯）、PC は左の枠に固定 */}
