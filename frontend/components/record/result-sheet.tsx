@@ -63,7 +63,7 @@ export function ResultSheet({ sheet, onDismiss }: { sheet: SheetData | null; onD
 
   // 読み上げ用の領域は常に置き、中身だけ出し入れする（あとから挿入された領域は読まれないことがあるため）
   return (
-    <div role="status" aria-live="polite" className="w-full">
+    <div role="status" aria-live="polite" className="w-full px-4 max-[239px]:px-2">
       {sheet && <Body sheet={sheet} reduced={reduced} onDismiss={onDismiss} />}
     </div>
   );
