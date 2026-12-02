@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { ThickButton } from '@/components/fitlog/thick-button';
 import { getGetFeedUnreadQueryKey, markFeedSeen, useGetFeed, type FeedTotals } from '@/lib/api/generated';
 import { describeTotals, weekDividerLabel } from '@/lib/feed';
@@ -22,7 +23,7 @@ export function FeedSection({ hideEmptyTotals = false }: { hideEmptyTotals?: boo
 
 // prevDate: 前のページの最後の足跡の日付（週の区切りを、ページをまたいで入れるため）
 function FeedPage({ cursor, isFirst = false, hideEmptyTotals = false, prevDate }: { cursor: string | undefined; isFirst?: boolean; hideEmptyTotals?: boolean; prevDate?: string }) {
-  const { data, isPending, isError } = useGetFeed(cursor ? { cursor } : {});
+  const { data, isPending, isError, refetch } = useGetFeed(cursor ? { cursor } : {});
   const [more, setMore] = useState(false);
   useMarkSeen(isFirst && !isPending && !isError && data?.status === 200);
 
@@ -31,9 +32,7 @@ function FeedPage({ cursor, isFirst = false, hideEmptyTotals = false, prevDate }
   }
   if (isError || !data || data.status !== 200) {
     return (
-      <p role="alert" className="rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-        {FEED_MESSAGES.loadFailed}
-      </p>
+      <LoadFailure message={FEED_MESSAGES.loadFailed} onRetry={() => void refetch()} />
     );
   }
   const { items, nextCursor, totals } = data.data;

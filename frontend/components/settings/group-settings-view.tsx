@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ export function GroupSettingsView() {
   const { signedIn } = useRequireSession();
   // 仲間タブの「招待」から来たら仲間へ、設定から来たら設定へ戻す（N5）
   const back = backTarget(useSearchParams().get('back'), ['friends'], { href: '/settings', label: '設定へ戻る', tab: '/me' });
-  const { data, isPending, isError } = useGetCurrentGroup({ query: { enabled: signedIn } });
+  const { data, isPending, isError, refetch } = useGetCurrentGroup({ query: { enabled: signedIn } });
   // 作った直後だけ「つぎは招待リンク」の案内を出す
   const [justCreated, setJustCreated] = useState(false);
 
@@ -53,9 +54,7 @@ export function GroupSettingsView() {
             <div className="h-16 animate-pulse rounded-fl bg-canvas" />
           </div>
         ) : isError || !data || (!group && !notInGroup) ? (
-          <p role="alert" className="rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-            {GROUP_MESSAGES.loadFailed}
-          </p>
+          <LoadFailure message={GROUP_MESSAGES.loadFailed} onRetry={() => void refetch()} />
         ) : group ? (
           <>
             {justCreated && (

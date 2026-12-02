@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, type KeyboardEvent } from 'react';
 import { Chara } from '@/components/fitlog/chara';
 import { AppShell } from '@/components/fitlog/app-shell';
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { POSES, type PoseKey } from '@/components/fitlog/sprite';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { getGetMyAvatarQueryKey, useGetMyAvatar, useSetMyAvatar } from '@/lib/api/generated';
@@ -184,9 +185,7 @@ export function CharaPage() {
       {mine ? (
         <CharaEditor initial={mine} />
       ) : (
-        <p role={avatar.isError || (avatar.data && avatar.data.status !== 200) ? 'alert' : 'status'} className="px-4 pt-6 text-sm text-fg-muted">
-          {avatar.isError || (avatar.data && avatar.data.status !== 200) ? CHARA_MESSAGES.loadFailed : CHARA_MESSAGES.loading}
-        </p>
+        <LoadNote query={avatar} failedMessage={CHARA_MESSAGES.loadFailed} loadingText={CHARA_MESSAGES.loading} className="mx-4 mt-6" />
       )}
     </AppShell>
   );

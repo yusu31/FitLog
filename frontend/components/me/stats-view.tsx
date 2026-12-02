@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { ThickButton } from '@/components/fitlog/thick-button';
 import { cn } from 'cn';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -65,9 +66,7 @@ export function StatsPage() {
             <Stamps data={data} />
           </>
         ) : (
-          <p className="rounded-lg bg-canvas px-3 py-6 text-center text-sm font-bold text-fg-muted">
-            {stats.isError || stats.data ? '読み込めませんでした。電波の良い所で開き直してください' : '読み込み中…'}
-          </p>
+          <LoadNote query={stats} failedMessage="読み込めませんでした。電波の良い所で開き直してください" />
         )}
       </div>
     </>

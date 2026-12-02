@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { useGetHeatmap } from '@/lib/api/generated';
 import { BODY_PART_LABEL } from '@/lib/body-parts';
 import { HEAT_COLORS, HEAT_LEGEND, heatLevel, levelsOf } from '@/lib/heatmap';
@@ -20,9 +21,7 @@ export function HeatmapSection() {
         今週きたえたところ
       </h2>
       {!parts ? (
-        <p className="mt-2 rounded-lg bg-canvas px-3 py-6 text-center text-sm font-bold text-fg-muted">
-          {heatmap.isError || heatmap.data ? '読み込めませんでした。電波の良い所で開き直してください' : '読み込み中…'}
-        </p>
+        <LoadNote query={heatmap} failedMessage="読み込めませんでした。電波の良い所で開き直してください" className="mt-2" />
       ) : (
         <>
           <p className="mt-1 text-sm font-bold">

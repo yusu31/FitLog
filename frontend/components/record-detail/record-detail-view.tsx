@@ -11,6 +11,7 @@ import { SocialSection } from './social-section';
 import { VideoPlayer } from './video-player';
 import { ConfirmDialog } from '@/components/fitlog/confirm-dialog';
 import { AppShell } from '@/components/fitlog/app-shell';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { sendErrorText } from '@/lib/api/api-error';
 import { useCreateExercise, useGetCalories, useGetCurrentGroup, useGetPrevious, useGetRecord, useListExercises, type RecordDetailResponse, type RecordedExercise } from '@/lib/api/generated';
@@ -57,7 +58,7 @@ export function RecordDetailView() {
   const [removing, setRemoving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const { data, isPending, isError } = useGetRecord(id, { query: { enabled: signedIn && id !== '' } });
+  const { data, isPending, isError, refetch } = useGetRecord(id, { query: { enabled: signedIn && id !== '' } });
   // 戻り先は「来た所」（?back=）。無ければ自分の記録は自分へ、それ以外は仲間へ（N3。自分の記録か＝from=me とは別の値）
   // 02-10 R-NAV-2: 直接開いたときの親は、自分の記録＝記録タブ（したことを見る所）／仲間の記録＝ホーム（タイムライン）。
   // 仲間のプロフィールから来たとき（back=member）は、その仲間のプロフィールへ戻す（id は by で運ぶ）
@@ -132,9 +133,7 @@ export function RecordDetailView() {
     return (
       <AppShell tab={back.tab}>
         {header}
-        <p role="alert" className="mx-4 mt-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-          {DETAIL_MESSAGES.loadFailed}
-        </p>
+        <LoadFailure message={DETAIL_MESSAGES.loadFailed} onRetry={() => void refetch()} className="mx-4 mt-4" />
       </AppShell>
     );
   }
