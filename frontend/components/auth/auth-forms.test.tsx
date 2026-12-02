@@ -284,7 +284,7 @@ describe('ログインの上半分（案 R）', () => {
     expect(hero.querySelector('svg')).toBeNull();
     const word = within(hero).getByTestId('logo-name');
     expect(word).toHaveAttribute('aria-hidden', 'true');
-    expect(within(word).getByText('Log')).toHaveClass('text-gold');
+    expect(within(word).getByText('Log')).toHaveClass('text-[#ffd24d]', 'pc:text-[#8a5a00]');
   });
 
   it('02-10 C-06（W3）: ふだんは暗幕が下に隠れ、入力欄に触れると上がり、外れると下がる。次の入力欄へ移る間は下げない', async () => {

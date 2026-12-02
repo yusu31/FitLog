@@ -33,7 +33,8 @@ export function EntranceHero({ children, compact = false, testId }: { children: 
       >
         Fit
         {compact ? null : <br className="pc:hidden" />}
-        <span className="text-gold pc:text-[#d99a00]">Log</span>
+        {/* 金の字のコントラスト（axe・大きい字は 3:1 以上）: 濃ティールの上は #ffd24d（3.33）、PC の明るい面は #8a5a00（約5.6） */}
+        <span className="text-[#ffd24d] pc:text-[#8a5a00]">Log</span>
       </p>
       <h1 className="mt-4 text-page-title leading-tight font-extrabold [text-shadow:0_2px_10px_rgb(0_0_0/0.5)] pc:text-fg pc:[text-shadow:none]">{children}</h1>
     </div>
