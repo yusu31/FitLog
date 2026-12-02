@@ -72,12 +72,23 @@ function PasswordForm() {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    // 全ボタン検査（#586）: ブラウザ標準の吹き出しは見落としやすく、画面に何も出ないように見えた。登録画面（A13-7）と同じく自前で検査して、画面に文を出す
+    const current = String(form.get('currentPassword') ?? '');
+    const next = String(form.get('newPassword') ?? '');
+    if (current === '') {
+      setNotice({ kind: 'error', text: '今のパスワードを入力してください' });
+      return;
+    }
+    if (next.length < MIN_PASSWORD_LENGTH) {
+      setNotice({ kind: 'error', text: `新しいパスワードは${MIN_PASSWORD_LENGTH}文字以上にしてください` });
+      return;
+    }
     setPending(true);
     setNotice(null);
     try {
       const { error } = await authClient.changePassword({
-        currentPassword: String(form.get('currentPassword')),
-        newPassword: String(form.get('newPassword')),
+        currentPassword: current,
+        newPassword: next,
         // 変更したら、ほかの端末のログインは外す（落としたスマホなどに残さない）
         revokeOtherSessions: true,
       });
@@ -99,7 +110,7 @@ function PasswordForm() {
       <h2 id="password-heading" className="font-extrabold">
         パスワードの変更
       </h2>
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
           <Label className="font-extrabold" htmlFor="current-password">
             今のパスワード
