@@ -257,12 +257,11 @@ describe('ログインの上半分（案 R）', () => {
     expect(within(screen.getByTestId('signup-hero')).getByTestId('logo-name')).toHaveTextContent('FitLog');
   });
 
-  it('C-08: 仲間の見本は頭文字の丸でなく、キャラの顔と名前（デモ仲間と同じ4人）', () => {
+  it('02-10 監査 ⑥: 仲間がいない人に、いない仲間の顔（デモ仲間の見本）を見せない', () => {
     render(<LoginForm />);
-    const friends = screen.getByTestId('login-friends');
-    expect(within(friends).getAllByTestId('avatar')).toHaveLength(4);
-    for (const name of ['さとう', 'たなか']) expect(friends).toHaveTextContent(name);
-    expect(friends).not.toHaveTextContent('さたみゆ');
+    expect(screen.queryByTestId('login-friends')).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId('avatar')).toHaveLength(0);
+    for (const name of ['さとう', 'たなか', 'すずき', 'やまだ']) expect(screen.getByTestId('login-hero')).not.toHaveTextContent(name);
   });
 
   it('大見出しは「今日の1回を、動画に。」で、「動画に」だけが色付き', () => {
@@ -278,13 +277,14 @@ describe('ログインの上半分（案 R）', () => {
     expect(screen.getByTestId('login-hero')).not.toHaveTextContent('見せ合');
   });
 
-  it('02-10 C-06（L8）: ロゴはダンベル全体（full）と巨大な字のポスター。字は飾りで、読み上げはロゴの img が担う', () => {
+  it('02-10 監査 ①: ロゴは本人の画像（地なし）と巨大な字のポスター。字は飾りで、読み上げはロゴの img が担う', () => {
     render(<LoginForm />);
     const hero = screen.getByTestId('login-hero');
-    expect(hero.querySelector('svg')).toHaveAttribute('data-variant', 'full');
+    expect(within(hero).getByRole('img', { name: 'FitLog' }).getAttribute('src')).toMatch(/fitlog-logo/);
+    expect(hero.querySelector('svg')).toBeNull();
     const word = within(hero).getByTestId('logo-name');
     expect(word).toHaveAttribute('aria-hidden', 'true');
-    expect(within(word).getByText('Log')).toHaveClass('text-gold');
+    expect(within(word).getByText('Log')).toHaveClass('text-[#ffd24d]', 'pc:text-[#8a5a00]');
   });
 
   it('02-10 C-06（W3）: ふだんは暗幕が下に隠れ、入力欄に触れると上がり、外れると下がる。次の入力欄へ移る間は下げない', async () => {
@@ -310,17 +310,36 @@ describe('ログインの上半分（案 R）', () => {
     expect(login).toHaveClass('bg-transparent', 'border-white');
   });
 
+  it('02-10 監査 ③: 暗幕は画面全体（fixed）でなく列の中だけ（absolute）。動きは滑り上がりでなくフェード', () => {
+    render(<LoginForm />);
+    const curtain = screen.getByTestId('login-curtain');
+    expect(curtain).toHaveClass('absolute', 'opacity-0', 'transition-opacity');
+    expect(curtain).not.toHaveClass('fixed');
+    expect(curtain.className).not.toMatch(/translate-y/);
+  });
+
+  it('02-10 監査 ②⑤: 絵は1つだけ置き、PC では左の枠（絵と同じ 9:16）に固定する。ドットの角を立てる拡大（pixelated）はしない', () => {
+    render(<LoginForm />);
+    expect(screen.getAllByTestId('login-backdrop')).toHaveLength(1);
+    expect(screen.getByTestId('entrance-art')).toHaveClass('pc:fixed', 'pc:aspect-[578/1028]', 'pc:h-dvh');
+    expect(screen.getByTestId('login-backdrop').getAttribute('style') ?? '').not.toMatch(/pixelated/);
+    // PC で斜線の飾りが画面の外へはみ出さない（横スクロールを出さない）
+    expect(screen.getByRole('main')).toHaveClass('pc:before:hidden');
+  });
+
   it('背景の絵が無くても、暗いグラデーションは重なる（文字の読みやすさ）。絵は出ない', () => {
     render(<LoginForm />);
     expect(screen.getByTestId('login-backdrop')).toHaveAttribute('data-shown', '');
   });
 
-  it('登録画面は明るい地に実画面3枚（飾り）と大見出し。キャラや見本の枠は出さない', () => {
+  it('02-10 監査 ④: 登録画面はログインと同じ構図（背景の絵・同じロゴの見出し）。古い画面の写真3枚・キャラ・見本の枠は出さない', () => {
     render(<SignupForm />);
     expect(screen.queryByTestId('login-hero')).not.toBeInTheDocument();
     expect(screen.queryByTestId('sprite')).not.toBeInTheDocument();
     const hero = screen.getByTestId('signup-hero');
-    expect(hero.querySelectorAll('img[alt=""]')).toHaveLength(3);
+    expect(hero.querySelectorAll('img[src*="/auth/shot-"]')).toHaveLength(0);
+    expect(within(hero).getByRole('img', { name: 'FitLog' })).toBeInTheDocument();
+    expect(screen.getByTestId('login-backdrop')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('前回の自分と並べて記録');
   });
 });
