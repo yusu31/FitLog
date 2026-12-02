@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { faceLayers, normalizeChara, SHEET_FRAMES, type CharaSettings } from '@/lib/chara';
+import { deriveChara, faceLayers, normalizeChara, SHEET_FRAMES, type CharaSettings } from '@/lib/chara';
 
 // キャラの服の色から、丸の背景色を決める（キャラの顔が読める濃い色に寄せる）
 export const AVATAR_BG: Record<string, string> = {
@@ -17,11 +17,12 @@ export const AVATAR_BG: Record<string, string> = {
 // 飾りなので読み上げからは外す（名前は隣の文字にある）
 const CROP = { x: 16, y: 10, size: 32, whole: 64 };
 
-type AvatarProps = { size?: number; className?: string } & ({ avatar: Partial<Record<keyof CharaSettings, unknown>> | null | undefined; shirtColor?: never } | { shirtColor: string; avatar?: never });
+// seedId: 保存したキャラが無い仲間の見た目を、id から決める（02-10 監査 #7）。自分には渡さない
+type AvatarProps = { size?: number; className?: string; seedId?: string } & ({ avatar: Partial<Record<keyof CharaSettings, unknown>> | null | undefined; shirtColor?: never } | { shirtColor: string; avatar?: never });
 
-export function Avatar({ shirtColor, avatar, size = 44, className }: AvatarProps) {
+export function Avatar({ shirtColor, avatar, size = 44, className, seedId }: AvatarProps) {
   const scale = size / CROP.size; // 切り出した32pxが、丸の大きさになる倍率
-  const chara = avatar !== undefined ? normalizeChara(avatar) : null;
+  const chara = avatar !== undefined ? (avatar === null && seedId ? deriveChara(seedId) : normalizeChara(avatar)) : null;
   const shirt = chara ? chara.shirtColor : shirtColor;
   const common = { position: 'absolute', left: -CROP.x * scale, top: -CROP.y * scale, imageRendering: 'pixelated', maxWidth: 'none' } as const;
   return (

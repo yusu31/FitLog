@@ -112,7 +112,7 @@ function RecordsPage({ cursor, isFirst = false, actions }: { cursor: string | un
   return (
     <>
       {isFirst && shown.length === 0 && (
-        <EmptyState as="li" title="まだ記録がありません" hint="「今日」タブから1つ記録すると、ここに並びます" pose="ready" />
+        <EmptyState as="li" title="まだ記録がありません" hint="「記録」タブから1つ記録すると、ここに並びます" pose="ready" />
       )}
       {shown.map((record) => (
         <RecordRow key={record.id} record={record} actions={actions} />

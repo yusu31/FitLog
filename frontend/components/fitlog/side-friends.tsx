@@ -23,7 +23,7 @@ export function SideFriends() {
   return (
     <aside aria-label="仲間の今日" className="sticky top-0 hidden w-72 shrink-0 space-y-3 self-start px-2 pt-[72px] pc:block">
       <h2 className="px-2 text-sm font-extrabold text-fg-muted">仲間の今日</h2>
-      <FriendsToday today={toLocalDate(new Date())} />
+      <FriendsToday today={toLocalDate(new Date())} layout="list" />
     </aside>
   );
 }

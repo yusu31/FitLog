@@ -6,6 +6,7 @@ import { Fragment } from 'react';
 import { ClipboardList, House, User, Users } from 'lucide-react';
 import { cn } from 'cn';
 import { useGetFeedUnread } from '@/lib/api/generated';
+import { Logo } from './logo';
 import { FriendToast } from './friend-toast';
 import { StartFan } from './start-fan';
 
@@ -37,7 +38,11 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
   return (
     <>
     <nav aria-label="メイン" className="fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:h-dvh pc:w-56 pc:shrink-0 pc:translate-x-0 pc:self-start pc:border-t-0 pc:bg-transparent">
-      <ul className="flex justify-around px-3 pt-1.5 max-[239px]:px-1 pb-[max(10px,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(4px,env(safe-area-inset-bottom))] pc:flex-col pc:justify-start pc:gap-2 pc:px-2 pc:pt-6">
+      {/* PC の左の列の一番上にロゴと名前（02-10 監査 #30。サイドバーに何のアプリか分かるものが無かった）。スマホの下タブには出さない */}
+      <div className="hidden px-6 pt-6 pc:block">
+        <Logo size={32} withName />
+      </div>
+      <ul className="flex justify-around px-3 pt-1.5 max-[239px]:px-1 pb-[max(10px,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(4px,env(safe-area-inset-bottom))] pc:flex-col pc:justify-start pc:gap-2 pc:px-2 pc:pt-4">
         {TABS.map(({ href, label, Icon }, index) => {
           const active = activeTab ? activeTab === href : isActive(pathname, href);
           const dot = href === '/home' && hasNew && !active;

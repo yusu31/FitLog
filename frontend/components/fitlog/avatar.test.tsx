@@ -35,4 +35,16 @@ describe('Avatar（顔の丸・D7-1）', () => {
     expect(circle).toHaveAttribute('aria-hidden', 'true');
     expect(circle).toHaveStyle({ backgroundColor: AVATAR_BG.navy });
   });
+
+  it('保存したキャラが無い仲間は seedId から見た目が決まり、人ごとに違う。自分（seedId なし）は既定のまま（02-10 監査 #7）', () => {
+    const layersOf = (id?: string) => {
+      const { unmount } = render(<Avatar avatar={null} seedId={id} />);
+      const v = [...screen.getByTestId('avatar').querySelectorAll('[data-layer]')].map((e) => e.getAttribute('data-layer')).join('|');
+      unmount();
+      return v;
+    };
+    expect(layersOf('demo-1')).toBe(layersOf('demo-1'));
+    expect(new Set(['demo-1', 'demo-2', 'demo-3', 'demo-4'].map(layersOf)).size).toBeGreaterThan(1);
+    expect(layersOf(undefined)).toContain('shirt-A-teal');
+  });
 });

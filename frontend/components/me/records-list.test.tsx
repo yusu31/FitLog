@@ -82,6 +82,8 @@ describe('RecordsList（記録タブの記録の一覧。旧 自分タブ S-30�
       installFakeApi({ [FIRST]: page([]) });
       renderWithQuery(<RecordsList />);
       expect(await screen.findByText('まだ記録がありません')).toBeInTheDocument();
+      // 下のタブの名前は「記録」（02-10 監査 #13。旧「今日」のまま案内していた）
+      expect(screen.getByText('「記録」タブから1つ記録すると、ここに並びます')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'もっと見る' })).not.toBeInTheDocument();
     });
 

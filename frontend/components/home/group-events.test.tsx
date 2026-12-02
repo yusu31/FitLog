@@ -20,4 +20,18 @@ describe('GroupEvents（出来事の1行。02-9 PR 7b）', () => {
     rerender(<GroupEvents events={undefined} meId="u1" />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('続けて加わった人は1行にまとめ、新しい順に並べる（02-10 監査 #9）', () => {
+    const events = [
+      ev({ actorId: 'u2', actorName: 'はなこ', at: '2026-12-02T01:00:00.000Z' }),
+      ev({ actorId: 'u3', actorName: 'じろう', at: '2026-12-02T02:00:00.000Z' }),
+      ev({ actorId: 'u4', actorName: 'さぶろう', at: '2026-12-02T03:00:00.000Z' }),
+      ev({ kind: 'mission', at: '2026-11-20T01:00:00.000Z' }),
+    ];
+    render(<GroupEvents events={events} meId="u1" />);
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('さぶろうさん・じろうさん・はなこさんが仲間に加わりました');
+    expect(items[1]).toHaveTextContent('ミッションを変えました');
+  });
 });

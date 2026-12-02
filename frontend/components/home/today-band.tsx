@@ -37,7 +37,7 @@ export function TodayBand({ group, meId }: { group: GroupDetailResponse; meId: s
                 pending ? 'border-dashed border-line-dark' : today === 'rest' ? 'border-grape' : 'border-teal',
               )}
             >
-              <Avatar avatar={m.avatar} size={36} />
+              <Avatar avatar={m.avatar} seedId={m.id} size={36} />
             </li>
           );
         })}

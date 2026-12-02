@@ -67,7 +67,14 @@ export function InviteView() {
   const full = memberCount >= memberMax;
   return (
     <Frame>
-      <section className="fl-stripes relative overflow-hidden rounded-fl bg-coral px-[18px] pt-3.5 pb-4 text-fg shadow-[0_4px_0_var(--color-coral-dark)]">
+      {/* 満員のときは珊瑚色の強い面にしない（02-10 監査 #35。行き止まりの知らせが目立ちすぎていた）。ほかの画面と同じ落ち着いたティールの面にする */}
+      <section
+        className={
+          full
+            ? 'relative overflow-hidden rounded-fl bg-teal-light px-[18px] pt-3.5 pb-4 text-fg'
+            : 'fl-stripes relative overflow-hidden rounded-fl bg-coral px-[18px] pt-3.5 pb-4 text-fg shadow-[0_4px_0_var(--color-coral-dark)]'
+        }
+      >
         <span className="fl-tag bg-gold text-fg">招待</span>
         <p className="mt-3 text-sm font-bold">グループに招待されています</p>
         <h1 className="mt-1 text-page-title font-extrabold break-all">{groupName}</h1>
@@ -78,9 +85,15 @@ export function InviteView() {
         </p>
       </section>
       {full ? (
-        <p role="status" className="fl-slab px-4 py-3 text-sm font-bold">
-          このグループは満員です（{memberMax}人まで）。仲間に相談してください。
-        </p>
+        <div className="fl-slab space-y-3 px-4 py-3">
+          <p role="status" className="text-sm font-bold">
+            このグループは満員です（{memberMax}人まで）。だれかが出ると、また入れます。仲間に相談してみてください。
+          </p>
+          {/* 「新しい招待を頼む」は、招待される側からは送れる API が無いので、行き先は仲間タブだけにする */}
+          <Link href="/friends" className={buttonClass({ variant: 'secondary' }, 'w-full')}>
+            仲間タブへ
+          </Link>
+        </div>
       ) : (
         <JoinActions token={token} encoded={encoded} />
       )}

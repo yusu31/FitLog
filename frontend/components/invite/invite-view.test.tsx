@@ -139,6 +139,8 @@ describe('InviteView（S-03 招待を受ける）', () => {
     renderView();
     expect(await screen.findByRole('status')).toHaveTextContent('このグループは満員です');
     expect(screen.queryByRole('link', { name: '登録して参加' })).not.toBeInTheDocument();
+    // 行き止まりにしない（02-10 監査 #35）。仲間タブへの行き先がある
+    expect(screen.getByRole('link', { name: '仲間タブへ' })).toHaveAttribute('href', '/friends');
   });
 
   it.each([

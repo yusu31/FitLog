@@ -56,7 +56,7 @@ export function MemberList({ group, back = 'friends' }: { group: GroupDetailResp
         {group.members.map((m) => (
           <li key={m.id} className="fl-slab flex min-h-14 items-center gap-3 p-2.5">
             <Link href={withBack(`/member?id=${encodeURIComponent(m.id)}`, back)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-teal/40">
-              <Avatar avatar={m.avatar} size={44} />
+              <Avatar avatar={m.avatar} seedId={m.id} size={44} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-extrabold">{m.name}</p>
                 {m.bio && <p className="truncate text-sm text-fg-muted">{m.bio}</p>}

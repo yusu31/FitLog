@@ -118,6 +118,19 @@ export async function seedAll(baseURL: string): Promise<SeedResult> {
     ctxs[key] = ctx;
     users[key] = { key, name, email: email(key), id };
   }
+  // 02-10 監査 #7: 仲間が全員同じ顔だと、誰の投稿かが名前でしか分からない。本物の使い方と同じく、各自がキャラを選んだ状態にする
+  // （アプリ側で id から顔を決める案は却下: 既定の見た目をわざと選んだ人が、仲間の画面だけ違う顔になる）
+  const looks: Record<string, object> = {
+    yusuke: { body: 'B', hair: 3, hairColor: 'black', shirtColor: 'navy', pantsColor: 'khaki', accessory: 'none' },
+    aya: { body: 'A', hair: 4, hairColor: 'red', shirtColor: 'coral', pantsColor: 'black', accessory: 'none' },
+    takashi: { body: 'B', hair: 2, hairColor: 'gray', shirtColor: 'green', pantsColor: 'gray', accessory: 'glasses' },
+    first: { body: 'A', hair: 5, hairColor: 'blonde', shirtColor: 'purple', pantsColor: 'navy', accessory: 'none' },
+    back6: { body: 'B', hair: 2, hairColor: 'black', shirtColor: 'gold', pantsColor: 'maroon', accessory: 'none' },
+  };
+  for (const [key, look] of Object.entries(looks)) {
+    const res = await ctxs[key].put('/api/avatar', { data: look });
+    if (!res.ok()) throw new Error(`キャラの保存に失敗（${key}）: ${res.status()} ${await res.text()}`);
+  }
 
   const list = await ctxs.active.get('/api/exercises');
   const exList = (await list.json()) as Exercise[];
