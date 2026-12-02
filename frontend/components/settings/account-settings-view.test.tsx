@@ -66,6 +66,18 @@ describe('AccountSettingsView（アカウントの設定）', () => {
     expect(screen.queryByLabelText('表示名')).not.toBeInTheDocument();
   });
 
+  it('全ボタン検査 #586: 空欄・短いまま押すと、画面に日本語の文を出し、送らない（ブラウザの吹き出しに任せない）', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<AccountSettingsView />);
+    await user.click(screen.getByRole('button', { name: 'パスワードを変更する' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('今のパスワードを入力してください');
+    await user.type(screen.getByLabelText('今のパスワード'), 'correct-horse-battery');
+    await user.type(screen.getByLabelText('新しいパスワード（8文字以上）'), 'short');
+    await user.click(screen.getByRole('button', { name: 'パスワードを変更する' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('新しいパスワードは8文字以上にしてください');
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
   it('パスワードを変えると、他の端末のログインを外す指定つきで changePassword を呼ぶ', async () => {
     const user = userEvent.setup();
     renderWithQuery(<AccountSettingsView />);
