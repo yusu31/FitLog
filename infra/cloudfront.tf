@@ -40,6 +40,15 @@ resource "aws_cloudfront_function" "index_html" {
   code    = file("${path.module}/functions/index-html.js")
 }
 
+# 同じファイルを、応答の段階（viewer-response）にも使う。知らない URL の画面（/404.html）を返すときだけ、HTTP の状態を 404 にする
+# （読み替えるだけだと S3 の 200 のまま＝soft 404。#583）。API の 403・404 には触れない（default behavior だけに付ける）
+resource "aws_cloudfront_function" "index_html_response" {
+  name    = "${var.name_prefix}-index-html-response"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/functions/index-html.js")
+}
+
 # Service Worker のファイル（/serwist/sw.js）に付けるヘッダー。
 # ① Service-Worker-Allowed: / … 置き場所が /serwist/ の下なので、サイト全体（/）を担当してよいと許す。無いと登録が失敗する
 # ② Cache-Control: no-cache … 古い Service Worker が端末に居座らないよう、毎回 CloudFront と端末が更新を確かめる
@@ -155,6 +164,11 @@ resource "aws_cloudfront_distribution" "main" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.index_html.arn
+    }
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.index_html_response.arn
     }
   }
 
