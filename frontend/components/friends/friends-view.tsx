@@ -2,6 +2,7 @@
 
 import { Settings } from 'lucide-react';
 import Link from 'next/link';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { withBack } from '@/lib/back-target';
 import { PageTitle } from '@/components/fitlog/app-shell';
 import { MyChara } from '@/components/fitlog/my-chara';
@@ -17,7 +18,7 @@ import { NoGroupGuide } from './no-group-guide';
 // S-20 仲間（docs/screen-design.md 4章）。グループがないときは「作る」と「招待リンクで参加する」の2つだけ（NoGroupGuide）。
 // メンバーの一覧と招待だけ（02-9 ⑫）。足跡・週の合計・スタンプ・コメントは、ホームのタイムライン（home-view.tsx → FeedSection）に移した。グループを出るは S-32（/settings/group）にある
 export function FriendsView() {
-  const { data, isPending, isError } = useGetCurrentGroup();
+  const { data, isPending, isError, refetch } = useGetCurrentGroup();
   const alone = data?.status === 200 && data.data.members.length <= 1;
 
   return (
@@ -28,9 +29,7 @@ export function FriendsView() {
       {isPending ? (
         <div aria-busy="true" aria-label="読み込み中" className="mx-4 mt-3 h-40 animate-pulse rounded-fl bg-canvas" />
       ) : isError || !data || (data.status !== 200 && data.status !== 404) ? (
-        <p role="alert" className="mx-4 mt-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-          {GROUP_MESSAGES.loadFailed}
-        </p>
+        <LoadFailure message={GROUP_MESSAGES.loadFailed} onRetry={() => void refetch()} className="mx-4 mt-4" />
       ) : data.status === 404 ? (
         <NoGroupGuide />
       ) : (

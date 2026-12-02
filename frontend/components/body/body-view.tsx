@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { AppShell } from '@/components/fitlog/app-shell';
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { useSearchParams } from 'next/navigation';
 import { BACK_TARGETS, backTarget } from '@/lib/back-target';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
@@ -88,9 +89,7 @@ export function BodyPage() {
             )}
           </>
         ) : (
-          <p className="rounded-lg bg-canvas px-3 py-6 text-center text-sm font-bold text-fg-muted">
-            {body.isError || body.data ? BODY_MESSAGES.loadFailed : BODY_MESSAGES.loading}
-          </p>
+          <LoadNote query={body} failedMessage={BODY_MESSAGES.loadFailed} loadingText={BODY_MESSAGES.loading} />
         )}
       </div>
     </AppShell>

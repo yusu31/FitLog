@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { AuthLayout, AuthLinkButton, SignupHero } from '@/components/auth/auth-layout';
+import { AuthLayout, AuthLinkButton, EntranceHero } from '@/components/auth/auth-layout';
 import { PasswordField } from '@/components/auth/password-field';
 import { ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
@@ -58,7 +58,15 @@ export function SignupForm() {
   }
 
   return (
-    <AuthLayout title="新規登録" hero={<SignupHero />}>
+    <AuthLayout
+      title="新規登録"
+      kind="signup"
+      hero={
+        <EntranceHero testId="signup-hero" compact>
+          前回の自分と並べて記録
+        </EntranceHero>
+      }
+    >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <Label className="font-extrabold" htmlFor="name">表示名</Label>

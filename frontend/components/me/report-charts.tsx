@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { useState } from 'react';
 import { BarChart } from '@/components/charts/bar-chart';
 import { ChartFrame } from '@/components/charts/chart-frame';
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { LineChart } from '@/components/charts/line-chart';
 import { useGetBody, useGetExerciseMaxWeights, useGetOneRepMax, type StatsResponse } from '@/lib/api/generated';
 import { filterByPeriod } from '@/lib/body/body';
@@ -80,7 +81,7 @@ function Weekly({ metric, weeks }: { metric: Metric; weeks: ReturnType<typeof we
 function WeightLine({ today }: { today: string }) {
   const body = useGetBody();
   const weights = body.data?.status === 200 ? body.data.data.weights : null;
-  if (!weights) return emptyNote(body.isError || body.data ? '読み込めませんでした' : '読み込み中…');
+  if (!weights) return <LoadNote query={body} />;
   const shown = filterByPeriod(
     weights.map((p) => ({ date: p.date, kg: p.kg, avg7: p.avg7 })),
     'month',
@@ -106,7 +107,7 @@ function ExerciseLine() {
   const [picked, setPicked] = useState('');
   const exerciseId = picked || items?.[0]?.exerciseId || '';
   const series = useGetExerciseMaxWeights(exerciseId, { query: { enabled: exerciseId !== '' } });
-  if (!items) return emptyNote(oneRm.isError || oneRm.data ? '読み込めませんでした' : '読み込み中…');
+  if (!items) return <LoadNote query={oneRm} />;
   if (items.length === 0) return emptyNote('筋トレの記録が付くと出ます');
   const points = series.data?.status === 200 ? series.data.data.points : null;
   return (
@@ -126,7 +127,7 @@ function ExerciseLine() {
         </select>
       </label>
       {!points ? (
-        emptyNote(series.isError ? '読み込めませんでした' : '読み込み中…')
+        <LoadNote query={series} />
       ) : points.length === 0 ? (
         emptyNote('この種目は、重さのある記録がまだありません')
       ) : (

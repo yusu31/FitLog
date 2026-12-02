@@ -3,6 +3,7 @@
 import { Moon } from 'lucide-react';
 import Link from 'next/link';
 import { LateTag } from '@/components/fitlog/late-tag';
+import { LoadNote } from '@/components/fitlog/load-failure';
 import { summarize } from '@/components/me/records-list';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { useListRecords } from '@/lib/api/generated';
@@ -24,7 +25,7 @@ export function DaySummary({ date, status, today }: { date: string; status: Cell
         {dayLabel(date)}のまとめ
       </h3>
       {items === null ? (
-        <p className="mt-1 text-sm font-bold text-fg-muted">{records.isError || records.data ? '読み込めませんでした' : '読み込み中…'}</p>
+        <LoadNote query={records} className="mt-1" />
       ) : items.length === 0 ? (
         <p className="mt-1 text-sm font-bold text-fg-muted">{status === 'rest' ? '記録のない日は、おやすみとして見せています' : 'この日の記録はありません'}</p>
       ) : (

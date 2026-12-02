@@ -2,6 +2,7 @@
 
 import { Check, ChevronRight, Footprints, Moon, Plus, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { LoadFailure } from '@/components/fitlog/load-failure';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from 'cn';
@@ -52,6 +53,12 @@ export function TodayView() {
   // 休みも数えた最後の記録（おかえりの判定用）
   const latest = useListRecords({ limit: '1' });
 
+  const retryAll = () => {
+    void week.refetch();
+    void workouts.refetch();
+    void latest.refetch();
+  };
+
   if (week.isPending || workouts.isPending) {
     return (
       <div aria-busy="true" aria-label="読み込み中">
@@ -90,9 +97,7 @@ export function TodayView() {
       {days.length === 7 ? (
         <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} corner={<SettingsLink onDark />} />
       ) : (
-        <p role="alert" className="m-4 rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-          {LOAD_ERROR}
-        </p>
+        <LoadFailure message={LOAD_ERROR} onRetry={retryAll} className="m-4" />
       )}
       <SyncBanner />
 
@@ -107,9 +112,7 @@ export function TodayView() {
         {!short && welcome}
 
         {menu === null ? (
-          <p role="alert" className="rounded-fl bg-coral-light px-4 py-3 text-sm font-bold text-fg">
-            {LOAD_ERROR}
-          </p>
+          <LoadFailure message={LOAD_ERROR} onRetry={retryAll} />
         ) : isLateDay(day) ? (
           // 過ぎた日（きのう・今週のさかのぼり）の分: つぎにやることと休みは出さず、種目を選んで記録する（きのうの休みは作れない）
           menu.items.length > 0 ? (

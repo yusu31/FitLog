@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { StatsResponse } from '@/lib/api/generated';
 import { STAMP_LABEL } from '@/lib/stats';
@@ -379,5 +379,17 @@ describe('StatsPage（S-35 記録のまとめ）', () => {
     stubStats({ code: 'X', message: 'x', details: null }, 500);
     renderWithQuery(<StatsPage />);
     expect(await screen.findByText(/読み込めませんでした/)).toBeInTheDocument();
+  });
+
+  it('読み込めなかったときは「もう一度」で取り直せる（通信エラーでも）', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('network');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderWithQuery(<StatsPage />);
+    const retry = await screen.findByRole('button', { name: 'もう一度' });
+    const before = fetchMock.mock.calls.length;
+    fireEvent.click(retry);
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(before));
   });
 });

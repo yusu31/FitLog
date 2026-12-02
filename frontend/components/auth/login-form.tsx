@@ -2,8 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
-import { AuthLayout, AuthLinkButton } from '@/components/auth/auth-layout';
-import { LoginHero } from '@/components/auth/login-hero';
+import { AuthLayout, AuthLinkButton, EntranceHero } from '@/components/auth/auth-layout';
 import { PHOTO_FIELD, PasswordField } from '@/components/auth/password-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,7 +47,17 @@ export function LoginForm() {
   }
 
   return (
-    <AuthLayout title="ログイン" tone="photo" hero={<LoginHero />}>
+    <AuthLayout
+      title="ログイン"
+      kind="login"
+      hero={
+        <EntranceHero testId="login-hero">
+          今日の1回を、
+          <br />
+          <span className="text-gold pc:text-teal-dark">動画に</span>。
+        </EntranceHero>
+      }
+    >
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <Label className="sr-only" htmlFor="email">メールアドレス</Label>
@@ -56,8 +65,8 @@ export function LoginForm() {
         </div>
         <PasswordField label="パスワード" autoComplete="current-password" tone="photo" />
         {/* A01-6・D1: 再設定の機能は作らない（要件 4.3）。「パスワードを忘れたとき」を開くと（02-10 E-003: 何を忘れたかを書く）、アプリの運営者への連絡を案内する（グループに管理者の役割は無い。#543） */}
-        <details className="-mt-2 text-sm text-white/90">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-white underline outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        <details className="-mt-2 text-sm text-white/90 pc:text-fg-muted">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-white underline outline-none focus-visible:ring-4 focus-visible:ring-white/40 pc:text-brand">
             パスワードを忘れたとき
           </summary>
           <p>パスワードの再設定の機能はありません。このアプリの運営者に連絡してください</p>
@@ -73,18 +82,18 @@ export function LoginForm() {
             {error}
           </p>
         )}
-        {/* 透明なボタン（背景の絵を邪魔しない。02-10 C-06）。白い枠線と白い文字 */}
+        {/* スマホは透明なボタン（背景の絵を邪魔しない。02-10 C-06）。白い枠線と白い文字。PC は明るい面なので塗りのボタン */}
         <button
           type="submit"
           disabled={pending}
-          className="h-12 w-full rounded-fl border-2 border-white bg-transparent font-extrabold text-white outline-none hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/50 disabled:opacity-60 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]"
+          className="h-12 w-full rounded-fl border-2 border-white bg-transparent font-extrabold text-white outline-none hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/50 disabled:opacity-60 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)] pc:border-teal-dark pc:bg-teal-dark pc:[text-shadow:none] pc:hover:bg-teal"
         >
           {pending ? 'ログイン中…' : 'ログイン'}
         </button>
       </form>
       {/* A01-2: 新規登録は塗りのボタンとして、ログインの下に並べる */}
       <div className="flex flex-col gap-2">
-        <p className="text-center text-sm text-white/90 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">はじめての方は</p>
+        <p className="text-center text-sm text-white/90 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)] pc:text-fg-subtle pc:[text-shadow:none]">はじめての方は</p>
         <AuthLinkButton href={withNext('/signup', next)}>新規登録</AuthLinkButton>
       </div>
     </AuthLayout>
