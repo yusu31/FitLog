@@ -6,7 +6,7 @@ describe('backTarget（来た所へ戻る。許可した値だけ）', () => {
 
   it('許可した値なら、その画面へ戻る', () => {
     expect(backTarget('friends', ['friends'], fallback)).toEqual({ href: '/friends', label: '仲間へ戻る', tab: '/friends' });
-    expect(backTarget('notifications', ['notifications'], fallback)).toEqual({ href: '/notifications', label: '通知へ戻る', tab: '/home' });
+    expect(backTarget('notifications', ['notifications'], fallback)).toEqual({ href: '/notifications', label: '通知へ戻る', tab: '/me' });
     expect(backTarget('home', ALL_BACK_KEYS, fallback)).toEqual({ href: '/home', label: 'ホームへ戻る', tab: '/home' });
   });
 

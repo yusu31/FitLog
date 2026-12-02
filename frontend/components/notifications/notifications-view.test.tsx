@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import { NotificationBell } from '@/components/fitlog/notification-bell';
+import { SettingsLink } from '@/components/fitlog/settings-link';
 import { DEFAULT_PREFS, PREFS_KEY, savePrefs } from '@/lib/preferences';
 import { NotificationsView } from './notifications-view';
 
@@ -54,9 +54,9 @@ const renderWith = (ui: React.ReactElement) => {
 };
 
 describe('NotificationsView（S-35 通知）', () => {
-  it('E-067: 「＜」でホームへ戻れる（ベルはホームにある）', async () => {
+  it('E-067・C-21: 「＜」で設定へ戻れる（入口は設定の先頭の「おしらせ」の行）', async () => {
     renderWith(<NotificationsView />);
-    expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('link', { name: '設定へ戻る' })).toHaveAttribute('href', '/settings');
     expect(screen.getByRole('heading', { level: 1, name: 'おしらせ' })).toBeInTheDocument();
   });
 
@@ -120,31 +120,31 @@ describe('NotificationsView（S-35 通知）', () => {
   });
 });
 
-describe('NotificationBell（右上のベル）', () => {
+describe('SettingsLink（右上の歯車。未読の数字を重ねる。02-10 C-21）', () => {
   it('未読があれば数字と読み上げの名前を出す。0件なら数字は出さない', async () => {
     list = { status: 200, body: { unreadCount: 3, items: [item({ id: 'stamp:1' }), item({ id: 'stamp:2' }), item({ id: 'stamp:3' })] } };
-    const { unmount } = renderWith(<NotificationBell />);
-    const link = await screen.findByRole('link', { name: 'おしらせ（未読3件）' });
-    expect(link).toHaveAttribute('href', '/notifications');
+    const { unmount } = renderWith(<SettingsLink />);
+    const link = await screen.findByRole('link', { name: '設定（未読のおしらせ3件）' });
+    expect(link).toHaveAttribute('href', '/settings');
     expect(screen.getByTestId('notification-badge')).toHaveTextContent('3');
     unmount();
 
     list = { status: 200, body: { unreadCount: 0, items: [] } };
-    renderWith(<NotificationBell />);
-    expect(await screen.findByRole('link', { name: 'おしらせ' })).toBeInTheDocument();
+    renderWith(<SettingsLink />);
+    expect(await screen.findByRole('link', { name: '設定' })).toBeInTheDocument();
     expect(screen.queryByTestId('notification-badge')).not.toBeInTheDocument();
   });
 
   it('10件以上は「9+」', async () => {
     list = { status: 200, body: { unreadCount: 12, items: Array.from({ length: 12 }, (_, i) => item({ id: `stamp:${i}` })) } };
-    renderWith(<NotificationBell />);
+    renderWith(<SettingsLink />);
     expect(await screen.findByTestId('notification-badge')).toHaveTextContent('9+');
   });
 
   it('設定でオフにした種類は数えない', async () => {
     savePrefs({ ...DEFAULT_PREFS, notify: { ...DEFAULT_PREFS.notify, stamp: false } });
     list = { status: 200, body: { unreadCount: 2, items: [item({ id: 'stamp:1' }), item({ id: 'comment:2', kind: 'comment', stampKey: null })] } };
-    renderWith(<NotificationBell />);
-    expect(await screen.findByRole('link', { name: 'おしらせ（未読1件）' })).toBeInTheDocument();
+    renderWith(<SettingsLink />);
+    expect(await screen.findByRole('link', { name: '設定（未読のおしらせ1件）' })).toBeInTheDocument();
   });
 });

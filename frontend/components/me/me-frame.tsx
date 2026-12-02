@@ -1,11 +1,11 @@
 'use client';
 
-import { Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import { PageTitle } from '@/components/fitlog/app-shell';
+import { SettingsLink } from '@/components/fitlog/settings-link';
 
 // 自分タブの枠（02-9 ⑫）。見出し「自分」と右上の設定（歯車）、その下に3つのタブ: レポート（/me）・投稿（/me/posts）・プロフィール（/me/profile）。
 // 設定の画面（S-31 /settings）への入口はここだけ。ログアウトも設定にだけ置く（押し間違えるため）
@@ -22,19 +22,7 @@ export function MeFrame({ children }: { children: ReactNode }) {
   const pathname = norm(usePathname() ?? '/me');
   return (
     <>
-      <PageTitle
-        action={
-          <Link
-            href="/settings"
-            aria-label="設定"
-            className="flex size-11 items-center justify-center rounded-full text-fg-muted outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-          >
-            <Settings aria-hidden className="size-6" />
-          </Link>
-        }
-      >
-        自分
-      </PageTitle>
+      <PageTitle action={<SettingsLink />}>自分</PageTitle>
       <nav aria-label="自分の画面" className="px-4 pt-3">
         <ul className="flex flex-wrap gap-2">
           {ME_TABS.map(({ href, label }) => {

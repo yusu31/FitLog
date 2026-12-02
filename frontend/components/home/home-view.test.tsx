@@ -61,10 +61,11 @@ const renderView = () => {
 };
 
 describe('HomeView（ホーム）', () => {
-  it('見出し「ホーム」と同じ行に、通知のベルがある', async () => {
+  it('見出し「ホーム」と同じ行に、設定の歯車がある（通知のベルはない。02-10 C-21）', async () => {
     renderView();
     const h1 = screen.getByRole('heading', { level: 1, name: 'ホーム' });
-    expect(h1.parentElement).toContainElement(screen.getByRole('link', { name: 'おしらせ' }));
+    expect(h1.parentElement).toContainElement(screen.getByRole('link', { name: '設定' }));
+    expect(screen.queryByRole('link', { name: 'おしらせ' })).not.toBeInTheDocument();
     await screen.findByText('今日の 1セットから はじめよう');
   });
 

@@ -24,9 +24,9 @@ export function NotificationsView() {
 
   return (
     <div className="relative">
-      {/* 02-10 E-067・C-01: 詳細画面なので「＜」で来た画面へ。ベルはホームにだけあるので、ホームへ戻す */}
+      {/* 02-10 E-067・C-01・C-21: 詳細画面なので「＜」で来た画面へ。入口は設定の先頭の行なので、設定へ戻す */}
       <header className="flex items-center gap-1 px-2 pt-3">
-        <Link href="/home" aria-label="ホームへ戻る" className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+        <Link href="/settings" aria-label="設定へ戻る" className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
         <h1 className="text-page-title font-extrabold">おしらせ</h1>

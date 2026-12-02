@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { NotificationBell } from '@/components/fitlog/notification-bell';
+import { SettingsLink } from '@/components/fitlog/settings-link';
 import { PageTitle } from '@/components/fitlog/app-shell';
 import { MyChara } from '@/components/fitlog/my-chara';
 import { buttonClass } from '@/components/fitlog/thick-button';
@@ -24,12 +24,12 @@ import { useAppSession } from '@/lib/use-app-session';
 export function HomeView() {
   return (
     <>
-      {/* 右上: スマホはデモ仲間の切替＋ベル。PC はデモ仲間を画面の右上（view-controls）に出すので、ここはベルだけ（02-10 C-02） */}
+      {/* 右上: スマホはデモ仲間の切替＋歯車。PC はデモ仲間を画面の右上（view-controls）に出すので、ここは歯車だけ（02-10 C-02・C-21: ベルは廃止し、通知は設定の先頭へ） */}
       <PageTitle
         action={
           <div className="flex items-center gap-1">
             <DemoFriendsSwitch className="min-[1024px]:hidden" />
-            <NotificationBell />
+            <SettingsLink />
           </div>
         }
       >

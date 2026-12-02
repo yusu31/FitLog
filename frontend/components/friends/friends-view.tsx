@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { withBack } from '@/lib/back-target';
 import { PageTitle } from '@/components/fitlog/app-shell';
 import { MyChara } from '@/components/fitlog/my-chara';
+import { SettingsLink } from '@/components/fitlog/settings-link';
 import { useGetCurrentGroup } from '@/lib/api/generated';
 import { InvitePanel } from '@/components/settings/invite-panel';
 import { GROUP_MESSAGES } from '@/lib/messages';
@@ -21,9 +22,9 @@ export function FriendsView() {
 
   return (
     <div className="relative">
-      <PageTitle>仲間</PageTitle>
+      <PageTitle action={<SettingsLink />}>仲間</PageTitle>
       {/* 自分1人・グループ無しのときは、中央にキャラが出るので右上は隠す（2体並べない） */}
-      {!alone && data?.status !== 404 && <MyChara pose="idle" size={72} className="absolute top-0 right-4" />}
+      {!alone && data?.status !== 404 && <MyChara pose="idle" size={72} className="absolute top-0 right-16" />}
       {isPending ? (
         <div aria-busy="true" aria-label="読み込み中" className="mx-4 mt-3 h-40 animate-pulse rounded-fl bg-canvas" />
       ) : isError || !data || (data.status !== 200 && data.status !== 404) ? (

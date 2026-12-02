@@ -1,7 +1,18 @@
-import { render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render as rtlRender, screen, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { MeFrame } from './me-frame';
 
 let pathname = '/me/';
+// 歯車は未読の数字のために /api/notifications を読む（空の一覧を返す）
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ unreadCount: 0, items: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } })),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+const render = (ui: ReactElement) => rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
 
 // 自分タブの枠（02-9 ⑫）: 見出し「自分」・右上の設定（歯車）・3つのタブ（レポート・投稿・プロフィール）
