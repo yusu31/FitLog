@@ -116,8 +116,8 @@ test('T1 初めて開いて登録し、今日の筋トレを1セット記録す�
   await t.fill(page.getByLabel(/^パスワード/), PASSWORD, 'パスワード');
   await page.getByRole('checkbox', { name: /同意/ }).check();
   await t.click(page.getByRole('button', { name: '登録する' }), '登録する');
-  // 登録するとホームに移る（#449）。記録の入口は「記録を開く」→記録タブの「種目を選ぶ」
-  await t.click(page.getByRole('link', { name: '記録を開く' }), '記録を開く');
+  // 登録するとホームに移る（#449）。記録の入口は「記録をはじめる」（02-10 監査 ⑦ で名前を変えた）→記録タブの「種目を選ぶ」
+  await t.click(page.getByRole('link', { name: '記録をはじめる' }), '記録をはじめる');
   await t.click(page.getByRole('link', { name: '種目を選ぶ' }), '種目を選ぶ');
   // P6: 種目選びは「はじめての人向け」が先頭に出る。ベンチプレスは部位の見出しを開かないと出ないので、最初に見える腕立て伏せを選ぶ
   await t.click(page.getByRole('link', { name: /腕立て伏せ/ }).first(), '種目（腕立て伏せ）');

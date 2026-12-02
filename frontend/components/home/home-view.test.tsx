@@ -73,11 +73,25 @@ describe('HomeView（ホーム）', () => {
     routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
     const first = renderView();
     expect(await screen.findByText('今日は記録できたよ。おつかれさま')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '記録を開く' })).toHaveAttribute('href', '/log');
+    expect(screen.getByRole('link', { name: '今日の記録を見る' })).toHaveAttribute('href', '/log');
     first.unmount();
     routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rest' }) };
     renderView();
     expect(await screen.findByText('今日はおやすみ。ゆっくり休もう')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '記録をはじめる' })).toHaveAttribute('href', '/log');
+  });
+
+  it('02-10 監査 ⑦: 一番上は今日の舞台。地面のドット絵は整数倍（スマホ3倍・PC4倍）で、キャラは 64px の2倍。今週の7日のドットがある', async () => {
+    routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
+    renderView();
+    const scene = await screen.findByTestId('home-scene');
+    expect(scene.className).toContain('[background-size:480px_270px]');
+    expect(scene.className).toContain('pc:[background-size:640px_360px]');
+    expect(scene).toHaveAttribute('data-ground', 'yard');
+    expect(within(screen.getByTestId('home-stage')).getByTestId('tappable-chara').firstElementChild).toHaveStyle({ width: '128px' });
+    const week = await screen.findByRole('list', { name: '今週の7日' });
+    expect(within(week).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(week).getByText((_, el) => el?.getAttribute('aria-current') === 'date')).toHaveAccessibleName(/今日 記録あり/);
   });
 
   const WORKOUT = (id: string, date: string, weight: number, reps: number) => ({
