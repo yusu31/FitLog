@@ -22,7 +22,7 @@ const JST = (date: string, time = '09:00') => `${date}T${time}:00+09:00`;
 type Check = { name: string; pass: boolean };
 const results: Record<string, Check[]> = {};
 
-async function open(browser: Browser, baseURL: string, vp: (typeof VIEWPORTS)[number], now: string, user: StateName | null) {
+async function open(browser: Browser, baseURL: string, vp: { width: number; height: number }, now: string, user: StateName | null) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(now);
@@ -122,7 +122,9 @@ test('states 状態 初日と満員', async ({ browser, baseURL }) => {
 });
 
 // ── #605 デモ仲間の動画（X 型）: 小窓3つ → 押すと広がる → 戻る。video は写真では灰色に塗られる（shoot の mask）
-for (const vp of VIEWPORTS) {
+// 狭い幅（320・360）と横向き（844x390）でも、小窓が崩れないかを撮る（#607）
+const DEMO_VIDEO_VIEWPORTS = [...VIEWPORTS, { id: '360x780', width: 360, height: 780 }, { id: '320x568', width: 320, height: 568 }, { id: '844x390', width: 844, height: 390 }] as const;
+for (const vp of DEMO_VIDEO_VIEWPORTS) {
   test(`states デモ仲間の動画 ${vp.id}`, async ({ browser, baseURL }) => {
     const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'solo');
     try {
