@@ -152,7 +152,8 @@ for (const vp of DEMO_VIDEO_VIEWPORTS) {
 }
 
 // ── ダークの見た目（今まで写真が無く、本人の実機でしか見られなかった）。設定の「ダーク」と同じ保存値を入れて開く
-for (const vp of VIEWPORTS) {
+const DARK_VIEWPORTS = [...VIEWPORTS, { id: '360x780', width: 360, height: 780 }, { id: '320x568', width: 320, height: 568 }, { id: '195x422', width: 195, height: 422 }, { id: '844x390', width: 844, height: 390 }] as const;
+for (const vp of DARK_VIEWPORTS) {
   test(`states ダーク ${vp.id}`, async ({ browser, baseURL }) => {
     const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'active');
     try {
