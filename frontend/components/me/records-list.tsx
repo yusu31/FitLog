@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis, Moon, Trash2 } from 'lucide-react';
+import { ChevronRight, Ellipsis, Moon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cn } from 'cn';
@@ -139,14 +139,14 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
       {/* 日付と中身をまとめて、記録の詳細（S-21）へのリンクにする。自分の記録なので from=me を付ける */}
       <Link
         href={`/record-detail?id=${encodeURIComponent(record.id)}&from=me&back=log`}
-        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-fl outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-fl outline-none focus-visible:ring-4 focus-visible:ring-teal/40 max-[239px]:flex-col max-[239px]:items-start max-[239px]:justify-center max-[239px]:gap-1"
       >
       <div className="w-[68px] shrink-0 leading-tight">
         <p className="fl-num text-xl text-fg">{formatMonthDay(record.localDate)}</p>
         <p className="text-note font-bold text-fg-subtle">{WEEKDAYS[weekdayIndex(record.localDate)]}曜</p>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 truncate text-[15px] leading-tight font-extrabold">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-tight font-extrabold break-words">
           {record.kind === 'rest' && (
             <span
               aria-hidden
@@ -161,6 +161,7 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
         </p>
         {detail && <p className="mt-0.5 text-note font-bold text-fg-subtle">{detail}</p>}
       </div>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle max-[239px]:hidden" />
       </Link>
       <ThickButton variant="icon"
         aria-label={`${formatMonthDay(record.localDate)} ${title}の 操作`}
