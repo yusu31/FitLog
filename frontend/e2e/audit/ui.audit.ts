@@ -62,6 +62,15 @@ const SCREENS: Shot[] = [
     },
   },
   {
+    // 自分の記録の詳細（記録タブの行から。from=me）。仲間の詳細とは別の画面なので別に撮る（Issue #629）
+    name: 'record-detail-self',
+    path: '/log/',
+    prepare: async (page) => {
+      await page.getByRole('link', { name: /ベンチプレス ほか1種目/ }).first().click();
+      await page.waitForURL(/\/record-detail/);
+    },
+  },
+  {
     // 中央の ● の扇を開いたところ（02-10 C-04: 名前はタイルの中・白い札なし）
     name: 'fan-open',
     path: '/home/',
@@ -189,7 +198,7 @@ for (const state of ['active', 'new'] as const) {
       if (!res.ok()) throw new Error(`login 失敗: ${res.status()}`);
       for (const shot of SCREENS) {
         // 記録・詳細・結果シートは new 状態では道が無い（いつものメニュー・仲間なし）ので対象外（待ち続けて時間切れになるため）
-        if (state === 'new' && ['record', 'record-detail', 'record-result-sheet', 'member'].includes(shot.name)) continue;
+        if (state === 'new' && ['record', 'record-detail', 'record-detail-self', 'record-result-sheet', 'member'].includes(shot.name)) continue;
         await shoot(shot);
       }
       await ctx.close();

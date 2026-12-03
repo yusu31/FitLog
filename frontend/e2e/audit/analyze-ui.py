@@ -113,7 +113,7 @@ def main():
             for e in outs[:5]:
                 res['reflow-element'].append((key, f"{e['tag']}「{e['text']}」 x={e['rect'][0]} w={e['rect'][2]}"))
         # 位置（390 幅縦・active のみで比べる）
-        if vp == '390x844' and state == 'active' and screen not in ('login', 'signup', 'invite-invalid', 'record', 'record-result-sheet', 'record-detail'):
+        if vp == '390x844' and state == 'active' and screen not in ('login', 'signup', 'invite-invalid', 'record', 'record-result-sheet', 'record-detail', 'record-detail-self'):
             for a in ('nav', 'main'):
                 r = d['anchors'].get(a)
                 if r:
