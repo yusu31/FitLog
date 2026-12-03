@@ -102,7 +102,8 @@ for (const vp of VIEWPORTS) {
     test(`buttons ${group} ${vp.id}`, async ({ browser, baseURL }) => {
       test.skip(!process.env.AUDIT_BUTTONS, 'AUDIT_BUTTONS=1 のときだけ（重い）');
       test.setTimeout(40 * 60_000);
-      const s = seed();
+      // 画面の幅ごとに新しい見本データを作る（前の幅で押した結果＝おやすみ・lb・通知オフが残らないように・#599）
+      const s = group === 'app' ? await seedAll(baseURL!) : seed();
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(AUDIT_NOW);
@@ -134,7 +135,9 @@ for (const vp of VIEWPORTS) {
               await page.waitForLoadState('networkidle').catch(() => {});
             }
             const now = await listTargets(page);
-            const same = now.find((x) => x.label === t.label && x.role === t.role) ?? now[n];
+            // 同じ名前の物（くわしく見る・コメント）は、何番目の物かで押し分ける（いつも最初の1つを押していた・#599）
+            const nth = targets.slice(0, n).filter((x) => x.label === t.label && x.role === t.role).length;
+            const same = now.filter((x) => x.label === t.label && x.role === t.role)[nth] ?? now[n];
             if (!same) { row.result = 'gone'; continue; }
             const before = page.url();
             await arm(page);
@@ -142,6 +145,8 @@ for (const vp of VIEWPORTS) {
             await page.locator(SELECTOR).nth(same.idx).click({ timeout: 3000 });
             await page.waitForTimeout(800);
             const p = await popup;
+            // 「スマホ表示／PC 表示」の切り替えは、撮った後に元へ戻す（その後の PC の写真が細い列になっていた・#599）
+            const restoreView = /表示に切り替える/.test(t.label);
             // 押した後の画面（全動作の目視用・#599）。新しいタブは開いた先を撮る
             const shotDir = join(OUT, 'shots', vp.id);
             mkdirSync(shotDir, { recursive: true });
@@ -150,6 +155,10 @@ for (const vp of VIEWPORTS) {
             await (p ?? page).screenshot({ path: join(OUT, row.shot), type: 'jpeg', quality: 60 }).catch(() => { row.shot = undefined; });
             const after = page.url();
             const mut = after === before ? await mutations(page).catch(() => -1) : -1;
+            if (restoreView) {
+              await page.screenshot({ path: join(OUT, 'shots', vp.id, `${group}-${slug(screen)}-${n}-view.jpg`), type: 'jpeg', quality: 60 }).catch(() => {});
+              await page.getByRole('button', { name: /表示に切り替える/ }).first().click({ timeout: 3000 }).catch(() => {});
+            }
             const dialog = await page.locator('[role="dialog"],[role="alertdialog"],dialog[open]').count();
             if (p) { row.result = 'new-tab'; row.detail = p.url(); await p.close(); }
             else if (after !== before) { row.result = 'navigated'; row.detail = new URL(after).pathname + new URL(after).search; }
