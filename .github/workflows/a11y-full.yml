@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/a11y-full.yml'
       - 'frontend/e2e/audit/a11y-full.audit.ts'
+      - 'frontend/e2e/audit/screens.ts'
 
 concurrency:
   group: a11y-full-${{ github.ref }}

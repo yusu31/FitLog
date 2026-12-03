@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, seedAll } from './seed';
 import { hideDevOverlay } from './hide-dev-overlay';
+import { APP_SCREENS, PUBLIC_SCREENS, openScreen } from './screens';
 
 // 02-10 監査（#599 の続き）: アクセシビリティを「一部の画面」ではなく全画面で確かめる。
 // 本人の指示（12/3）「一部しかできていない、はやめて。すべてチェックして」。
@@ -13,12 +14,6 @@ import { hideDevOverlay } from './hide-dev-overlay';
 // 4 動きを減らす設定: reduce のときに動いているアニメーションの数
 // 重いので AUDIT_A11Y=1 のときだけ（a11y-full.yml）。
 const OUT = join(__dirname, 'out', 'a11y');
-const APP = [
-  '/home/', '/log/', '/exercises/', '/run/', '/rest/', '/friends/', '/me/', '/me/posts/', '/me/profile/', '/me/body/',
-  '/me/chara/', '/me/stats/', '/notifications/', '/settings/', '/settings/account/', '/settings/group/', '/settings/credits/',
-  '/settings/help/',
-];
-const PUBLIC = ['/login/', '/signup/', '/terms/', '/privacy/', '/invite/?token=invalid', '/no-such-page/'];
 const VIEWPORTS = [
   { id: '390x844', width: 390, height: 844 },
   { id: '1280x800', width: 1280, height: 800 },
@@ -97,7 +92,7 @@ async function drawFocusMap(page: Page, stops: Awaited<ReturnType<typeof keyboar
 }
 
 for (const vp of VIEWPORTS) {
-  for (const [group, list] of [['public', PUBLIC], ['app', APP]] as const) {
+  for (const [group, list] of [['public', PUBLIC_SCREENS], ['app', APP_SCREENS]] as const) {
     test(`a11y ${group} ${vp.id}`, async ({ browser, baseURL }) => {
       test.skip(!process.env.AUDIT_A11Y, 'AUDIT_A11Y=1 のときだけ（重い）');
       test.setTimeout(40 * 60_000);
@@ -116,8 +111,7 @@ for (const vp of VIEWPORTS) {
           if (!res.ok()) throw new Error(`login 失敗: ${res.status()}`);
         }
         for (const screen of list) {
-          await page.goto(screen);
-          await page.waitForLoadState('networkidle').catch(() => {});
+          await openScreen(page, screen);
           await page.waitForTimeout(600);
           const animations = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
           if (motion === 'no-preference') {

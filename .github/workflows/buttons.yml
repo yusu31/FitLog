@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/buttons.yml'
       - 'frontend/e2e/audit/buttons.audit.ts'
+      - 'frontend/e2e/audit/screens.ts'
 
 concurrency:
   group: buttons-${{ github.ref }}

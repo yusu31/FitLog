@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, seedAll, type SeedResult } from './seed';
 import { hideDevOverlay } from './hide-dev-overlay';
+import { APP_SCREENS, PUBLIC_SCREENS, openScreen } from './screens';
 
 // 02-10 監査: 全画面の「押せる物」を1つずつ押し、反応したか（画面が変わった・URL が変わった・ダイアログが開いた）を記録する。
 // 本人の指摘「ボタンが反応しない」を、どのボタンかを機械で見つけるための検査。
@@ -21,12 +22,6 @@ test.beforeAll(async ({ baseURL }) => {
 // 名前の先頭で判定する（「アカウントの設定 パスワード・からだ・退会」まで押さずに飛ばしていた・#599）
 const SKIP = /^(ログアウト|退会する|アカウントを削除|ファイルを選ぶ|写真を選ぶ)/;
 
-const SCREENS = [
-  '/home/', '/log/', '/exercises/', '/run/', '/rest/', '/friends/', '/me/', '/me/posts/', '/me/profile/', '/me/body/',
-  '/me/chara/', '/me/stats/', '/notifications/', '/settings/', '/settings/account/', '/settings/group/', '/settings/credits/',
-  '/settings/help/',
-];
-const PUBLIC = ['/login/', '/signup/', '/terms/', '/privacy/', '/invite/?token=invalid', '/no-such-page/'];
 const VIEWPORTS = [
   { id: '390x844', width: 390, height: 844 },
   { id: '1280x800', width: 1280, height: 800 },
@@ -99,7 +94,7 @@ async function arm(page: Page) {
 const mutations = (page: Page) => page.evaluate(() => (window as unknown as { __mut: number }).__mut);
 
 for (const vp of VIEWPORTS) {
-  for (const [group, list] of [['public', PUBLIC], ['app', SCREENS]] as const) {
+  for (const [group, list] of [['public', PUBLIC_SCREENS], ['app', APP_SCREENS]] as const) {
     test(`buttons ${group} ${vp.id}`, async ({ browser, baseURL }) => {
       test.skip(!process.env.AUDIT_BUTTONS, 'AUDIT_BUTTONS=1 のときだけ（重い）');
       test.setTimeout(40 * 60_000);
@@ -119,8 +114,7 @@ for (const vp of VIEWPORTS) {
       }
       const rows: Row[] = [];
       for (const screen of list) {
-        await page.goto(screen);
-        await page.waitForLoadState('networkidle').catch(() => {});
+        await openScreen(page, screen);
         const targets = await listTargets(page);
         mkdirSync(join(OUT, 'maps', vp.id), { recursive: true });
         await numberedMap(page, join(OUT, 'maps', vp.id, `${group}-${slug(screen)}.png`)).catch(() => {});
@@ -132,8 +126,7 @@ for (const vp of VIEWPORTS) {
           if (SKIP.test(t.label)) { row.result = 'skipped'; continue; }
           try {
             if (n > 0) {
-              await page.goto(screen);
-              await page.waitForLoadState('networkidle').catch(() => {});
+              await openScreen(page, screen);
             }
             const now = await listTargets(page);
             // 同じ名前の物（くわしく見る・コメント）は、何番目の物かで押し分ける（いつも最初の1つを押していた・#599）
