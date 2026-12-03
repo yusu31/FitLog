@@ -146,8 +146,9 @@ describe('退会（結合: 本物の PostgreSQL・better-auth）', () => {
   // フェーズ6: デモ専用アカウント（DEMO_ACCOUNT_EMAIL）は、退会・パスワード変更を断る。ほかの人は今まで通り
   it('デモ専用アカウントは、パスワードが正しくても退会・パスワード変更ができない（403）。ほかの人は退会できる', async () => {
     const demo = await signUpAs('でも');
+    const demoEmail = `del${seq}@example.com`; // signUpAs の連番（テストをまたいで増える）
     const other = await signUpAs('ほかのひと');
-    process.env.DEMO_ACCOUNT_EMAIL = 'del1@example.com';
+    process.env.DEMO_ACCOUNT_EMAIL = demoEmail;
     try {
       await deleteAccount(demo.cookie).expect(403);
       await http()
