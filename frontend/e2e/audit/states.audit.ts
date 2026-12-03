@@ -121,6 +121,33 @@ test('states 状態 初日と満員', async ({ browser, baseURL }) => {
   }
 });
 
+// ── #605 デモ仲間の動画（X 型）: 小窓3つ → 押すと広がる → 戻る。video は写真では灰色に塗られる（shoot の mask）
+for (const vp of VIEWPORTS) {
+  test(`states デモ仲間の動画 ${vp.id}`, async ({ browser, baseURL }) => {
+    const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'solo');
+    try {
+      await page.addInitScript(() => localStorage.setItem('fitlog.demoFriends', '1'));
+      const dir = join(OUT, 'demo-video', vp.id);
+      await shoot(page, dir, 'closed', '/home/');
+      const thumbs = page.getByTestId('demo-video-thumb');
+      await check(`demo-video/${vp.id}`, '小窓が3つ', true, thumbs.nth(2));
+      expect.soft(await thumbs.count(), '小窓の数').toBe(3);
+      await thumbs.first().scrollIntoViewIfNeeded();
+      await thumbs.first().click();
+      await expect(page.getByTestId('demo-video-open')).toHaveCount(1);
+      await page.getByTestId('demo-video-open').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      // × と札が見えるよう、広げた写真だけ動画を塗らない（動画は先頭の1コマ付近。決まった時刻に止めて撮る）
+      await page.screenshot({ path: join(dir, 'open.png'), fullPage: true });
+      await page.getByRole('button', { name: '小さくする', exact: true }).click();
+      await check(`demo-video/${vp.id}`, '×で小窓に戻る', false, page.getByTestId('demo-video-open'));
+      await page.screenshot({ path: join(dir, 'closed-again.png'), fullPage: true, mask: [page.locator('video')], maskColor: '#e5e7eb' });
+    } finally {
+      await ctx.close();
+    }
+  });
+}
+
 // ── H-05 失敗の注入（API 500・通信の切断）────────────────────────────────
 // ログインの確認（/api/auth/）は通す。それ以外の API の読み込みを失敗させ、黙って空の画面にならず知らせが出るかを撮る。
 // 記録タブ（/log/）は知らせ（role=alert）を出す作り。ほかの画面は今の作りを記録する（出ない画面は H-11 の材料）
