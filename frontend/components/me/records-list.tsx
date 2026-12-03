@@ -146,7 +146,7 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
         <p className="text-note font-bold text-fg-subtle">{WEEKDAYS[weekdayIndex(record.localDate)]}曜</p>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 truncate text-[15px] leading-tight font-extrabold">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-tight font-extrabold break-words">
           {record.kind === 'rest' && (
             <span
               aria-hidden
