@@ -7,7 +7,6 @@ import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FullScreen } from '@/components/fitlog/full-screen';
 import { SyncBanner } from '@/components/fitlog/sync-banner';
-import { MyChara } from '@/components/fitlog/my-chara';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { ApiError } from '@/lib/api/api-error';
 import { getGetVideosThisWeekQueryKey, ListRecordsKind, getCalories, getStats, useGetPrevious, useGetRecord, useGetStats, useListExercises, useListRecords } from '@/lib/api/generated';
@@ -42,6 +41,7 @@ import { useRequireSession } from '@/lib/use-require-session';
 import { DoneSets, type DoneSet } from './done-sets';
 import { FriendPicker } from './friend-picker';
 import { GhostBar } from './ghost-bar';
+import { RecordStage } from './record-stage';
 import { RestTimerBar } from './rest-timer-bar';
 import { ResultSheet, type SheetData } from './result-sheet';
 import { fromUnit, stepLb, toUnit } from '@/lib/unit';
@@ -160,6 +160,10 @@ export function RecordView() {
   const [closing, setClosing] = useState(false);
   // この画面で「できた」を押した回数（もとから入っていたセットと分ける）
   const [addedHere, setAddedHere] = useState(0);
+  // 「できた」の直後だけキャラが喜ぶ（①B）。cheerCount は押すたびに増え、「+1」を最初からやり直すための鍵にも使う
+  const [cheer, setCheer] = useState({ on: false, count: 0 });
+  const cheerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (cheerTimer.current) clearTimeout(cheerTimer.current); }, []);
   // 「…」のシート（休憩する・2秒動画。D3-7）
   const [more, setMore] = useState(false);
 
@@ -215,6 +219,9 @@ export function RecordView() {
 
     const setId = crypto.randomUUID();
     setAddedHere((n) => n + 1);
+    setCheer((c) => ({ on: true, count: c.count + 1 }));
+    if (cheerTimer.current) clearTimeout(cheerTimer.current);
+    cheerTimer.current = setTimeout(() => setCheer((c) => ({ ...c, on: false })), 1300);
     const number = isNew ? 1 : setNo;
     const provisional = provisionalResult(ghost, value, pastMax);
     const summaryOf = `${exercise.name} ${formatSetWithReps(value, unit)}`;
@@ -281,40 +288,25 @@ export function RecordView() {
   return (
     <FullScreen>
       <SyncBanner />
-      <header className="flex items-center gap-3 px-2 pt-4 pr-4">
-        {sets.length > 0 ? (
-          <ThickButton variant="icon"
-            aria-label="とじる"
-            onClick={() => setClosing(true)}
-            className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}
-          >
-            <X aria-hidden className="size-6" />
-          </ThickButton>
-        ) : (
-          <Link
-            href={closeHref}
-            aria-label="とじる"
-            className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}
-          >
-            <X aria-hidden className="size-6" />
-          </Link>
-        )}
-        <div
-          role="progressbar"
-          aria-label="できたセット"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuetext={progressText}
-          className="h-4 flex-1 -skew-x-[14deg] overflow-hidden rounded-[5px] bg-line"
-        >
-          <i
-            className="block h-full bg-[repeating-linear-gradient(-45deg,var(--color-teal)_0_6px,var(--color-teal-dark)_6px_12px)] transition-[width] duration-500 motion-reduce:transition-none"
-            style={{ width: `${Math.max(pct, 6)}%` }}
-          />
-        </div>
-        <MyChara pose="train" size={64} />
-      </header>
+      <RecordStage
+        done={done}
+        total={total}
+        pct={pct}
+        progressText={progressText}
+        cheering={cheer.on}
+        cheerCount={cheer.count}
+        closer={
+          sets.length > 0 ? (
+            <ThickButton variant="icon" aria-label="とじる" onClick={() => setClosing(true)} className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+              <X aria-hidden className="size-6" />
+            </ThickButton>
+          ) : (
+            <Link href={closeHref} aria-label="とじる" className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+              <X aria-hidden className="size-6" />
+            </Link>
+          )
+        }
+      />
       <p data-testid="set-progress" className="px-4 pt-1 text-note font-bold text-fg-muted">
         {progressText}
       </p>

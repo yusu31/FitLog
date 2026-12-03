@@ -334,6 +334,18 @@ describe('RecordView（S-12 記録・筋トレ）', () => {
       expect(await screen.findByTestId('sheet-kcal')).toHaveTextContent('約 123 kcal');
     });
 
+    it('①B: 「できた」で運動場のキャラが喜び（+1）、ふだんはトレーニング中のポーズ', async () => {
+      const user = userEvent.setup();
+      renderView();
+      await ready();
+      const stage = screen.getByTestId('record-stage');
+      expect(stage.querySelector('[data-pose="train"]')).not.toBeNull();
+      expect(screen.queryByTestId('record-plus1')).not.toBeInTheDocument();
+      await user.click(doneButton());
+      expect(await screen.findByTestId('record-plus1')).toHaveTextContent('+1');
+      expect(stage.querySelector('[data-pose="cheer"]')).not.toBeNull();
+    });
+
     it('B14b: 出せないとき（kcal が null）は板に出さない', async () => {
       handlers['GET /api/body/calories/:id'] = () => ({ status: 200, body: { recordId: 'r', kcal: null, mets: null, durationSec: null, weightKg: null, reason: 'NO_WEIGHT' } });
       const user = userEvent.setup();
