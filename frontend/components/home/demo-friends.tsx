@@ -1,6 +1,7 @@
 'use client';
 
 import { Avatar } from '@/components/fitlog/avatar';
+import { DemoNote } from '@/components/home/demo-video';
 import { FeedBand } from '@/components/friends/feed-media';
 import { StampChip } from '@/components/friends/stamp-button';
 import { DEMO_FRIENDS } from '@/lib/demo-friends';
@@ -17,7 +18,7 @@ export function DemoFriends() {
         <p className="mt-1 text-note leading-relaxed font-bold text-fg-muted">{DEMO_FRIENDS_MESSAGES.lead}</p>
       </div>
       <ul aria-label={DEMO_FRIENDS_MESSAGES.listLabel} className="space-y-2">
-        {DEMO_FRIENDS.map(({ item, note }) => {
+        {DEMO_FRIENDS.map(({ item, note, video }) => {
           const { title, detail } = describeItem(item);
           return (
             <li key={item.id} className="fl-slab space-y-3 px-4 py-4">
@@ -27,7 +28,7 @@ export function DemoFriends() {
                 <span className="rounded-full bg-gold-light px-2.5 py-0.5 text-note font-extrabold text-fg">{DEMO_FRIENDS_MESSAGES.tag}</span>
               </div>
               <FeedBand item={item} title={title} detail={detail} thin={item.kind === 'rest'} />
-              <p className="text-base font-bold">{note}</p>
+              <DemoNote note={note} video={video} label={`${item.author.name}の${title}の動画（見本）`} />
               <ul aria-label={`${item.author.name}へのスタンプ`} className="flex flex-wrap gap-1.5">
                 {item.stamps.map((s) => (
                   <li key={s.stampKey}>

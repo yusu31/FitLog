@@ -207,7 +207,8 @@ describe('デモ仲間の切替（⑭）', () => {
     expect(screen.getByRole('button', { name: 'デモ仲間を消す' })).toBeInTheDocument();
     expect(localStorage.getItem('fitlog.demoFriends')).toBe('1');
     // 見本は触れない（スタンプのボタン・コメント・詳細へのリンクを置かない）。順位・連続日数の言葉も出さない
-    expect(within(demo).queryByRole('button')).not.toBeInTheDocument();
+    // 動画の開閉だけは押せる
+    expect(within(demo).queryAllByRole('button').filter((b) => !/動画/.test(b.getAttribute('aria-label') ?? ''))).toHaveLength(0);
     expect(within(demo).queryByRole('link')).not.toBeInTheDocument();
     expect(demo).not.toHaveTextContent(/順位|連続|位/);
 
