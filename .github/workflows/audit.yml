@@ -50,6 +50,9 @@ jobs:
       AWS_REGION: ap-northeast-1
       AWS_ACCESS_KEY_ID: audit-dummy-not-a-real-key
       AWS_SECRET_ACCESS_KEY: audit-dummy-not-a-real-secret
+      # 「デモアカウントで試す」が出た状態をログイン画面の写真に残すためのダミー（実在しない口座。押してもログインできない）
+      NEXT_PUBLIC_DEMO_EMAIL: audit-dummy-demo@example.invalid
+      NEXT_PUBLIC_DEMO_PASSWORD: audit-dummy-not-a-real-password
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:

@@ -1,12 +1,13 @@
 import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { Db } from '../db/db.module.js';
 import * as schema from '../db/schema.js';
 import { createVideoStorage, type VideoStorage } from '../videos/video-storage.js';
 import { deleteAccountData } from './account-deletion.js';
 import { logFromBetterAuth } from './auth-log.js';
+import { DEMO_BLOCKED_MESSAGE, isDemoBlocked } from './demo-guard.js';
 
 const authLogger = new Logger('Auth');
 
@@ -73,14 +74,20 @@ export function createAuth(db: Db, storage: VideoStorage = createVideoStorage())
       },
     },
     hooks: {
-      before: createAuthMiddleware((ctx) => {
+      before: createAuthMiddleware(async (ctx) => {
+        // デモ専用アカウントは、退会・パスワード・メールの変更を断る（DEMO_ACCOUNT_EMAIL 未設定なら何もしない）
+        if (process.env.DEMO_ACCOUNT_EMAIL) {
+          const session = await getSessionFromCtx(ctx).catch(() => null);
+          if (isDemoBlocked(ctx.path, session?.user.email)) {
+            throw new APIError('FORBIDDEN', { message: DEMO_BLOCKED_MESSAGE });
+          }
+        }
         if (ctx.path === '/delete-user') {
           const password = (ctx.body as { password?: unknown } | undefined)?.password;
           if (typeof password !== 'string' || password.length === 0) {
             throw new APIError('BAD_REQUEST', { message: '退会にはパスワードが必要です' });
           }
         }
-        return Promise.resolve();
       }),
     },
     emailAndPassword: {

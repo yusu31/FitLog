@@ -143,6 +143,26 @@ describe('退会（結合: 本物の PostgreSQL・better-auth）', () => {
     expect(await rows('SELECT 1 FROM users WHERE id = $1', [leaver.id])).toHaveLength(1);
   });
 
+  // フェーズ6: デモ専用アカウント（DEMO_ACCOUNT_EMAIL）は、退会・パスワード変更を断る。ほかの人は今まで通り
+  it('デモ専用アカウントは、パスワードが正しくても退会・パスワード変更ができない（403）。ほかの人は退会できる', async () => {
+    const demo = await signUpAs('でも');
+    const other = await signUpAs('ほかのひと');
+    process.env.DEMO_ACCOUNT_EMAIL = 'del1@example.com';
+    try {
+      await deleteAccount(demo.cookie).expect(403);
+      await http()
+        .post('/api/auth/change-password')
+        .set('Origin', TEST_ORIGIN)
+        .set('Cookie', demo.cookie)
+        .send({ currentPassword: PASSWORD, newPassword: 'another-long-password' })
+        .expect(403);
+      expect(await rows('SELECT 1 FROM users WHERE id = $1', [demo.id])).toHaveLength(1);
+      await deleteAccount(other.cookie).expect(200);
+    } finally {
+      delete process.env.DEMO_ACCOUNT_EMAIL;
+    }
+  });
+
   it('動画ファイルの削除に失敗しても、アカウントは消える（置き場の不具合で退会できなくならない）', async () => {
     vi.spyOn(S3VideoStorage.prototype, 'deleteMany').mockRejectedValue(new Error('AccessDenied'));
     const { leaver } = await world();
