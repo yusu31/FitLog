@@ -28,14 +28,15 @@ export function DemoFriends() {
                 <span className="rounded-full bg-gold-light px-2.5 py-0.5 text-note font-extrabold text-fg">{DEMO_FRIENDS_MESSAGES.tag}</span>
               </div>
               <FeedBand item={item} title={title} detail={detail} thin={item.kind === 'rest'} />
-              <DemoNote note={note} video={video} label={`${item.author.name}の${title}の動画（見本）`} />
-              <ul aria-label={`${item.author.name}へのスタンプ`} className="flex flex-wrap gap-1.5">
-                {item.stamps.map((s) => (
-                  <li key={s.stampKey}>
-                    <StampChip stampKey={s.stampKey} count={s.count} />
-                  </li>
-                ))}
-              </ul>
+              <DemoNote note={note} video={video} label={`${item.author.name}の${title}の動画（見本）`}>
+                <ul aria-label={`${item.author.name}へのスタンプ`} className="flex flex-wrap gap-1.5">
+                  {item.stamps.map((s) => (
+                    <li key={s.stampKey}>
+                      <StampChip stampKey={s.stampKey} count={s.count} />
+                    </li>
+                  ))}
+                </ul>
+              </DemoNote>
             </li>
           );
         })}

@@ -1,20 +1,31 @@
 'use client';
 
 import { Play, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 // 見本の仲間の動画（Issue #605）。public/demo-videos の mp4 を直接 <video> に渡す（本番の動画 API・署名付き URL は使わない）。
 // X 型: ふだんは言葉の右に小窓（72×96）。押すとその場で全幅の大きな再生に広がり、右上の ×・もう一度押す・下へスワイプで小窓に戻る。
 // 音なし・ループ。小窓のときは先頭の1コマだけ（自動再生しない）
 const SWIPE_DOWN_PX = 60;
 
-export function DemoNote({ note, video, label }: { note: string; video?: string; label: string }) {
+// children（スタンプの行）は、小窓のときは言葉の下（小窓の左の列）に入れて余白を作らない。広がったときは動画と言葉の下
+export function DemoNote({ note, video, label, children }: { note: string; video?: string; label: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (!video) return <p className="text-base font-bold">{note}</p>;
+  if (!video) {
+    return (
+      <>
+        <p className="text-base font-bold">{note}</p>
+        {children}
+      </>
+    );
+  }
   if (!open) {
     return (
       <div className="flex items-start gap-3">
-        <p className="min-w-0 flex-1 text-base font-bold">{note}</p>
+        <div className="min-w-0 flex-1 space-y-3">
+          <p className="text-base font-bold">{note}</p>
+          {children}
+        </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -34,6 +45,7 @@ export function DemoNote({ note, video, label }: { note: string; video?: string;
     <div className="space-y-3">
       <ExpandedVideo src={video} label={label} onClose={() => setOpen(false)} />
       <p className="text-base font-bold">{note}</p>
+      {children}
     </div>
   );
 }
@@ -41,7 +53,7 @@ export function DemoNote({ note, video, label }: { note: string; video?: string;
 function ExpandedVideo({ src, label, onClose }: { src: string; label: string; onClose: () => void }) {
   const startY = useRef<number | null>(null);
   return (
-    <div data-testid="demo-video-open" className="relative aspect-[3/4] w-full overflow-hidden rounded-fl bg-black">
+    <div data-testid="demo-video-open" className="relative mx-auto aspect-[3/4] w-full max-w-[420px] overflow-hidden rounded-fl bg-black">
       <button
         type="button"
         onClick={onClose}

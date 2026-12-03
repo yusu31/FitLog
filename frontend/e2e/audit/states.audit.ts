@@ -137,7 +137,8 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByTestId('demo-video-open')).toHaveCount(1);
       await page.getByTestId('demo-video-open').scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
-      await page.screenshot({ path: join(dir, 'open.png'), fullPage: true, mask: [page.locator('video')], maskColor: '#e5e7eb' });
+      // × と札が見えるよう、広げた写真だけ動画を塗らない（動画は先頭の1コマ付近。決まった時刻に止めて撮る）
+      await page.screenshot({ path: join(dir, 'open.png'), fullPage: true });
       await page.getByRole('button', { name: '小さくする', exact: true }).click();
       await check(`demo-video/${vp.id}`, '×で小窓に戻る', false, page.getByTestId('demo-video-open'));
       await page.screenshot({ path: join(dir, 'closed-again.png'), fullPage: true, mask: [page.locator('video')], maskColor: '#e5e7eb' });
