@@ -288,10 +288,10 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
         'transition-transform active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-teal/40 motion-reduce:transition-none',
       )}
     >
-      <span aria-hidden className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-light">
+      <span aria-hidden className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-light max-[239px]:hidden">
         <PartIcon part={bodyPart} />
       </span>
-      <span className="min-w-0 flex-1 leading-tight">
+      <span className="min-w-0 flex-1 max-[239px]:basis-full leading-tight">
         <span className="block truncate font-extrabold">{name}</span>
         {hint && <span className="mt-0.5 line-clamp-2 block text-note font-bold text-fg-muted">{hint}</span>}
         {isCustom && <span className="fl-tag mt-0.5 bg-gold !py-0 !text-note !leading-4 text-fg">じぶんの</span>}
