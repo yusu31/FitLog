@@ -92,7 +92,8 @@ export function HomeStage() {
             <span className="inline-block">（{ghost.text}）</span>
           </p>
         )}
-        <Link href="/log" className={buttonClass({ variant: status === 'rec' ? 'secondary' : undefined }, 'w-full')}>
+        {/* 記録済みの「記録を見る」は帯（淡いティール）に溶けないよう白にする */}
+        <Link href="/log" className={buttonClass({ variant: status === 'rec' ? 'secondary' : undefined }, status === 'rec' ? 'w-full bg-surface!' : 'w-full')}>
           {status === 'rec' ? '今日の記録を見る' : '記録をはじめる'}
         </Link>
       </div>
