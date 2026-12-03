@@ -48,7 +48,7 @@ export function RecordStage({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuetext={progressText}
-        className="absolute top-3 right-3 z-10 flex gap-[3px] rounded-full bg-night/70 px-2 py-1.5"
+        className="absolute top-3 right-3 z-10 flex max-w-[calc(100%-4.5rem)] flex-wrap justify-end gap-[3px] rounded-2xl bg-night/70 px-2 py-1.5 max-[239px]:gap-[2px] max-[239px]:px-1.5"
       >
         {Array.from({ length: coins }, (_, i) => (
           <span
@@ -56,14 +56,14 @@ export function RecordStage({
             aria-hidden="true"
             data-coin={i < gold ? 'gold' : 'empty'}
             className={cn(
-              'block size-3 rounded-[3px]',
+              'block size-3 rounded-[3px] max-[239px]:size-2',
               i < gold ? 'bg-gold shadow-[inset_-2px_-2px_0_var(--color-gold-dark)]' : 'bg-white/25',
               cheering && i === gold - 1 && 'fl-coin-pop',
             )}
           />
         ))}
       </div>
-      <div className="absolute bottom-[-6px] left-1/2 -translate-x-1/2 short:bottom-[-30px]">
+      <div className="absolute bottom-[-6px] left-1/2 origin-bottom -translate-x-1/2 short:bottom-0 short:scale-75">
         <MyChara pose={cheering ? 'cheer' : 'train'} size={128} />
       </div>
       {cheering && cheerCount > 0 && (
@@ -71,7 +71,7 @@ export function RecordStage({
           key={cheerCount}
           aria-hidden="true"
           data-testid="record-plus1"
-          className="fl-plus1 pointer-events-none absolute top-8 left-[calc(50%+30px)] text-[28px] leading-none font-extrabold italic text-gold [-webkit-text-stroke:1.5px_var(--color-night)]"
+          className="fl-plus1 pointer-events-none absolute top-14 left-[calc(50%+44px)] text-[28px] short:top-10 leading-none font-extrabold italic text-gold [-webkit-text-stroke:1.5px_var(--color-night)]"
         >
           +1
         </span>

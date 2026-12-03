@@ -157,7 +157,7 @@ export function StartFan() {
                 className="fan-tile relative block size-16 overflow-hidden rounded-full border-[3px] border-white bg-teal-light shadow-md max-[239px]:size-11 pc:size-14"
                 style={{ backgroundImage: `url(/ground/${it.ground}.png)`, backgroundSize: '160px 90px', backgroundPosition: 'center bottom', imageRendering: 'pixelated' }}
               >
-                <span aria-hidden className="absolute -bottom-1 left-1/2 block -translate-x-1/2 max-[239px]:hidden">
+                <span aria-hidden className="absolute -bottom-1 left-1/2 block -translate-x-1/2">
                   <Sprite pose={it.pose} size={64} />
                 </span>
               </span>
