@@ -305,6 +305,23 @@ body {
     40% { transform: translateY(-10px); }
     100% { transform: translateY(0); }
   }
+  /* 記録中の運動場（①B）。新しい金のコインが弾む・「+1」が浮かんで消える */
+  .fl-coin-pop {
+    animation: fl-coin-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+  @keyframes fl-coin-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.55) rotate(-8deg); }
+    100% { transform: scale(1); }
+  }
+  .fl-plus1 {
+    animation: fl-plus1 1s ease-out both;
+  }
+  @keyframes fl-plus1 {
+    0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+    20% { opacity: 1; transform: translateY(0) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-26px); }
+  }
   .fl-done-pop {
     animation: fl-done-pop 0.45s ease-out both;
   }
@@ -322,6 +339,8 @@ body {
   @media (prefers-reduced-motion: reduce) {
     .fl-pop-in,
     .fl-hop,
+    .fl-coin-pop,
+    .fl-plus1,
     .fl-done-pop {
       animation: none;
     }
@@ -337,14 +356,14 @@ body {
 /* 中央ボタンの扇（02-9 PR 3。components/fitlog/start-fan.tsx）。丸い4つが ● から弧を描いて出る。動かすのは transform と opacity だけ。
    半径 --r は狭い画面で縮む（195px 幅でも端から出ない）。PC（lg）は左のメニューなので、扇でなく下へ縦に並べる */
 .fan-item {
-  --r: min(96px, calc((100vw - 72px) / 2.2));
+  --r: min(118px, calc((100vw - 80px) / 2.2));
   position: absolute;
   left: 50%;
   bottom: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   width: max-content;
   opacity: 0;
   visibility: hidden;
@@ -383,7 +402,7 @@ body {
     left: 0;
     right: auto;
     bottom: auto;
-    top: calc(100% + 8px + var(--i) * 56px);
+    top: calc(100% + 8px + var(--i) * 64px);
     flex-direction: row;
     gap: 12px;
     width: 100%;

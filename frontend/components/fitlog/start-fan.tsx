@@ -5,17 +5,17 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, 
 import { Plus } from 'lucide-react';
 import { AutoVideoRecorder } from '@/components/record/auto-video-recorder';
 import { canRecordVideo } from '@/components/record/video-recorder';
-import { PixelIcon, type PixelAccent } from './pixel-icon';
-import type { PixelIconName } from '@/lib/pixel-icons';
+import { Sprite, type PoseKey } from './sprite';
 
 const noSubscribe = () => () => {};
 
 // 扇の4つ（左から）。角度は 155°・115°・65°・25°（cx＝cos・cy＝sin）。href が null の丸（撮影）は、画面を移らずその場で撮影を開く（付け先は自動。PR 4）
-const ITEMS: ReadonlyArray<{ id: string; label: string; href: string | null; icon: PixelIconName; accent: PixelAccent; needsVideo: boolean; cx: number; cy: number }> = [
-  { id: 'strength', label: '筋トレ', href: '/exercises', icon: 'dumbbell', accent: 'teal', needsVideo: false, cx: -0.906, cy: 0.423 },
-  { id: 'run', label: 'ラン', href: '/run', icon: 'shoe', accent: 'coral', needsVideo: false, cx: -0.423, cy: 0.906 },
-  { id: 'camera', label: '撮影', href: null, icon: 'camera', accent: 'gold', needsVideo: true, cx: 0.423, cy: 0.906 },
-  { id: 'rest', label: 'おやすみ', href: '/rest', icon: 'bed', accent: 'grape', needsVideo: false, cx: 0.906, cy: 0.423 },
+// 丸の中は「行き先の景色」（public/ground の 160×90 のドット絵）と、そこに立つキャラ（①B）
+const ITEMS: ReadonlyArray<{ id: string; label: string; href: string | null; ground: 'gym' | 'city' | 'park'; pose: PoseKey; needsVideo: boolean; cx: number; cy: number }> = [
+  { id: 'strength', label: '筋トレ', href: '/exercises', ground: 'gym', pose: 'train', needsVideo: false, cx: -0.906, cy: 0.423 },
+  { id: 'run', label: 'ラン', href: '/run', ground: 'city', pose: 'run', needsVideo: false, cx: -0.423, cy: 0.906 },
+  { id: 'camera', label: '撮影', href: null, ground: 'park', pose: 'react', needsVideo: true, cx: 0.423, cy: 0.906 },
+  { id: 'rest', label: 'おやすみ', href: '/rest', ground: 'park', pose: 'relax', needsVideo: false, cx: 0.906, cy: 0.423 },
 ];
 
 const MOVE_PX = 12; // これ以上動いたら「タップ」でなく「なぞり」
@@ -152,11 +152,16 @@ export function StartFan() {
           };
           const face = (
             <>
-              {/* 02-10 C-04: 名前はタイルの中（アイコンの下）。白い札を別に浮かせない。PC は横並びなので、名前はタイルの右に出す */}
-              <span className="fan-tile flex size-14 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-line-dark bg-surface shadow-md max-[239px]:size-11 pc:size-12">
-                <PixelIcon name={it.icon} accent={it.accent} size={28} className="max-[239px]:size-5" />
-                <span aria-hidden className="text-note leading-none font-extrabold text-fg max-[239px]:hidden pc:hidden">{it.label}</span>
+              {/* 丸の中は景色とキャラ（飾り）。名前は丸の下の札（PC は横並びなので、名前は丸の右に出す。02-10 C-04） */}
+              <span
+                className="fan-tile relative block size-16 overflow-hidden rounded-full border-[3px] border-white bg-teal-light shadow-md max-[239px]:size-11 pc:size-14"
+                style={{ backgroundImage: `url(/ground/${it.ground}.png)`, backgroundSize: '160px 90px', backgroundPosition: 'center bottom', imageRendering: 'pixelated' }}
+              >
+                <span aria-hidden className="absolute -bottom-1 left-1/2 block -translate-x-1/2 max-[239px]:hidden">
+                  <Sprite pose={it.pose} size={64} />
+                </span>
               </span>
+              <span aria-hidden className="rounded-full border-2 border-line-dark bg-surface px-2 py-0.5 text-note leading-none font-extrabold text-fg max-[239px]:hidden pc:hidden">{it.label}</span>
               <span aria-hidden className="hidden text-sm font-extrabold text-fg pc:inline">{it.label}</span>
             </>
           );
