@@ -106,7 +106,7 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
   const hasMine = !isOwn && stampKeys.some((key) => stampState(item.stamps, key).mine !== null);
   const KindIcon = item.kind === 'run' ? Footprints : item.kind === 'rest' ? Moon : item.kind === 'post' ? Video : Dumbbell;
   return (
-    <li ref={cardRef} className="fl-slab space-y-3 px-4 py-4" onClickCapture={() => setSeen(true)}>
+    <li ref={cardRef} className="fl-slab space-y-2.5 px-4 py-3" onClickCapture={() => setSeen(true)}>
       <div className="flex items-center gap-3">
         <Avatar avatar={item.author.avatar} seedId={item.author.id} size={44} />
         <div className="min-w-0 flex-1">

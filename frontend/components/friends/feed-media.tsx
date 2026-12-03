@@ -36,9 +36,21 @@ export function FeedMedia({ item, isOwn, title }: { item: FeedItem; isOwn: boole
   const unlocked = data?.status === 200 ? data.data.unlocked : false;
   const state = mediaState({ isOwn, visibleUntil: item.videoVisibleUntil, unlocked });
   const label = `${item.author.name}の${title}の動画`;
+  // 見られない動画（鍵・期限切れ）は縦3:4の大きな箱にしない。1行の札にして、足跡を1画面にたくさん並べる（見本④ X型・仮の決定 12/4）
+  if (!(state === 'open' && item.videoId)) {
+    return (
+      <div data-testid="feed-media" className="flex flex-wrap items-center gap-2 rounded-fl bg-canvas px-3 py-2">
+        <ClosedVideo state={state} label={label} />
+        <div className="ml-auto">
+          <Faces stamps={item.stamps} flat />
+        </div>
+      </div>
+    );
+  }
+  // 見られる動画は、幅を300pxまでにして縦に伸びすぎないようにする（広い画面では中央）
   return (
-    <div data-testid="feed-media" className="relative aspect-[3/4] w-full overflow-hidden rounded-fl bg-canvas">
-      {state === 'open' && item.videoId ? <OpenVideo videoId={item.videoId} label={label} /> : <ClosedVideo state={state} label={label} />}
+    <div data-testid="feed-media" className="relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-fl bg-canvas">
+      <OpenVideo videoId={item.videoId} label={label} />
       <div className="absolute right-2 bottom-2">
         <Faces stamps={item.stamps} />
       </div>
@@ -180,15 +192,12 @@ function OpenVideo({ videoId, label }: { videoId: string; label: string }) {
 function ClosedVideo({ state, label }: { state: MediaState; label: string }) {
   const expired = state === 'expired';
   return (
-    <div className="absolute inset-0">
-      <div aria-hidden className="absolute inset-0 bg-line blur-md" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm font-bold text-fg-muted">
-        <div role="img" aria-label={`${label}: ${expired ? '見られる期間が過ぎました' : VIDEO_GRID_MESSAGES.locked}`} className="flex flex-col items-center gap-2">
-          <Lock aria-hidden className="size-7" />
-          <span>{expired ? '見られる期間が 過ぎました' : VIDEO_GRID_MESSAGES.locked}</span>
-        </div>
-        {!expired && <ShootButton />}
+    <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-bold text-fg-muted">
+      <div role="img" aria-label={`${label}: ${expired ? '見られる期間が過ぎました' : VIDEO_GRID_MESSAGES.locked}`} className="flex items-center gap-1.5">
+        <Lock aria-hidden className="size-4 shrink-0" />
+        <span>{expired ? '見られる期間が 過ぎました' : VIDEO_GRID_MESSAGES.locked}</span>
       </div>
+      {!expired && <ShootButton />}
     </div>
   );
 }
