@@ -31,11 +31,12 @@ import type { BackKey } from '@/lib/back-target';
 import { formatJstTime, formatMonthDay } from '@/lib/format';
 import { FEED_MESSAGES, FRIEND_MESSAGES } from '@/lib/messages';
 import { useOnline } from '@/lib/use-browser-state';
+import { announceStampFly } from '@/lib/stamp-fly';
 import { useAppSession } from '@/lib/use-app-session';
 import { FRIENDS_TEXT, LIGHT_QUICK_COMMENTS } from './friends-text';
 import { Avatar } from '@/components/fitlog/avatar';
 import { FeedBand, FeedMedia, MediaBadges } from './feed-media';
-import { StampButton, StampChip } from './stamp-button';
+import { StampButton, StampChip, STAMP_EMOJI as STAMP_EMOJI_FOR_FLY } from './stamp-button';
 
 // 「新着」の札を外すまでの時間。カードが画面に見えてから、この時間そのまま見えていたら「読んだ」とみなす（通り過ぎただけでは外さない。A04-8）
 const SEEN_AFTER_MS = 1500;
@@ -85,6 +86,9 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
     setNotice(null);
     setStampNote(null);
     setPending({ key, add: mine === null, base: item.stamps });
+    // 付けたとき（取り消しでなく）は、絵文字が上の人の列のその人の顔へ飛ぶ（見本 ③B）。押したボタンの位置から出す
+    const pressedAt = mine === null && document.activeElement instanceof HTMLElement ? document.activeElement.getBoundingClientRect() : null;
+    if (pressedAt) announceStampFly({ authorId: item.author.id, emoji: STAMP_EMOJI_FOR_FLY[key], from: { x: pressedAt.left + pressedAt.width / 2, y: pressedAt.top + pressedAt.height / 2 } });
     try {
       if (mine) unwrap(await deleteReaction.mutateAsync({ id: item.id, reactionId: mine }));
       else unwrap(await addReaction.mutateAsync({ id: item.id, data: { id: crypto.randomUUID(), stampKey: key } }));

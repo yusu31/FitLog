@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import type { GroupDetailResponse } from '@/lib/api/generated';
+import { announceStampFly } from '@/lib/stamp-fly';
 import { TodayBand } from './today-band';
 
 const AVATAR = { body: 'A', hair: 1, hairColor: 'brown', shirtColor: 'teal', pantsColor: 'navy', accessory: 'none' };
@@ -54,5 +55,18 @@ describe('TodayBand（今日の記録の帯。02-9 PR 7a）', () => {
   it('1人だけのグループでは出さない', () => {
     const { container } = render(<TodayBand group={group(['workout'])} meId="u1" />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('足跡でスタンプを付けると、その絵文字がその人の顔へ飛んでとまる（③B）。帯にいない人へは飛ばない', async () => {
+    render(<TodayBand group={group(['workout', 'rest'])} meId="u2" />);
+    expect(screen.queryByTestId('today-band-badge')).toBeNull();
+    act(() => announceStampFly({ authorId: 'u1', emoji: '🔥', from: { x: 10, y: 400 } }));
+    // 飛び終わる（約0.56秒）と、u1 の顔に絵文字がとまる。飾りなので読み上げない
+    await waitFor(() => expect(screen.getByTestId('today-band-badge')).toHaveTextContent('🔥'), { timeout: 2000 });
+    expect(screen.getByTestId('today-band-badge')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByTestId('today-band-face')[0]).toContainElement(screen.getByTestId('today-band-badge'));
+    act(() => announceStampFly({ authorId: 'nobody', emoji: '👏', from: { x: 0, y: 0 } }));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(screen.getAllByTestId('today-band-badge')).toHaveLength(1);
   });
 });

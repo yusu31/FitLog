@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { FORBIDDEN_WORDS } from '@/lib/forbidden-words';
 import { DEFAULT_PREFS, PREFS_KEY, savePrefs } from '@/lib/preferences';
 import { toLocalDate } from '@/lib/shared/local-date';
+import { STAMP_FLY_EVENT, type StampFlyDetail } from '@/lib/stamp-fly';
 import { mediaState } from './feed-media';
 import { FeedSection } from './feed-section';
 
@@ -261,6 +262,23 @@ describe('スタンプ', () => {
     expect(screen.getByRole('button', { name: 'おつかれ 1' })).toHaveAttribute('aria-pressed', 'true');
     rejectPost(new Error('offline'));
     expect(await screen.findByRole('button', { name: 'おつかれ' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('付けたときだけ、押したボタンの位置から「人の顔へ飛ぶ」合図を出す。外すときは出さない（③B）', async () => {
+    const user = userEvent.setup();
+    const heard: StampFlyDetail[] = [];
+    const onFly = (e: Event) => heard.push((e as CustomEvent<StampFlyDetail>).detail);
+    window.addEventListener(STAMP_FLY_EVENT, onFly);
+    try {
+      replies['GET /api/feed'] = [{ status: 200, body: feed() }, { status: 200, body: feed() }];
+      replies['POST /api/records/r1/reactions'] = [{ status: 201, body: { id: 'rx', recordId: 'r1', stampKey: 'clap' } }];
+      renderFeed();
+      await user.click(await screen.findByRole('button', { name: 'おつかれ' }));
+      expect(heard).toHaveLength(1);
+      expect(heard[0]).toMatchObject({ emoji: '👏', from: { x: expect.any(Number), y: expect.any(Number) } });
+    } finally {
+      window.removeEventListener(STAMP_FLY_EVENT, onFly);
+    }
   });
 
   it('自分が付けているスタンプを押すと、DELETE /records/{id}/reactions/{reactionId} で外す', async () => {

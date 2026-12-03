@@ -6,7 +6,7 @@ import { STAMP_LABELS, type StampKey } from '@/lib/feed';
 
 // スタンプの絵。SNS で見慣れた絵文字にする（Strava の称賛・Facebook の Like に当たる 👍、Instagram の「いいね」に当たる ❤️）。
 // キーは DB のまま。絵文字は端末ごとに見た目が少し違うが、意味は同じ
-const STAMP_EMOJI: Record<StampKey, string> = {
+export const STAMP_EMOJI: Record<StampKey, string> = {
   nice: '👍',
   fire: '🔥',
   clap: '👏',
