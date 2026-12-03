@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { AUDIT_NOW, PASSWORD, type SeedResult, type StateName } from './seed';
 import { hideDevOverlay } from './hide-dev-overlay';
 import { HOME_MESSAGES, LATE_MESSAGES } from '../../lib/messages';
+import { THEME_KEY } from '../../lib/theme';
 
 // 02-10 H-05・H-06: 状態の再現基盤。名前つきの状態（シード）×時計×失敗の注入を作り、決定表どおりに出る・出ないを判定して写真を残す。
 // ファイル名は seed.audit.ts より後に並ぶ名前にする（workers: 1 でファイル名の順に流れる。シードが先に要る）。
@@ -144,6 +145,26 @@ for (const vp of DEMO_VIDEO_VIEWPORTS) {
       await page.getByRole('button', { name: '小さくする', exact: true }).click();
       await check(`demo-video/${vp.id}`, '×で小窓に戻る', false, page.getByTestId('demo-video-open'));
       await page.screenshot({ path: join(dir, 'closed-again.png'), fullPage: true, mask: [page.locator('video')], maskColor: '#e5e7eb' });
+    } finally {
+      await ctx.close();
+    }
+  });
+}
+
+// ── ダークの見た目（今まで写真が無く、本人の実機でしか見られなかった）。設定の「ダーク」と同じ保存値を入れて開く
+for (const vp of VIEWPORTS) {
+  test(`states ダーク ${vp.id}`, async ({ browser, baseURL }) => {
+    const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'active');
+    try {
+      await page.addInitScript((key) => localStorage.setItem(key, 'dark'), THEME_KEY);
+      const dir = join(OUT, 'dark', vp.id);
+      for (const [name, path] of [['home', '/home/'], ['log', '/log/'], ['friends', '/friends/'], ['me', '/me/'], ['settings', '/settings/']] as const) {
+        await shoot(page, dir, name, path);
+        // 本当に暗い見た目になったか（<html> に dark が付く）
+        const isDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        (results[`dark/${vp.id}`] ??= []).push({ name: `${name}: ダークになる`, pass: isDark });
+        expect.soft(isDark, `dark ${vp.id} ${name}`).toBe(true);
+      }
     } finally {
       await ctx.close();
     }
