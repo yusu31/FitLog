@@ -149,6 +149,11 @@ for (const vp of VIEWPORTS) {
             await (p ?? page).screenshot({ path: join(OUT, row.shot), type: 'jpeg', quality: 60 }).catch(() => { row.shot = undefined; });
             const after = page.url();
             const mut = after === before ? await mutations(page).catch(() => -1) : -1;
+            // スイッチは押した後に元へ戻す（「記録していない日に誘う」を切ったままだと、後の「誘う時刻」が全部押せなくなっていた・#599）
+            if (same.role === 'switch' || same.role === 'checkbox') {
+              await page.locator(SELECTOR).nth(same.idx).click({ timeout: 3000 }).catch(() => {});
+              await page.waitForTimeout(500);
+            }
             if (restoreView) {
               await page.screenshot({ path: join(OUT, 'shots', vp.id, `${group}-${slug(screen)}-${n}-view.jpg`), type: 'jpeg', quality: 60 }).catch(() => {});
               await page.getByRole('button', { name: /表示に切り替える/ }).first().click({ timeout: 3000 }).catch(() => {});
