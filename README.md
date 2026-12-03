@@ -41,7 +41,7 @@
 | 地図のゴースト | 前回のランのルートを地図に重ねる | F-17 |
 | 日本縦断 | 走った距離の合計で日本地図を進む。次の地点までの距離を表示 | F-28 |
 | メニュー提案 | 前回の結果から次の重さ・回数をルール（二重漸進法）で提案 | F-23 |
-| 動画の閲覧条件 | 仲間の動画は、自分もその週に2秒動画を撮ると見られる | F-13 |
+| 動画の閲覧条件 | 仲間の動画は、**自分もその週に2秒動画を撮ると見られる**（撮らずに見るだけの人を作らず、撮る人を増やすための BeReal 風の決まり）。見られるのはその週の終わり（日曜24時）まで。自分の動画はいつでも見られる。スタンプ・コメント・記録の数字は、動画を撮っていなくても見られる | F-13 |
 | ホーム画面に追加 | manifest とアイコンで、スマホのホーム画面に追加できる | F-25 |
 | 休憩タイマー | 「できた」を押すと休憩の残り時間が自動で始まる。＋−で15秒ずつ調整、スキップで閉じる | F-34 |
 | 仲間タブの新着の印 | 最後に見たあとの仲間の記録・自分の記録へのスタンプを、下のタブの点で知らせる。数字のバッジは出さない（比べ合いを避けるため） | features 2.23 |
@@ -167,4 +167,4 @@ Issue → ブランチ → PR → マージの順で進め、main への直接�
 
 コードは [MIT License](./LICENSE) です（コードのみ。下の素材は、それぞれの元のライセンスのままです）。
 
-キャラクターのドット絵は LPC（Liberated Pixel Cup）の素材を使っています。作者・ライセンスは [`frontend/public/characters/CREDITS.md`](./frontend/public/characters/CREDITS.md) とアプリ内のクレジット画面にあります。数字用フォントは Barlow Condensed（SIL Open Font License）です。種目の写真は yuhonas/free-exercise-db（Unlicense）、地図は OpenFreeMap（© OpenMapTiles・© OpenStreetMap contributors・Natural Earth）、アイコンは Lucide（ISC）です。運動場の背景はこのアプリのために描いたドット絵、ログイン画面の背景と、ロゴの原案は作者が画像生成 AI で作った絵です（ロゴは、その絵をもとに SVG で描き直しています）。
+キャラクターのドット絵は LPC（Liberated Pixel Cup）の素材を使っています。作者・ライセンスは [`frontend/public/characters/CREDITS.md`](./frontend/public/characters/CREDITS.md) とアプリ内のクレジット画面にあります。数字用フォントは Barlow Condensed（SIL Open Font License）です。デモ仲間の 2 秒動画は Wikimedia Commons の作品（CC BY / CC BY-SA）で、**コードの MIT の対象外**です（作者・ライセンス・加工の内容は [`frontend/public/demo-videos/CREDITS.md`](./frontend/public/demo-videos/CREDITS.md)）。種目の写真は yuhonas/free-exercise-db（Unlicense）、地図は OpenFreeMap（© OpenMapTiles・© OpenStreetMap contributors・Natural Earth）、アイコンは Lucide（ISC）です。運動場の背景はこのアプリのために描いたドット絵、ログイン画面の背景と、ロゴの原案は作者が画像生成 AI で作った絵です（ロゴは、その絵をもとに SVG で描き直しています）。
