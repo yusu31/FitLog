@@ -283,6 +283,8 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
       href={withDay(`/record?exercise=${encodeURIComponent(id)}`, day)}
       className={cn(
         'fl-slab flex min-h-14 min-w-0 flex-1 items-center gap-3 py-1.5 pr-3 pl-2.5 outline-none',
+        // 400px 未満では右の「目安」を2行目へ回し、名前と説明に幅を残す（320・360 で名前が切れ説明が縦書きになった・Issue #631）
+        'max-[399px]:flex-wrap max-[399px]:gap-y-0.5',
         'transition-transform active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-teal/40 motion-reduce:transition-none',
       )}
     >
@@ -295,7 +297,7 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
         {isCustom && <span className="fl-tag mt-0.5 bg-gold !py-0 !text-note !leading-4 text-fg">じぶんの</span>}
       </span>
       {showTrial && trialWeightKg !== null && trialReps !== null && (
-        <span className="flex shrink-0 flex-col items-end leading-tight">
+        <span className="flex shrink-0 flex-col items-end leading-tight max-[399px]:order-3 max-[399px]:w-full max-[399px]:flex-row max-[399px]:items-baseline max-[399px]:justify-end max-[399px]:gap-2">
           <span className="text-note font-bold text-fg-muted">目安</span>
           {/* 0kg は「0kg × 10」ではなく「自重 × 10」（L5） */}
           <span className="fl-num text-lg text-fg">
@@ -314,7 +316,7 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
           </span>
         </span>
       )}
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle max-[399px]:order-2" />
     </Link>
     {(images || guide) && (
       <button
