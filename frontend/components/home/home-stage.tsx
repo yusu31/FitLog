@@ -55,7 +55,7 @@ export function HomeStage() {
           // 紙吹雪は飾り（読み上げない・動かさない）
           <div data-testid="home-confetti" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16">
             {CONFETTI.map((c) => (
-              <span key={c} className={`absolute size-2 rotate-12 ${c}`} />
+              <span key={c} className={`fl-confetti absolute size-2 rotate-12 ${c}`} />
             ))}
           </div>
         )}
@@ -82,7 +82,8 @@ export function HomeStage() {
       </div>
 
       {/* 下の欄: 今週の7日・前回・いちばん大きなボタン */}
-      <div className="space-y-3 px-4 pt-3 pb-4">
+      {/* 舞台の色を下まで続ける（②A）。淡いティールから白へ溶かし、白いカードへの落差をなくす */}
+      <div data-testid="home-band" className="space-y-3 bg-gradient-to-b from-teal-light from-60% to-surface px-4 pt-3 pb-4">
         {days.length === 7 && <WeekDots days={days} today={today} />}
         {status === 'none' && ghost && (
           <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
@@ -91,7 +92,8 @@ export function HomeStage() {
             <span className="inline-block">（{ghost.text}）</span>
           </p>
         )}
-        <Link href="/log" className={buttonClass({ variant: status === 'rec' ? 'secondary' : undefined }, 'w-full')}>
+        {/* 記録済みの「記録を見る」は帯（淡いティール）に溶けないよう白にする */}
+        <Link href="/log" className={buttonClass({ variant: status === 'rec' ? 'secondary' : undefined }, status === 'rec' ? 'w-full bg-surface!' : 'w-full')}>
           {status === 'rec' ? '今日の記録を見る' : '記録をはじめる'}
         </Link>
       </div>
@@ -114,7 +116,7 @@ function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) 
             aria-current={isToday ? 'date' : undefined}
             className="flex flex-1 flex-col items-center gap-1"
           >
-            <span aria-hidden="true" className={cn('text-note font-bold', isToday ? 'text-fg' : 'text-fg-subtle')}>
+            <span aria-hidden="true" className={cn('text-note font-bold', isToday ? 'text-fg' : 'text-fg-muted')}>
               {label}
             </span>
             <span

@@ -322,6 +322,15 @@ body {
     20% { opacity: 1; transform: translateY(0) scale(1.15); }
     100% { opacity: 0; transform: translateY(-26px); }
   }
+  /* ホームの紙吹雪（②A）。開いた時に1回だけ降りて、止まる */
+  .fl-confetti {
+    animation: fl-confetti 1.4s cubic-bezier(0.3, 0.6, 0.6, 1) both;
+  }
+  @keyframes fl-confetti {
+    0% { transform: translateY(-24px) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(0) rotate(192deg); opacity: 1; }
+  }
   .fl-done-pop {
     animation: fl-done-pop 0.45s ease-out both;
   }
@@ -341,6 +350,7 @@ body {
     .fl-hop,
     .fl-coin-pop,
     .fl-plus1,
+    .fl-confetti,
     .fl-done-pop {
       animation: none;
     }

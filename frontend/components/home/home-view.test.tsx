@@ -142,6 +142,9 @@ describe('HomeView（ホーム）', () => {
     expect(beat).toHaveTextContent('筋トレ 1種目 2セット → 筋トレ 1種目 2セット');
     expect(screen.getByTestId('home-confetti')).toHaveAttribute('aria-hidden', 'true');
     expect(document.querySelector('[data-pose="cheer"]')).toBeInTheDocument();
+    // ②A: 紙吹雪は1回だけ降りる動き付き・下の欄は舞台の色から白へ続く
+    expect(screen.getByTestId('home-confetti').firstElementChild).toHaveClass('fl-confetti');
+    expect(screen.getByTestId('home-band')).toHaveClass('bg-gradient-to-b', 'from-teal-light');
   });
 
   it('記録した日でも、前回と同じか下回りなら「前回超え」は出さず、今日もえらい！だけ（下回りを見せない）', async () => {
