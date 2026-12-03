@@ -29,14 +29,18 @@ resource "aws_lambda_function" "api" {
   reserved_concurrent_executions = var.lambda_reserved_concurrency
 
   environment {
-    variables = {
-      NODE_ENV  = "production"
-      LOG_LEVEL = "INFO"
-      # 秘密情報の置き場の名前の頭（値ではない）。読む実装は次の PR で入れる（secrets.tf・runbook）
-      FITLOG_SSM_PREFIX = local.ssm_prefix
-      # 動画の置き場（バケット名。秘密ではない）。無いと動画 API は 503 を返す
-      VIDEO_BUCKET = aws_s3_bucket.videos.id
-    }
+    variables = merge(
+      {
+        NODE_ENV  = "production"
+        LOG_LEVEL = "INFO"
+        # 秘密情報の置き場の名前の頭（値ではない）。読む実装は次の PR で入れる（secrets.tf・runbook）
+        FITLOG_SSM_PREFIX = local.ssm_prefix
+        # 動画の置き場（バケット名。秘密ではない）。無いと動画 API は 503 を返す
+        VIDEO_BUCKET = aws_s3_bucket.videos.id
+      },
+      # デモ専用アカウントのメール。この口座の退会・パスワード変更だけ API が断る（backend/src/auth/demo-guard.ts）。空なら環境変数ごと付けない
+      var.demo_account_email == "" ? {} : { DEMO_ACCOUNT_EMAIL = var.demo_account_email },
+    )
   }
 
   depends_on = [
