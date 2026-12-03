@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis, Moon, Trash2 } from 'lucide-react';
+import { ChevronRight, Ellipsis, Moon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cn } from 'cn';
@@ -161,6 +161,7 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
         </p>
         {detail && <p className="mt-0.5 text-note font-bold text-fg-subtle">{detail}</p>}
       </div>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle" />
       </Link>
       <ThickButton variant="icon"
         aria-label={`${formatMonthDay(record.localDate)} ${title}の 操作`}
