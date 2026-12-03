@@ -45,3 +45,9 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "demo_account_email" {
+  description = "デモ専用アカウントのメール（空なら何も保護しない）。この口座の退会・パスワード変更を API が断る"
+  type        = string
+  default     = ""
+}

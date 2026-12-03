@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { AuthLayout, AuthLinkButton, EntranceHero } from '@/components/auth/auth-layout';
 import { PHOTO_FIELD, PasswordField } from '@/components/auth/password-field';
+import { ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authClient } from '@/lib/auth-client';
@@ -12,6 +13,10 @@ import { withNext } from '@/lib/next-path';
 import { useNextParam } from '@/lib/use-next-param';
 
 const subscribeNone = () => () => {};
+
+// 「デモアカウントで試す」（フェーズ6）。ビルド時に環境変数が両方あるときだけ出す（未設定なら何も出ない＝本人が公開版を作るときに決める）
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL;
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 
 // S-01 ログイン（docs/screen-design.md）。成功したら ?next= の画面（既定は今日）へ移る。
 // 失敗の理由は「メールが無い」「パスワードが違う」を分けずに伝える（登録済みのメールを探られないため）。
@@ -26,13 +31,14 @@ export function LoginForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    await signIn(String(form.get('email')), String(form.get('password')));
+  }
+
+  async function signIn(email: string, password: string) {
     setPending(true);
     setError(null);
     try {
-      const { error: authError } = await authClient.signIn.email({
-        email: String(form.get('email')),
-        password: String(form.get('password')),
-      });
+      const { error: authError } = await authClient.signIn.email({ email, password });
       if (authError) {
         setError('メールアドレスかパスワードが違います');
         return;
@@ -95,6 +101,11 @@ export function LoginForm() {
       <div className="flex flex-col gap-2">
         <p className="text-center text-sm text-white/90 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)] pc:text-fg-subtle pc:[text-shadow:none]">はじめての方は</p>
         <AuthLinkButton href={withNext('/signup', next)}>新規登録</AuthLinkButton>
+        {DEMO_EMAIL && DEMO_PASSWORD && (
+          <ThickButton variant="secondary" disabled={pending} onClick={() => void signIn(DEMO_EMAIL, DEMO_PASSWORD)}>
+            デモアカウントで試す
+          </ThickButton>
+        )}
       </div>
     </AuthLayout>
   );
