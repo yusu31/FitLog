@@ -30,6 +30,19 @@ describe('StampButton', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it('付けたときだけ絵が弾んで粒が6つ出る。取り消しでは出さず、粒は読み上げない', async () => {
+    const { rerender } = render(<StampButton stampKey="nice" count={0} pressed={false} disabled={false} onClick={() => {}} />);
+    expect(screen.queryAllByTestId('stamp-spark')).toHaveLength(0);
+    await userEvent.click(screen.getByRole('button', { name: 'ナイス' }));
+    expect(screen.getAllByTestId('stamp-spark')).toHaveLength(6);
+    expect(screen.getByTestId('stamp-emoji')).toHaveClass('fl-stamp-pop');
+    expect(screen.getAllByTestId('stamp-spark')[0]).toHaveAttribute('aria-hidden', 'true');
+    // 押した状態で取り消す（もう一度押す）→ 粒は増えない
+    rerender(<StampButton stampKey="nice" count={1} pressed disabled={false} onClick={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'ナイス 1' }));
+    expect(screen.getAllByTestId('stamp-spark')).toHaveLength(6);
+  });
+
   it('disabled のときは押せない', async () => {
     const onClick = vi.fn();
     render(<StampButton stampKey="clap" count={0} pressed={false} disabled onClick={onClick} />);

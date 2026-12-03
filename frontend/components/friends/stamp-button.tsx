@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, type CSSProperties } from 'react';
 import { cn } from 'cn';
 import { STAMP_LABELS, type StampKey } from '@/lib/feed';
 
@@ -11,6 +14,12 @@ const STAMP_EMOJI: Record<StampKey, string> = {
   rest_slow: '😌',
   rest_again: '👋',
 };
+
+// 押した（付けた）ときの粒の向き。上へ扇形に6つ（取り消しでは出さない）
+const SPARKS = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((i) => {
+  const angle = -Math.PI / 2 + i * 0.45;
+  return { dx: Math.round(Math.cos(angle) * 34), dy: Math.round(Math.sin(angle) * 34) };
+});
 
 // 足跡カードと記録の詳細で共通。押した状態は枠・背景・aria-pressed の3つで伝える（色だけに頼らない）。
 // 読み上げは「ナイス 2」。絵文字は飾りなので外す
@@ -34,27 +43,49 @@ export function StampButton({
   fill?: boolean;
 }) {
   const label = STAMP_LABELS[stampKey];
+  // 付けたときだけ弾んで粒が飛ぶ（見本 ③A）。回数を key にして、続けて押してもやり直す。動きは「動きを減らす」設定で止まる（globals.css）
+  const [burst, setBurst] = useState(0);
   return (
     <button
       type="button"
       aria-pressed={pressed}
       aria-label={count > 0 ? `${label} ${count}` : label}
       disabled={disabled}
-      onClick={onClick}
+      onClick={() => {
+        if (!pressed) setBurst((n) => n + 1);
+        onClick();
+      }}
       className={cn(
-        'flex items-center justify-center rounded-2xl border-2 outline-none focus-visible:ring-4 focus-visible:ring-teal/40 disabled:opacity-60',
+        'relative flex items-center justify-center rounded-2xl border-2 outline-none focus-visible:ring-4 focus-visible:ring-teal/40 disabled:opacity-60',
         fill && 'w-full',
         compact ? 'min-h-14 min-w-14 flex-col gap-0.5 px-2 py-1' : 'min-h-14 min-w-16 flex-col gap-0.5 px-2.5 py-1.5',
         pressed ? 'border-teal-dark bg-teal-light text-brand' : 'border-line bg-surface text-fg-muted',
       )}
     >
       <span className="flex items-center gap-1">
-        <span aria-hidden data-testid="stamp-emoji" className={cn('leading-none', compact ? 'text-[22px]' : 'text-[26px]')}>
+        <span
+          key={`e${burst}`}
+          aria-hidden
+          data-testid="stamp-emoji"
+          className={cn('leading-none', compact ? 'text-[22px]' : 'text-[26px]', burst > 0 && 'fl-stamp-pop')}
+        >
           {STAMP_EMOJI[stampKey]}
         </span>
         {count > 0 && <span className="fl-num text-base">{count}</span>}
       </span>
       <span className="text-note leading-none font-extrabold">{label}</span>
+      {burst > 0 &&
+        SPARKS.map((s, i) => (
+          <span
+            key={`${burst}-${i}`}
+            aria-hidden
+            data-testid="stamp-spark"
+            className="fl-stamp-spark pointer-events-none absolute top-1/2 left-1/2 text-[13px] leading-none"
+            style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px` } as CSSProperties}
+          >
+            {STAMP_EMOJI[stampKey]}
+          </span>
+        ))}
     </button>
   );
 }

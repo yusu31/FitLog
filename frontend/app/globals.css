@@ -331,6 +331,23 @@ body {
     15% { opacity: 1; }
     100% { transform: translateY(0) rotate(192deg); opacity: 1; }
   }
+  /* 足跡のスタンプ（③A）。付けた絵が弾み、同じ絵文字の粒が6つ上へ飛んで消える */
+  .fl-stamp-pop {
+    display: inline-block;
+    animation: fl-stamp-pop 0.42s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+  @keyframes fl-stamp-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.55) rotate(-8deg); }
+    100% { transform: scale(1); }
+  }
+  .fl-stamp-spark {
+    animation: fl-stamp-spark 0.62s ease-out both;
+  }
+  @keyframes fl-stamp-spark {
+    from { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+    to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.05); opacity: 0; }
+  }
   .fl-done-pop {
     animation: fl-done-pop 0.45s ease-out both;
   }
@@ -351,8 +368,13 @@ body {
     .fl-coin-pop,
     .fl-plus1,
     .fl-confetti,
+    .fl-stamp-pop,
     .fl-done-pop {
       animation: none;
+    }
+    /* 粒は止めると真ん中に残るので、出さない */
+    .fl-stamp-spark {
+      display: none;
     }
     .fl-tap {
       transition: none;
