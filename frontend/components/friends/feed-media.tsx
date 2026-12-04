@@ -64,7 +64,7 @@ export function FeedBand({ item, title, detail, thin }: { item: FeedItem; title:
   const chips = achievementChips(item);
   return (
     <div data-testid="feed-band" className={thin ? 'flex flex-wrap items-center gap-1.5 rounded-xl bg-canvas px-3 py-1.5' : 'flex flex-wrap items-center gap-1.5 rounded-xl bg-canvas px-3 py-2'}>
-      <p data-testid="number-badge" className="flex min-w-0 items-baseline gap-1.5 text-fg">
+      <p data-testid="number-badge" className="flex min-w-0 items-baseline gap-1.5 text-fg max-[299px]:flex-wrap">
         <span className="truncate text-[15px] font-extrabold">{title}</span>
         {detail ? <span className="fl-num shrink-0 text-sm font-bold">{detail}</span> : null}
       </p>
