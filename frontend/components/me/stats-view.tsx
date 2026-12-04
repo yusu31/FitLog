@@ -422,7 +422,7 @@ function Stamps({ data }: { data: StatsResponse }) {
             {recent.map((s) => (
               <li key={s.key} className="flex min-w-0 flex-col items-center text-center text-note font-extrabold">
                 <StampMedal stampKey={s.key} earned size={44} />
-                <span className="[word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
+                <span className="[overflow-wrap:anywhere] [word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
               </li>
             ))}
           </ul>
