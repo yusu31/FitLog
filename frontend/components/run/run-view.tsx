@@ -331,9 +331,9 @@ function TrekStrip({ totalRunM }: { totalRunM: number | undefined }) {
       data-testid="trek-strip"
       className="fl-slab block space-y-1.5 px-4 py-3 outline-none focus-visible:border-teal"
     >
-      <span className="flex items-center justify-between text-sm font-extrabold">
-        <span>日本縦断{pos ? ` · ${pos.name}のあたり` : ''}</span>
-        <span className="flex shrink-0 items-center whitespace-nowrap text-brand">
+      <span className="flex flex-wrap items-center justify-between gap-x-2 text-sm font-extrabold">
+        <span className="[word-break:auto-phrase]">日本縦断{pos ? ` · ${pos.name}のあたり` : ''}</span>
+        <span className="flex items-center whitespace-nowrap text-brand">
           日本地図で見る
           <ChevronRight aria-hidden className="size-4" />
         </span>
