@@ -150,23 +150,23 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
       </ul>
 
       {/* 「くわしく見る」「コメント」は下の行。仲間の投稿には「くわしく見る」を出さない（見る先が無い）。自分の投稿は消す入口なので残す */}
-      <ul aria-label={`${item.author.name}の${title}の操作`} className="flex gap-1.5">
+      <ul aria-label={`${item.author.name}の${title}の操作`} className="flex flex-wrap gap-1.5">
         {item.kind !== 'rest' && (item.kind !== 'post' || isOwn) && (
-          <li className="flex-1">
+          <li className="min-w-fit flex-1">
             <Link
               href={
                 isOwn
                   ? `/record-detail?id=${encodeURIComponent(item.id)}&from=me&back=${back === 'member' ? 'friends' : back}`
                   : `/record-detail?id=${encodeURIComponent(item.id)}&by=${encodeURIComponent(item.author.id)}&back=${back}`
               }
-              className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), 'w-full')}
+              className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), 'w-full whitespace-nowrap max-[359px]:px-2')}
             >
               {FRIEND_MESSAGES.open}
             </Link>
           </li>
         )}
-        <li className="flex-1">
-          <ThickButton variant="secondary" size="sm" className="w-full" aria-expanded={openComments} onClick={() => setOpenComments((v) => !v)}>
+        <li className="min-w-fit flex-1">
+          <ThickButton variant="secondary" size="sm" className="w-full whitespace-nowrap max-[359px]:px-2" aria-expanded={openComments} onClick={() => setOpenComments((v) => !v)}>
             <MessageCircle aria-hidden className="size-4" />
             {FEED_MESSAGES.commentsOpen(item.commentCount)}
           </ThickButton>
