@@ -151,8 +151,8 @@ function TodayParts({ parts, day }: { parts: readonly BodyPart[]; day?: DayMode 
   const levels = levelsOf(parts.map((bodyPart) => ({ bodyPart, sets: 4 })));
   const names = BODY_PART_ORDER.filter((p) => parts.includes(p)).map((p) => BODY_PART_LABEL[p]);
   return (
-    <div data-testid="today-parts" className="mt-3 flex items-center gap-3">
-      <div className="flex shrink-0 gap-2 rounded-lg bg-surface px-3 py-2">
+    <div data-testid="today-parts" className="mt-3 flex items-center gap-3 max-[299px]:flex-wrap">
+      <div className="flex gap-2 rounded-lg bg-surface px-3 py-2">
         <BodyFigure view="front" levels={levels} size={36} />
         <BodyFigure view="back" levels={levels} size={36} />
       </div>
