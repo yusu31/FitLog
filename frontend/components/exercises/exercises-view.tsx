@@ -278,7 +278,7 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
   const [open, setOpen] = useState(false);
   return (
     <div>
-    <div className="flex items-stretch gap-1.5">
+    <div className="flex items-stretch gap-1.5 max-[239px]:flex-col">
     <Link
       href={withDay(`/record?exercise=${encodeURIComponent(id)}`, day)}
       className={cn(
@@ -288,17 +288,17 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
         'transition-transform active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-teal/40 motion-reduce:transition-none',
       )}
     >
-      <span aria-hidden className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-light">
+      <span aria-hidden className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-light max-[239px]:hidden">
         <PartIcon part={bodyPart} />
       </span>
-      <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate font-extrabold">{name}</span>
+      <span className="min-w-0 flex-1 max-[239px]:basis-full leading-tight">
+        <span className="block truncate font-extrabold max-[239px]:whitespace-normal">{name}</span>
         {hint && <span className="mt-0.5 line-clamp-2 block text-note font-bold text-fg-muted">{hint}</span>}
         {isCustom && <span className="fl-tag mt-0.5 bg-gold !py-0 !text-note !leading-4 text-fg">じぶんの</span>}
       </span>
       {showTrial && trialWeightKg !== null && trialReps !== null && (
         <span className="flex shrink-0 flex-col items-end leading-tight max-[399px]:order-3 max-[399px]:w-full max-[399px]:flex-row max-[399px]:items-baseline max-[399px]:justify-end max-[399px]:gap-2">
-          <span className="text-note font-bold text-fg-muted">目安</span>
+          <span className="whitespace-nowrap text-note font-bold text-fg-muted">目安</span>
           {/* 0kg は「0kg × 10」ではなく「自重 × 10」（L5） */}
           <span className="fl-num text-lg text-fg">
             {trialWeightKg === 0 ? (
@@ -316,7 +316,7 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
           </span>
         </span>
       )}
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle max-[399px]:order-2" />
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle max-[399px]:order-2 max-[239px]:hidden" />
     </Link>
     {(images || guide) && (
       <button
@@ -324,7 +324,7 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
         aria-expanded={open}
         aria-label={`${name}のやり方を${open ? '閉じる' : '見る'}`}
         onClick={() => setOpen((v) => !v)}
-        className="fl-slab flex w-12 shrink-0 items-center justify-center text-note font-extrabold text-brand outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
+        className="fl-slab flex w-12 shrink-0 items-center justify-center text-note font-extrabold text-brand max-[239px]:min-h-11 max-[239px]:w-full outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
       >
         {open ? '閉じる' : 'やり方'}
       </button>
