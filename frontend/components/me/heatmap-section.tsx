@@ -37,7 +37,7 @@ export function HeatmapSection() {
               後ろ
             </figure>
           </div>
-          <ul aria-label="部位ごとのセット数" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+          <ul aria-label="部位ごとのセット数" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm max-[299px]:grid-cols-1">
             {parts.map((p) => (
               <li key={p.bodyPart} className="flex items-center justify-between">
                 <span className="flex items-center gap-2">

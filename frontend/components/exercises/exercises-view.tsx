@@ -119,7 +119,7 @@ export function ExercisesView() {
             placeholder="種目を さがす"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-12 rounded-fl border-2 border-line bg-canvas pl-11 text-base font-bold text-fg placeholder:text-fg-muted"
+            className="h-12 rounded-fl border-2 border-line bg-canvas pl-11 text-base font-bold text-ellipsis text-fg placeholder:text-fg-muted"
           />
         </div>
       </div>

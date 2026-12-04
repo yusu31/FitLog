@@ -58,7 +58,7 @@ export function RecordCaption({ recordId, caption, mine }: { recordId: string; c
           value={text}
           onChange={(e) => setText(Array.from(e.target.value).slice(0, CAPTION_MAX).join(''))}
           placeholder={M.placeholder}
-          className="h-11 w-full rounded-fl border-2 border-line bg-white px-3 text-base font-bold text-fg outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
+          className="h-11 w-full rounded-fl border-2 border-line bg-white px-3 text-base font-bold text-ellipsis text-fg outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
         />
         <p className="text-right text-note font-bold text-fg-muted">
           {Array.from(text).length}/{CAPTION_MAX}

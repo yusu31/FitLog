@@ -84,7 +84,7 @@ export function RestTimerBar({ startedAt, initialSeconds, onClose }: { startedAt
   return (
     <section
       aria-label="休憩タイマー"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-[430px] items-center gap-2 rounded-t-fl border-t-4 border-teal-light bg-canvas px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-[430px] items-center gap-2 max-[299px]:flex-wrap rounded-t-fl border-t-4 border-teal-light bg-canvas px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
     >
       {status}
       <button
@@ -92,7 +92,7 @@ export function RestTimerBar({ startedAt, initialSeconds, onClose }: { startedAt
         aria-label="大きなタイマーで見る"
         aria-expanded={false}
         onClick={() => setBig(true)}
-        className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-fl px-1 text-left font-extrabold ${ring}`}
+        className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-fl px-1 text-left font-extrabold max-[299px]:basis-full ${ring}`}
       >
         <Timer aria-hidden className="size-5 shrink-0 text-brand" />
         <span aria-hidden className="min-w-0">
@@ -106,11 +106,11 @@ export function RestTimerBar({ startedAt, initialSeconds, onClose }: { startedAt
         </span>
       </button>
       {done ? null : (
-        <ThickButton variant="secondary" size="sm" className="shrink-0" aria-label="休憩を30秒長くする" disabled={total >= REST_MAX_S} onClick={() => save(addRestSeconds(total))}>
+        <ThickButton variant="secondary" size="sm" className="shrink-0 max-[299px]:flex-1" aria-label="休憩を30秒長くする" disabled={total >= REST_MAX_S} onClick={() => save(addRestSeconds(total))}>
           ＋30秒
         </ThickButton>
       )}
-      <ThickButton variant="secondary" size="sm" className="shrink-0" aria-label={skipLabel} onClick={onClose}>
+      <ThickButton variant="secondary" size="sm" className="shrink-0 max-[299px]:flex-1" aria-label={skipLabel} onClick={onClose}>
         {skipText}
       </ThickButton>
     </section>

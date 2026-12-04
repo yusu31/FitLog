@@ -145,12 +145,12 @@ function Period({ data }: { data: StatsResponse }) {
             </button>
           ))}
         </div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between max-[299px]:flex-wrap">
           <NavButton label="前へ" disabled={off <= min} onClick={() => {
               setOff(off - 1);
               setPickedDate(null);
             }} dir="prev" />
-          <p data-testid="stats-title" className="min-w-0 flex-1 px-1 text-center font-extrabold">
+          <p data-testid="stats-title" className="min-w-0 flex-1 px-1 text-center font-extrabold max-[299px]:order-last max-[299px]:basis-full">
             {title}
           </p>
           <NavButton label="次へ" disabled={off >= 0} onClick={() => {
@@ -192,7 +192,7 @@ function Period({ data }: { data: StatsResponse }) {
             </button>
           ))}
         </div>
-        <ul data-testid="stats-tiles" className="mt-3 grid grid-cols-3 gap-1.5 min-[260px]:grid-cols-6">
+        <ul data-testid="stats-tiles" className="mt-3 grid grid-cols-2 gap-1.5 min-[220px]:grid-cols-3 min-[260px]:grid-cols-6">
           {tiles.map((t) => {
             const f = formatMetric(metric, t.value);
             return (
@@ -422,7 +422,7 @@ function Stamps({ data }: { data: StatsResponse }) {
             {recent.map((s) => (
               <li key={s.key} className="flex min-w-0 flex-col items-center text-center text-note font-extrabold">
                 <StampMedal stampKey={s.key} earned size={44} />
-                <span className="[word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
+                <span className="[overflow-wrap:anywhere] [word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
               </li>
             ))}
           </ul>
@@ -433,10 +433,10 @@ function Stamps({ data }: { data: StatsResponse }) {
           <li
             key={s.key}
             data-earned={s.earned}
-            className={cn('flex flex-col items-center rounded-lg px-1 py-2 text-center text-note font-extrabold', s.earned ? 'bg-gold-light text-fg' : 'bg-canvas text-fg-muted')}
+            className={cn('flex flex-col items-center rounded-lg px-1 py-2 text-center text-note font-extrabold max-[299px]:px-0', s.earned ? 'bg-gold-light text-fg' : 'bg-canvas text-fg-muted')}
           >
             <StampMedal stampKey={s.key} earned={s.earned} />
-            <span className="[word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
+            <span className="[overflow-wrap:anywhere] [word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
             {s.earnedAt && <span className="mt-0.5 block text-note font-bold text-fg-muted">{shortDate(s.earnedAt)}</span>}
             <span className="sr-only">{s.earned ? '（獲得済み）' : '（まだ）'}</span>
           </li>
