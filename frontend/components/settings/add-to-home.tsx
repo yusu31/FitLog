@@ -57,7 +57,7 @@ export function AddToHome() {
   return (
     <section aria-labelledby="add-to-home-heading" className="fl-slab space-y-2 px-4 py-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="add-to-home-heading" className="flex items-center gap-2 font-extrabold">
+        <h2 id="add-to-home-heading" className="flex min-w-0 items-center gap-2 font-extrabold [overflow-wrap:anywhere]">
           <RowIcon />
           ホーム画面に追加
         </h2>
