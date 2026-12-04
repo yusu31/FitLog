@@ -64,9 +64,9 @@ export function PageTitle({ children, reserveCorner = false, action }: { childre
   const h1 = <h1 className={cn('px-4 pt-[18px] text-page-title font-extrabold', reserveCorner && 'pr-24')}>{children}</h1>;
   if (!action) return h1;
   return (
-    <div className="flex items-end justify-between gap-2 pr-3">
+    <div className="flex flex-wrap items-end justify-between gap-x-2 pr-3">
       {h1}
-      <div className="shrink-0 pt-2">{action}</div>
+      <div className="ml-auto shrink-0 pt-2">{action}</div>
     </div>
   );
 }

@@ -131,7 +131,7 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
       {item.caption && <p className="text-base font-bold">{item.caption}</p>}
 
       {/* スタンプは横いっぱいに均等（押し損ねを減らす）。自分の記録は、もらった分だけ見せる（U11） */}
-      <ul aria-label={`${item.author.name}の${title}へのスタンプ`} className={isOwn ? 'flex flex-wrap gap-1.5' : cn('grid gap-1.5', stampKeys.length === 2 ? 'grid-cols-2' : 'grid-cols-4')}>
+      <ul aria-label={`${item.author.name}の${title}へのスタンプ`} className={isOwn ? 'flex flex-wrap gap-1.5' : cn('grid gap-1.5', stampKeys.length === 2 ? 'grid-cols-2' : 'grid-cols-4 max-[299px]:grid-cols-2')}>
         {stampKeys.map((key) => {
           const { count, mine } = stampStateWithPending(item.stamps, key, pending);
           if (isOwn) {
