@@ -307,7 +307,7 @@ export function RecordView() {
           )
         }
       />
-      <p data-testid="set-progress" className="px-4 pt-1 text-note font-bold text-fg-muted">
+      <p data-testid="set-progress" className="px-4 pt-1 text-note font-bold text-fg-muted [word-break:auto-phrase] max-[239px]:px-2">
         {progressText}
       </p>
       {rest && <RestTimerBar key={rest.startedAt} startedAt={rest.startedAt} initialSeconds={rest.seconds} onClose={() => setRest(null)} />}
@@ -338,7 +338,7 @@ export function RecordView() {
       <div className={`flex flex-1 flex-col items-center gap-4 px-4 pt-4 pb-6 max-[239px]:px-2`}>
         <p className="text-sm font-extrabold tracking-widest text-fg-muted">{RECORD_MESSAGES.setNow(setNo)}</p>
         {/* 狭い画面でも種目名が切れないよう、語の途中でも折り返す（02-10 E-026） */}
-        <h1 className="max-w-full text-center text-page-title leading-tight font-extrabold [overflow-wrap:anywhere]">{exercise.name}</h1>
+        <h1 className="max-w-full text-center text-page-title leading-tight max-[239px]:text-2xl font-extrabold [overflow-wrap:anywhere]">{exercise.name}</h1>
 
         <div className="w-full space-y-3">
           {bodyweightOnly ? (
