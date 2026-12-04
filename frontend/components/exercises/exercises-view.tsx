@@ -292,8 +292,8 @@ function ExerciseRow({ exercise, day, showTrial }: { exercise: ExerciseResponse;
         <PartIcon part={bodyPart} />
       </span>
       <span className="min-w-0 flex-1 max-[239px]:basis-full leading-tight">
-        <span className="block truncate font-extrabold max-[239px]:whitespace-normal">{name}</span>
-        {hint && <span className="mt-0.5 line-clamp-2 block text-note font-bold text-fg-muted">{hint}</span>}
+        <span className="block truncate font-extrabold max-[339px]:text-sm max-[239px]:whitespace-normal">{name}</span>
+        {hint && <span className="mt-0.5 line-clamp-2 block text-note font-bold text-fg-muted [word-break:auto-phrase]">{hint}</span>}
         {isCustom && <span className="fl-tag mt-0.5 bg-gold !py-0 !text-note !leading-4 text-fg">じぶんの</span>}
       </span>
       {showTrial && trialWeightKg !== null && trialReps !== null && (

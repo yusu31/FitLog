@@ -68,7 +68,7 @@ export function AddToHome() {
           <X aria-hidden className="size-5" />
         </ThickButton>
       </div>
-      <p className="text-sm text-fg-muted">ホーム画面のアイコンからすぐ開けます</p>
+      <p className="text-sm text-fg-muted [word-break:auto-phrase]">ホーム画面のアイコンからすぐ開けます</p>
       {/* 追加の案内を受け取れた端末（Android の Chrome など）だけ。受け取れない端末は下の文章の案内のまま */}
       {canInstall && (
         <ThickButton tone="white" onClick={() => void install()}>

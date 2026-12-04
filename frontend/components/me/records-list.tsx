@@ -135,18 +135,18 @@ function RecordRow({ record, actions }: { record: RecordDetailResponse; actions:
   const { title, detail } = summarize(record);
   const open = actions.menuFor === record.id;
   return (
-    <li className="fl-slab relative flex min-h-16 items-center gap-3 py-1 pr-1 pl-3">
+    <li className="fl-slab relative flex min-h-16 items-center gap-3 py-1 pr-1 pl-3 max-[339px]:gap-2">
       {/* 日付と中身をまとめて、記録の詳細（S-21）へのリンクにする。自分の記録なので from=me を付ける */}
       <Link
         href={`/record-detail?id=${encodeURIComponent(record.id)}&from=me&back=log`}
-        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-fl outline-none focus-visible:ring-4 focus-visible:ring-teal/40 max-[239px]:flex-col max-[239px]:items-start max-[239px]:justify-center max-[239px]:gap-1"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-fl outline-none focus-visible:ring-4 focus-visible:ring-teal/40 max-[239px]:flex-col max-[239px]:items-start max-[239px]:justify-center max-[239px]:gap-1 max-[339px]:gap-2"
       >
-      <div className="w-[68px] shrink-0 leading-tight">
+      <div className="w-[68px] shrink-0 leading-tight max-[339px]:w-14">
         <p className="fl-num text-xl text-fg">{formatMonthDay(record.localDate)}</p>
         <p className="text-note font-bold text-fg-subtle">{WEEKDAYS[weekdayIndex(record.localDate)]}曜</p>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-tight font-extrabold break-words">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] leading-tight font-extrabold break-words [word-break:auto-phrase]">
           {record.kind === 'rest' && (
             <span
               aria-hidden

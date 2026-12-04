@@ -89,7 +89,7 @@ function Body({ sheet, reduced, onDismiss }: { sheet: SheetData; reduced: boolea
     >
       <span className="min-w-0 flex-1">
         {isPersonalBest && <span className="fl-tag mb-2 bg-night text-white">{RECORD_MESSAGES.best}</span>}
-        <span className="block text-[26px] leading-tight font-extrabold">
+        <span className="block text-[26px] leading-tight font-extrabold [word-break:auto-phrase]">
           {result === 'up' ? (
             <>
               {upLabel} <span className="fl-num text-[40px]">{upAmount}</span>
@@ -102,9 +102,9 @@ function Body({ sheet, reduced, onDismiss }: { sheet: SheetData; reduced: boolea
             RECORD_MESSAGES.recorded
           )}
         </span>
-        <span className="mt-1 block text-sm opacity-85">{summary}</span>
+        <span className="mt-1 block text-sm opacity-85 [word-break:auto-phrase]">{summary}</span>
         {monthDay !== undefined && (
-          <span data-testid="month-day" className="mt-1 block text-sm font-bold">
+          <span data-testid="month-day" className="mt-1 block text-sm font-bold [word-break:auto-phrase]">
             今月 <span className="fl-num text-xl">{monthDay}</span> 日目（今月の合計）
           </span>
         )}
@@ -156,7 +156,7 @@ function TodayParts({ parts, day }: { parts: readonly BodyPart[]; day?: DayMode 
         <BodyFigure view="front" levels={levels} size={36} />
         <BodyFigure view="back" levels={levels} size={36} />
       </div>
-      <p className="text-sm font-bold">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}きたえたところ: {names.join('・')}</p>
+      <p className="text-sm font-bold [word-break:auto-phrase]"><span className="whitespace-nowrap">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}</span>きたえたところ: {names.join('・')}</p>
     </div>
   );
 }

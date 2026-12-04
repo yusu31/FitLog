@@ -74,7 +74,7 @@ export function CreditsView() {
               </div>
             ))}
           </dl>
-          <p className="fl-slab px-4 py-2.5 text-note leading-relaxed">
+          <p className="fl-slab px-4 py-2.5 text-note leading-relaxed [word-break:auto-phrase]">
             運動場の背景は、このアプリのために描いたドット絵です。ログイン画面の背景は、作者が画像生成 AI で作った絵です。
           </p>
         </section>

@@ -52,7 +52,7 @@ export function RecordMemo({ recordId, note, rpe }: { recordId: string; note?: s
         <h2 id="memo-heading" className="font-extrabold">
           {M.heading}
         </h2>
-        <p className="text-note text-fg-subtle">{M.onlyMe}</p>
+        <p className="text-note text-fg-subtle [word-break:auto-phrase]">{M.onlyMe}</p>
       </div>
       <form onSubmit={onSubmit} className="space-y-3">
         <div className="space-y-2">
