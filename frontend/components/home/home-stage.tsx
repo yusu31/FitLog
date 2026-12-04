@@ -44,7 +44,7 @@ export function HomeStage() {
       <div
         data-testid="home-scene"
         data-ground={ground}
-        className="relative h-[228px] bg-teal-light [background-position:center_bottom] [background-repeat:no-repeat] [background-size:480px_270px] [image-rendering:pixelated] pc:h-[300px] pc:[background-size:640px_360px]"
+        className="relative flex h-[228px] flex-col bg-teal-light max-[239px]:h-auto max-[239px]:gap-3 max-[239px]:px-3 max-[239px]:pt-12 max-[239px]:pb-3 [background-position:center_bottom] [background-repeat:no-repeat] [background-size:480px_270px] [image-rendering:pixelated] pc:h-[300px] pc:[background-size:640px_360px]"
         style={{ backgroundImage: `url(/ground/${ground}.png)` }}
       >
         <span className="sr-only">{GROUND_NAMES[ground]}</span>
@@ -60,7 +60,7 @@ export function HomeStage() {
           </div>
         )}
         {/* 吹き出し（キャラの一言）。右上に置き、しっぽはキャラへ向ける */}
-        <div className="absolute top-12 right-3 left-[42%] pc:left-[46%]">
+        <div className="absolute top-12 right-3 left-[42%] pc:left-[46%] max-[239px]:static max-[239px]:w-full">
           <div className="relative rounded-2xl border-2 border-fg bg-surface px-3 py-2.5 shadow-[0_3px_0_rgb(0_0_0/0.15)]">
             <p className="font-extrabold leading-snug text-balance [word-break:auto-phrase]">{status === null ? '　' : text}</p>
             {status === 'rest' && <p className="mt-1 text-note font-bold text-fg-muted">{HOME_MESSAGES.restNote}</p>}
@@ -76,7 +76,7 @@ export function HomeStage() {
           </div>
         </div>
         {/* キャラは床の上（下から少し浮かせる）。タップで一瞬ガッツポーズ（遊び要素） */}
-        <div className="absolute bottom-3 left-[10%] pc:left-[14%]">
+        <div className="absolute bottom-3 left-[10%] pc:left-[14%] max-[239px]:static max-[239px]:self-start">
           <MyChara pose={pose} size={128} tappable />
         </div>
       </div>
