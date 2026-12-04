@@ -156,7 +156,7 @@ function TodayParts({ parts, day }: { parts: readonly BodyPart[]; day?: DayMode 
         <BodyFigure view="front" levels={levels} size={36} />
         <BodyFigure view="back" levels={levels} size={36} />
       </div>
-      <p className="text-sm font-bold [word-break:auto-phrase]">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}きたえたところ: {names.join('・')}</p>
+      <p className="text-sm font-bold [word-break:auto-phrase]"><span className="whitespace-nowrap">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}</span>きたえたところ: {names.join('・')}</p>
     </div>
   );
 }
