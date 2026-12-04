@@ -44,7 +44,7 @@ export function HomeStage() {
       <div
         data-testid="home-scene"
         data-ground={ground}
-        className="relative h-[228px] bg-teal-light [background-position:center_bottom] [background-repeat:no-repeat] [background-size:480px_270px] [image-rendering:pixelated] pc:h-[300px] pc:[background-size:640px_360px]"
+        className="relative flex h-[228px] flex-col bg-teal-light max-[239px]:h-auto max-[239px]:gap-3 max-[239px]:px-3 max-[239px]:pt-12 max-[239px]:pb-3 [background-position:center_bottom] [background-repeat:no-repeat] [background-size:480px_270px] [image-rendering:pixelated] pc:h-[300px] pc:[background-size:640px_360px]"
         style={{ backgroundImage: `url(/ground/${ground}.png)` }}
       >
         <span className="sr-only">{GROUND_NAMES[ground]}</span>
@@ -60,7 +60,7 @@ export function HomeStage() {
           </div>
         )}
         {/* 吹き出し（キャラの一言）。右上に置き、しっぽはキャラへ向ける */}
-        <div className="absolute top-12 right-3 left-[42%] pc:left-[46%]">
+        <div className="absolute top-12 right-3 left-[42%] pc:left-[46%] max-[239px]:static max-[239px]:w-full">
           <div className="relative rounded-2xl border-2 border-fg bg-surface px-3 py-2.5 shadow-[0_3px_0_rgb(0_0_0/0.15)]">
             <p className="font-extrabold leading-snug text-balance [word-break:auto-phrase]">{status === null ? '　' : text}</p>
             {status === 'rest' && <p className="mt-1 text-note font-bold text-fg-muted">{HOME_MESSAGES.restNote}</p>}
@@ -76,7 +76,7 @@ export function HomeStage() {
           </div>
         </div>
         {/* キャラは床の上（下から少し浮かせる）。タップで一瞬ガッツポーズ（遊び要素） */}
-        <div className="absolute bottom-3 left-[10%] pc:left-[14%]">
+        <div className="absolute bottom-3 left-[10%] pc:left-[14%] max-[239px]:static max-[239px]:self-start">
           <MyChara pose={pose} size={128} tappable />
         </div>
       </div>
@@ -104,7 +104,7 @@ export function HomeStage() {
 // 今週の7日のドット（月曜始まり）。色だけに頼らず形（✓・月）でも分かる。押せない表示（日を選ぶのは記録の画面の週の帯）
 function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) {
   return (
-    <ol aria-label="今週の7日" data-testid="home-week" className="flex items-center justify-between gap-1">
+    <ol aria-label="今週の7日" data-testid="home-week" className="flex items-center justify-between gap-1 max-[239px]:flex-wrap max-[239px]:justify-start max-[239px]:gap-y-2">
       {days.map((day) => {
         const status = day.date > today ? 'none' : day.status;
         const isToday = day.date === today;
@@ -114,7 +114,7 @@ function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) 
             key={day.date}
             aria-label={`${formatMonthDay(day.date)} ${label}曜 ${isToday ? '今日 ' : ''}${DOT_TEXT[status]}`}
             aria-current={isToday ? 'date' : undefined}
-            className="flex flex-1 flex-col items-center gap-1"
+            className="flex flex-1 flex-col items-center gap-1 max-[239px]:flex-none max-[239px]:basis-[calc(25%-4px)]"
           >
             <span aria-hidden="true" className={cn('text-note font-bold', isToday ? 'text-fg' : 'text-fg-muted')}>
               {label}
@@ -123,7 +123,7 @@ function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) 
               aria-hidden="true"
               data-status={status}
               className={cn(
-                'flex size-8 items-center justify-center rounded-lg border-2',
+                'flex size-8 items-center justify-center rounded-lg border-2 max-[239px]:size-6',
                 status === 'rec' ? 'border-fg bg-gold text-fg' : status === 'rest' ? 'border-fg bg-grape text-white' : 'border-line-dark bg-canvas',
                 isToday && 'ring-2 ring-teal-dark ring-offset-2 ring-offset-surface',
               )}

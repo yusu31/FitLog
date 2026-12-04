@@ -41,9 +41,9 @@ export function GroupEvents({ events, meId }: { events: GroupEventResponse[] | u
       {groupEventLines(events, meId).map((e) => {
         const Icon = e.kind === 'joined' ? UserPlus : Flag;
         return (
-          <li key={e.key} className="flex items-center gap-2 rounded-fl bg-surface/70 px-3 py-1.5 text-sm font-bold text-fg-muted">
-            <Icon aria-hidden className="size-4 shrink-0 text-brand" />
-            <span className="min-w-0 flex-1">{e.text}</span>
+          <li key={e.key} className="flex flex-wrap items-center gap-2 rounded-fl bg-surface/70 px-3 py-1.5 text-sm font-bold text-fg-muted">
+            <Icon aria-hidden className="size-4 shrink-0 text-brand max-[239px]:hidden" />
+            <span className="min-w-0 flex-1 max-[239px]:basis-full">{e.text}</span>
             <time dateTime={e.at} className="shrink-0 text-note text-fg-subtle">
               {dayOf(e.at)}
             </time>
