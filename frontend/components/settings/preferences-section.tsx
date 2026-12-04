@@ -55,14 +55,14 @@ export function PreferencesSection() {
         <ul className="fl-slab divide-y divide-line px-4">
           {NOTIFY_OPTIONS.map(({ kind, label }) => (
             <li key={kind} className="flex min-h-14 items-center justify-between gap-3">
-              <span className="font-bold [word-break:auto-phrase]">{label}</span>
+              <span className="min-w-0 font-bold [overflow-wrap:anywhere] [word-break:auto-phrase]">{label}</span>
               <Switch label={label} checked={prefs.notify[kind]} onChange={(on) => savePrefs({ ...prefs, notify: { ...prefs.notify, [kind]: on } })} />
             </li>
           ))}
         </ul>
         <div className="fl-slab space-y-2 px-4 py-3">
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <span className="font-bold [word-break:auto-phrase]">記録していない日に誘う</span>
+            <span className="min-w-0 font-bold [overflow-wrap:anywhere] [word-break:auto-phrase]">記録していない日に誘う</span>
             <Switch label="記録していない日に誘う" checked={prefs.reminderOn} onChange={(on) => savePrefs({ ...prefs, reminderOn: on })} />
           </div>
           <div className="space-y-2">

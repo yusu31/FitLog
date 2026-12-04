@@ -21,7 +21,7 @@ export function CreditsView() {
         >
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
-        <h1 className="text-page-title font-extrabold">クレジット</h1>
+        <h1 className="min-w-0 text-page-title font-extrabold [overflow-wrap:anywhere]">クレジット</h1>
       </header>
 
       <div className="space-y-5 px-4 pt-3 pb-10">
