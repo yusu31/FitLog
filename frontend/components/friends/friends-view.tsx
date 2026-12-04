@@ -58,7 +58,7 @@ export function FriendsView() {
             className="fl-slab flex min-h-14 items-center gap-3 px-4 py-3 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
           >
             <Settings aria-hidden className="size-5 text-brand" />
-            {FRIENDS_TEXT.groupSettings}
+            <span className="[word-break:auto-phrase]">{FRIENDS_TEXT.groupSettings}</span>
           </Link>
         </div>
       )}
