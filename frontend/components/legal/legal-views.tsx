@@ -23,7 +23,7 @@ function LegalPage({ title, lead, children }: { title: string; lead: string; chi
         >
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
-        <h1 className="text-page-title font-extrabold">{title}</h1>
+        <h1 className="min-w-0 text-page-title font-extrabold [overflow-wrap:anywhere]">{title}</h1>
       </header>
       <div className="space-y-4 px-4 pt-3 pb-10">
         <p className="text-sm leading-relaxed text-fg-muted [overflow-wrap:anywhere] [word-break:auto-phrase]">{lead}</p>

@@ -50,7 +50,7 @@ export function HelpView() {
         >
           <ChevronLeft aria-hidden className="size-7" />
         </Link>
-        <h1 className="text-page-title font-extrabold">ヘルプ・使い方</h1>
+        <h1 className="min-w-0 text-page-title font-extrabold [overflow-wrap:anywhere]">ヘルプ・使い方</h1>
       </header>
 
       <div className="space-y-5 px-4 pt-3 pb-10">

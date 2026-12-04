@@ -152,11 +152,11 @@ function TodayParts({ parts, day }: { parts: readonly BodyPart[]; day?: DayMode 
   const names = BODY_PART_ORDER.filter((p) => parts.includes(p)).map((p) => BODY_PART_LABEL[p]);
   return (
     <div data-testid="today-parts" className="mt-3 flex items-center gap-3">
-      <div className="flex gap-2 rounded-lg bg-surface px-3 py-2">
+      <div className="flex shrink-0 gap-2 rounded-lg bg-surface px-3 py-2">
         <BodyFigure view="front" levels={levels} size={36} />
         <BodyFigure view="back" levels={levels} size={36} />
       </div>
-      <p className="text-sm font-bold [word-break:auto-phrase]"><span className="whitespace-nowrap">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}</span>きたえたところ: {names.join('・')}</p>
+      <p className="min-w-0 text-sm font-bold [overflow-wrap:anywhere] [word-break:auto-phrase]"><span className="whitespace-nowrap">{day === undefined || day === 'today' ? '今日' : day === 'yesterday' ? 'きのう' : dayLabel(day)}</span>きたえたところ: {names.join('・')}</p>
     </div>
   );
 }

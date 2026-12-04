@@ -430,7 +430,7 @@ export function RecordView() {
         {/* D3-7: 主は「できた」1つ。副は「次の種目へ」「今日はここまで」の2つだけにし、休憩・2秒動画は「…」のシートへ。
             1セットで終えたいときの出口（A03-2）は今日の画面の「今日はここまで」 */}
         {sets.length > 0 && (
-          <div className="flex w-full gap-2">
+          <div className="flex w-full gap-2 max-[299px]:flex-wrap">
             <Link
               href={nextExerciseId ? withDay(`/record?exercise=${encodeURIComponent(nextExerciseId)}`, day) : withDay('/exercises', day)}
               className={`${SUB_BUTTON} flex-1`}
