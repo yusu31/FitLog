@@ -220,8 +220,8 @@ function OneRepMaxSection({ items }: { items: OneRepMaxItem[] | null }) {
         <ul className="mt-2 divide-y divide-line">
           {items.map((i) => (
             <li key={i.exerciseId} className="flex items-baseline justify-between gap-2 py-2">
-              <span className="font-bold">{i.name}</span>
-              <span className="text-right">
+              <span className="max-w-[65%] shrink-0 font-bold [word-break:auto-phrase]">{i.name}</span>
+              <span className="text-right [word-break:auto-phrase]">
                 <span className="text-lg font-extrabold">{i.kg}kg</span>
                 {i.approximate && (
                   <span title={BODY_MESSAGES.oneRmApproxHint} className="ml-1 rounded-full bg-gold px-2 py-0.5 text-note font-extrabold">
