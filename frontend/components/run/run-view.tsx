@@ -333,7 +333,7 @@ function TrekStrip({ totalRunM }: { totalRunM: number | undefined }) {
     >
       <span className="flex items-center justify-between text-sm font-extrabold">
         <span>日本縦断{pos ? ` · ${pos.name}のあたり` : ''}</span>
-        <span className="flex items-center text-brand">
+        <span className="flex shrink-0 items-center whitespace-nowrap text-brand">
           日本地図で見る
           <ChevronRight aria-hidden className="size-4" />
         </span>
@@ -371,7 +371,7 @@ function GpxPicker({
   const linkClass = 'flex min-h-11 items-center rounded-fl px-2 text-sm font-extrabold text-brand underline outline-none focus-visible:ring-4 focus-visible:ring-teal/40';
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex justify-center gap-5">
+      <div className="flex flex-wrap justify-center gap-x-5">
         {!manualOpen && (
           <ThickButton variant="link" onClick={onOpenManual} className={linkClass}>
             手入力で記録

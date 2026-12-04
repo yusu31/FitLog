@@ -58,7 +58,7 @@ export function StampButton({
       className={cn(
         'relative flex items-center justify-center rounded-2xl border-2 outline-none focus-visible:ring-4 focus-visible:ring-teal/40 disabled:opacity-60',
         fill && 'w-full',
-        compact ? 'min-h-14 min-w-14 flex-col gap-0.5 px-2 py-1' : 'min-h-14 min-w-16 flex-col gap-0.5 px-2.5 py-1.5',
+        compact ? 'min-h-14 min-w-14 flex-col gap-0.5 px-1 py-1' : 'min-h-14 min-w-16 flex-col gap-0.5 px-2.5 py-1.5',
         pressed ? 'border-teal-dark bg-teal-light text-brand' : 'border-line bg-surface text-fg-muted',
       )}
     >
@@ -73,7 +73,7 @@ export function StampButton({
         </span>
         {count > 0 && <span className="fl-num text-base">{count}</span>}
       </span>
-      <span className="text-note leading-none font-extrabold">{label}</span>
+      <span className="text-note leading-none font-extrabold whitespace-nowrap">{label}</span>
       {burst > 0 &&
         SPARKS.map((s, i) => (
           <span

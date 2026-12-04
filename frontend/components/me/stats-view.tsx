@@ -422,7 +422,7 @@ function Stamps({ data }: { data: StatsResponse }) {
             {recent.map((s) => (
               <li key={s.key} className="flex min-w-0 flex-col items-center text-center text-note font-extrabold">
                 <StampMedal stampKey={s.key} earned size={44} />
-                <span>{STAMP_LABEL[s.key]}</span>
+                <span className="[word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
               </li>
             ))}
           </ul>
@@ -436,7 +436,7 @@ function Stamps({ data }: { data: StatsResponse }) {
             className={cn('flex flex-col items-center rounded-lg px-1 py-2 text-center text-note font-extrabold', s.earned ? 'bg-gold-light text-fg' : 'bg-canvas text-fg-muted')}
           >
             <StampMedal stampKey={s.key} earned={s.earned} />
-            {STAMP_LABEL[s.key]}
+            <span className="[word-break:auto-phrase]">{STAMP_LABEL[s.key]}</span>
             {s.earnedAt && <span className="mt-0.5 block text-note font-bold text-fg-muted">{shortDate(s.earnedAt)}</span>}
             <span className="sr-only">{s.earned ? '（獲得済み）' : '（まだ）'}</span>
           </li>
