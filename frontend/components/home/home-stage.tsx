@@ -104,7 +104,7 @@ export function HomeStage() {
 // 今週の7日のドット（月曜始まり）。色だけに頼らず形（✓・月）でも分かる。押せない表示（日を選ぶのは記録の画面の週の帯）
 function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) {
   return (
-    <ol aria-label="今週の7日" data-testid="home-week" className="flex items-center justify-between gap-1">
+    <ol aria-label="今週の7日" data-testid="home-week" className="flex items-center justify-between gap-1 max-[239px]:flex-wrap max-[239px]:justify-start max-[239px]:gap-y-2">
       {days.map((day) => {
         const status = day.date > today ? 'none' : day.status;
         const isToday = day.date === today;
@@ -114,7 +114,7 @@ function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) 
             key={day.date}
             aria-label={`${formatMonthDay(day.date)} ${label}曜 ${isToday ? '今日 ' : ''}${DOT_TEXT[status]}`}
             aria-current={isToday ? 'date' : undefined}
-            className="flex flex-1 flex-col items-center gap-1"
+            className="flex flex-1 flex-col items-center gap-1 max-[239px]:flex-none max-[239px]:basis-[calc(25%-4px)]"
           >
             <span aria-hidden="true" className={cn('text-note font-bold', isToday ? 'text-fg' : 'text-fg-muted')}>
               {label}
@@ -123,7 +123,7 @@ function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) 
               aria-hidden="true"
               data-status={status}
               className={cn(
-                'flex size-8 items-center justify-center rounded-lg border-2',
+                'flex size-8 items-center justify-center rounded-lg border-2 max-[239px]:size-6',
                 status === 'rec' ? 'border-fg bg-gold text-fg' : status === 'rest' ? 'border-fg bg-grape text-white' : 'border-line-dark bg-canvas',
                 isToday && 'ring-2 ring-teal-dark ring-offset-2 ring-offset-surface',
               )}
