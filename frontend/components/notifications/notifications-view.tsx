@@ -56,7 +56,7 @@ export function NotificationsView() {
                 >
                   <Avatar avatar={n.actor.avatar} seedId={n.actor.id} size={44} />
                   <span className="min-w-0 flex-1 leading-snug">
-                    <span className="block text-[15px] font-extrabold">{describeNotification(n)}</span>
+                    <span className="block text-[15px] font-extrabold [word-break:auto-phrase]">{describeNotification(n)}</span>
                     <span className="block text-note font-bold text-fg-subtle">{formatNotificationTime(String(n.at))}</span>
                   </span>
                   {n.unread && (
