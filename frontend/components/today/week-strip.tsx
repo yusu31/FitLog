@@ -32,7 +32,7 @@ export function WeekStrip({
   return (
     <section aria-label="今週" className="relative bg-teal-dark pb-2 text-white">
       {corner && <div className="absolute top-0 right-3">{corner}</div>}
-      <p className="fl-num h-11 px-4 pt-2.5 text-[26px] leading-none short:h-7 short:pt-1 short:text-lg" aria-hidden>
+      <p className="fl-num h-11 px-4 pt-2.5 text-[26px] leading-none short:min-[300px]:h-7 short:min-[300px]:pt-1 short:min-[300px]:text-lg" aria-hidden>
         {Number(today.slice(5, 7))}月
       </p>
       <ol aria-label="今週の7日" className="flex h-[88px] px-1 short:h-[52px]">
