@@ -11,6 +11,12 @@ const PARAMETERS = {
   'better-auth-url': 'BETTER_AUTH_URL',
 } as const;
 
+// 無くても起動してよい設定（秘密ではない。Terraform が値を入れる）。上の必須の値を読むときに一緒に読み、無ければ何もしない。
+// extra-trusted-origins: 確認用の入口（infra/preview.tf）。better-auth が信頼する送り元に足す（auth.ts）
+const OPTIONAL_PARAMETERS = {
+  'extra-trusted-origins': 'EXTRA_TRUSTED_ORIGINS',
+} as const;
+
 // infra/secrets.tf が、入れ物を作るときに入れておく仮の文字。本物の値を入れ忘れたまま起動しないよう、見つけたら止める
 const PLACEHOLDER = 'CHANGE_ME';
 
@@ -33,11 +39,14 @@ export async function loadSecretsFromSsm(env: NodeJS.ProcessEnv, client?: SsmLik
 
   const ssm: SsmLike = client ?? new SSMClient({});
   const names = wanted.map(([key]) => `${prefix}/${key}`);
+  // 無くてもよい設定は、環境変数に無いものだけを同じ呼び出しで読む（無い名前は InvalidParameters に入るだけで、失敗にはならない）
+  const optional = Object.entries(OPTIONAL_PARAMETERS).filter(([, envName]) => !env[envName]);
 
   let response;
   try {
     // WithDecryption: 暗号化して保存した値（SecureString）を、読むときに元に戻す
-    response = await ssm.send(new GetParametersCommand({ Names: names, WithDecryption: true }));
+    const allNames = [...names, ...optional.map(([key]) => `${prefix}/${key}`)];
+    response = await ssm.send(new GetParametersCommand({ Names: allNames, WithDecryption: true }));
   } catch (cause) {
     throw new Error('Parameter Store から秘密情報を読めませんでした（権限・名前・リージョンを確かめてください）', { cause });
   }
@@ -58,5 +67,9 @@ export async function loadSecretsFromSsm(env: NodeJS.ProcessEnv, client?: SsmLik
   // 全部の検査が済んでから入れる（途中まで入った状態で起動しないように）
   for (const [key, envName] of wanted) {
     env[envName] = found.get(`${prefix}/${key}`);
+  }
+  for (const [key, envName] of optional) {
+    const value = found.get(`${prefix}/${key}`);
+    if (value) env[envName] = value;
   }
 }

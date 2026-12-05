@@ -205,6 +205,28 @@ describe('認証（結合: 本物の PostgreSQL・better-auth）', () => {
     await request(app.getHttpServer()).get(PROTECTED).set('Cookie', second).expect(401);
   });
 
+  // T-AUTH-16: 確認用の入口（EXTRA_TRUSTED_ORIGINS）からはログインでき、知らない送り元はこれまでどおり断る
+  it('EXTRA_TRUSTED_ORIGINS の入口からはログインでき、知らない Origin は 403 のまま', async () => {
+    await signUp().expect(200);
+    await app.close();
+    const prev = process.env.EXTRA_TRUSTED_ORIGINS;
+    process.env.EXTRA_TRUSTED_ORIGINS = 'https://preview.example';
+    try {
+      app = await createApp(url);
+      const signIn = (origin: string) =>
+        request(app.getHttpServer())
+          .post('/api/auth/sign-in/email')
+          .set('Origin', origin)
+          .send({ email: credentials.email, password: credentials.password });
+      await signIn('https://preview.example').expect(200);
+      await signIn(TEST_ORIGIN).expect(200);
+      await signIn('https://evil.example').expect(403);
+    } finally {
+      if (prev === undefined) delete process.env.EXTRA_TRUSTED_ORIGINS;
+      else process.env.EXTRA_TRUSTED_ORIGINS = prev;
+    }
+  });
+
   // T-AUTH-08: 偽の Cookie は通さない
   it('偽の Cookie では 401', async () => {
     await request(app.getHttpServer()).get(PROTECTED).set('Cookie', 'better-auth.session_token=forged.value').expect(401);

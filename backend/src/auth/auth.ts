@@ -21,6 +21,16 @@ function assertValidName(name: string): void {
   }
 }
 
+// 追加で信頼する送り元（カンマ区切り）。https の「入口だけ」（https://xxxx.cloudfront.net）しか受け付けない。
+// 道のり・http・ワイルドカード（*）は黙って捨てる（書き間違いで守りが広がらないように）。空・未設定なら何も足さない
+export function parseExtraTrustedOrigins(value: string | undefined): string[] {
+  if (!value) return [];
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^https:\/\/[a-z0-9.-]+$/i.test(s));
+}
+
 // 認証の設定（docs/design.md 2章）。メール＋パスワードで登録・ログインし、Cookie でセッションを持つ。
 // 受け付けるパスは /api/auth/*（sign-up/email・sign-in/email・sign-out・get-session ほか）。
 export function createAuth(db: Db, storage: VideoStorage = createVideoStorage()) {
@@ -37,6 +47,8 @@ export function createAuth(db: Db, storage: VideoStorage = createVideoStorage())
     secret,
     // 画面と同じサイトで動かす（/api/* を CloudFront の下に置く）。Cookie は同じサイトにだけ付く
     baseURL,
+    // 既定で信頼するのは baseURL だけ。確認用の入口（infra/preview.tf）からのログイン・書き込みも受け付けるため、足す分を環境変数で渡す
+    trustedOrigins: parseExtraTrustedOrigins(process.env.EXTRA_TRUSTED_ORIGINS),
     basePath: '/api/auth',
     // usePlural: 表名を複数形（users・sessions・accounts・verifications）にする（docs/database-design.md）
     database: drizzleAdapter(db, { provider: 'pg', usePlural: true, schema }),

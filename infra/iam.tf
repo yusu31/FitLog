@@ -27,8 +27,13 @@ data "aws_iam_policy_document" "lambda_secrets" {
     sid = "ReadOwnParameters"
     # GetParameters（まとめて読む）: backend/src/config/ssm-secrets.ts が起動時に3つを1回で読むために使う。
     # GetParameter（1件ずつ）だけでは、まとめて読む呼び出しが拒否される（IAM シミュレーターで implicitDeny を確認）
-    actions   = ["ssm:GetParameter", "ssm:GetParameters"]
-    resources = [for p in aws_ssm_parameter.secret : p.arn]
+    actions = ["ssm:GetParameter", "ssm:GetParameters"]
+    # 3つの秘密情報＋確認用の入口（preview.tf）。確認用の分は名前から組み立てる（リソースを参照すると依存が輪になる）。
+    # 許可が無い名前が1つでも混ざると、まとめて読む呼び出し全体が拒否され API が起動しない。だから Lambda は、この許可の後に更新する（lambda.tf の depends_on）
+    resources = concat(
+      [for p in aws_ssm_parameter.secret : p.arn],
+      ["arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${local.extra_trusted_origins_name}"],
+    )
   }
 }
 

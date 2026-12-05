@@ -42,7 +42,8 @@ describe('loadSecretsFromSsm', () => {
     await loadSecretsFromSsm(env, client);
     expect(calls).toHaveLength(1);
     expect(calls[0]?.WithDecryption).toBe(true);
-    expect([...(calls[0]?.Names ?? [])].sort()).toEqual(Object.keys(allValues).sort());
+    // 必須の3つに、無くてもよい設定（確認用の入口）の名前も一緒に問い合わせる
+    expect([...(calls[0]?.Names ?? [])].sort()).toEqual([...Object.keys(allValues), `${PREFIX}/extra-trusted-origins`].sort());
     expect(env.DATABASE_URL).toBe('postgres://u:pw-DB-SECRET@host/db');
     expect(env.BETTER_AUTH_SECRET).toBe('auth-SECRET-0123456789-0123456789-0123');
     expect(env.BETTER_AUTH_URL).toBe('https://abc.cloudfront.net');
@@ -108,5 +109,19 @@ describe('loadSecretsFromSsm', () => {
     );
     expect(error?.message).toContain('Parameter Store');
     expect(error?.cause).toBe(boom);
+  });
+
+  // T-SSM-08: 無くてもよい設定（確認用の入口）。あれば環境変数に入れ、無くても失敗しない
+  it('extra-trusted-origins はあれば入れ、無くても起動を止めない', async () => {
+    const withExtra = fakeSsm({ ...allValues, [`${PREFIX}/extra-trusted-origins`]: 'https://d9.cloudfront.net' });
+    const env1: NodeJS.ProcessEnv = { FITLOG_SSM_PREFIX: PREFIX };
+    await loadSecretsFromSsm(env1, withExtra.client);
+    expect(env1.EXTRA_TRUSTED_ORIGINS).toBe('https://d9.cloudfront.net');
+
+    const without = fakeSsm(allValues);
+    const env2: NodeJS.ProcessEnv = { FITLOG_SSM_PREFIX: PREFIX };
+    await loadSecretsFromSsm(env2, without.client);
+    expect(env2.EXTRA_TRUSTED_ORIGINS).toBeUndefined();
+    expect(env2.BETTER_AUTH_URL).toBe('https://abc.cloudfront.net');
   });
 });
