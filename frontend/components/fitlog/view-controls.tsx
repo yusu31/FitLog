@@ -13,7 +13,7 @@ import { PhoneViewSwitch } from './phone-view-switch';
 export function ViewControls() {
   const { data: session } = useAppSession();
   return (
-    <div className="fixed top-3 right-4 z-30 hidden items-center gap-2 min-[1024px]:flex">
+    <div data-floating-controls className="fixed top-3 right-4 z-30 hidden items-center gap-2 min-[1024px]:flex">
       {session && <DemoFriendsSwitch />}
       <PhoneViewSwitch />
     </div>

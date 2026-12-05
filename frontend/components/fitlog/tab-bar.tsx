@@ -5,7 +5,10 @@ import { usePathname } from 'next/navigation';
 import { Fragment } from 'react';
 import { ClipboardList, House, User, Users } from 'lucide-react';
 import { cn } from 'cn';
-import { useGetFeedUnread } from '@/lib/api/generated';
+import { useGetFeedUnread, useGetMyAvatar } from '@/lib/api/generated';
+import { Avatar } from './avatar';
+import { PhoneViewSwitch } from './phone-view-switch';
+import { DemoFriendsSwitch } from './view-controls';
 import { Logo } from './logo';
 import { FriendToast } from './friend-toast';
 import { StartFan } from './start-fan';
@@ -27,6 +30,27 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 // 1分ごとに取り直す（画面に戻ったときも取り直す。TanStack Query の既定）。失敗しても点を出さないだけで、タブは使える
 const UNREAD_REFRESH_MS = 60_000;
 
+// PC の左メニューの一番下（⑭-1 の 4A）。右上に浮いていた「デモ仲間」「スマホ表示」の切替と、自分のアバター（押すと自分の画面）。
+// スマホでは出さない（スマホの下のタブには置かない。スマホのアバターは上のヘッダーの左）
+function NavFoot() {
+  const avatar = useGetMyAvatar();
+  return (
+    <div className="mt-auto hidden space-y-3 px-3 pb-5 pc:block">
+      <div className="flex flex-wrap gap-2">
+        <DemoFriendsSwitch />
+        <PhoneViewSwitch />
+      </div>
+      <Link
+        href="/me"
+        className="flex min-h-13 items-center gap-3 rounded-full px-2 font-extrabold text-fg outline-none hover:bg-surface/70 focus-visible:ring-4 focus-visible:ring-teal/40"
+      >
+        <Avatar avatar={avatar.data?.status === 200 ? avatar.data.data : null} size={40} />
+        <span className="min-w-0 truncate">自分の画面</span>
+      </Link>
+    </div>
+  );
+}
+
 // activeTab: 詳細画面（タブの下の画面でない所）で、どのタブを選択中にするか（02-10 R-NAV-3）。無ければ URL で決める
 export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; activeTab?: string }) {
   const pathname = usePathname() ?? '';
@@ -37,7 +61,7 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
   const newCount = typeof body?.newCount === 'number' && body.newCount > 0 ? body.newCount : undefined;
   return (
     <>
-    <nav aria-label="メイン" className="fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:h-dvh pc:w-56 pc:shrink-0 pc:translate-x-0 pc:self-start pc:border-t-0 pc:bg-transparent">
+    <nav aria-label="メイン" data-shell-nav className="fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:flex pc:h-dvh pc:w-64 pc:shrink-0 pc:translate-x-0 pc:flex-col pc:self-start pc:border-t-0 pc:bg-transparent">
       {/* PC の左の列の一番上にロゴと名前（02-10 監査 #30。サイドバーに何のアプリか分かるものが無かった）。スマホの下タブには出さない */}
       <div className="hidden px-6 pt-6 pc:block">
         <Logo size={32} withName />
@@ -54,15 +78,16 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-13 short:h-11 w-full flex-col items-center justify-center gap-0.5 rounded-fl text-note font-bold outline-none',
-                  'pc:h-12 pc:w-full pc:flex-row pc:justify-start pc:gap-3 pc:px-4 pc:text-sm',
+                  // ⑭-1: PC は X のように大きい文字（20px）と丸い形。選んだ所だけ太字
+                  'pc:h-13 pc:w-full pc:flex-row pc:justify-start pc:gap-4 pc:rounded-full pc:px-4 pc:text-xl pc:font-medium',
                   'focus-visible:ring-4 focus-visible:ring-teal/40',
                   // 選択中の文字は濃いティール（ティール10%の背景の上で 4.5 以上）
                   // PC（lg）のメニューは灰色の地の上なので、選択中は白い面・ほかは濃いめの文字にして 4.5:1 を保つ
-                  active ? 'bg-teal/10 text-brand pc:bg-surface' : 'text-fg-subtle pc:text-fg-muted',
+                  active ? 'bg-teal/10 text-brand pc:bg-surface pc:font-extrabold' : 'text-fg-subtle pc:text-fg pc:hover:bg-surface/70',
                 )}
               >
                 <span className="relative">
-                  <Icon aria-hidden className="size-6" strokeWidth={active ? 2.6 : 2.2} />
+                  <Icon aria-hidden className="size-6 pc:size-7" strokeWidth={active ? 2.6 : 2.2} />
                   {dot && (
                     <span
                       data-testid="friends-new-badge"
@@ -83,6 +108,7 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
           );
         })}
       </ul>
+      {signedIn && <NavFoot />}
     </nav>
     {signedIn && <FriendToast latest={unread.data?.status === 200 ? unread.data.data.latestFriendRecord : undefined} loaded={unread.data?.status === 200} />}
     </>

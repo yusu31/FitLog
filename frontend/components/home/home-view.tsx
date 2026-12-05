@@ -24,6 +24,7 @@ export function HomeView() {
     <>
       {/* 右上: スマホはデモ仲間の切替＋歯車。PC はデモ仲間を画面の右上（view-controls）に出すので、ここは歯車だけ（02-10 C-02・C-21: ベルは廃止し、通知は設定の先頭へ） */}
       <PageTitle
+        logo
         action={
           <div className="flex items-center gap-1">
             <DemoFriendsSwitch className="min-[1024px]:hidden" />
