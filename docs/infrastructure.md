@@ -314,3 +314,18 @@ Lambda は、同時に来たリクエストの数だけ**別々の実行環境**
 ## 追記: 応答の守りのヘッダ（02-10 G-06・Issue #531・2026-12-02）
 
 CloudFront の応答ヘッダポリシー `security` を、画面（既定の振る舞い）と `/api/*` に付けた。`/serwist/*` は Service Worker 用のポリシーに同じ4つを書き足した（1つの振る舞いにポリシーは1つだけ）。中身: HSTS 1年（include_subdomains なし＝cloudfront.net の他の名前に及ばない）・`X-Content-Type-Options: nosniff`・`X-Frame-Options: DENY`（アプリの中に iframe は無い）・`Referrer-Policy: strict-origin-when-cross-origin`（招待の ?token= を外へ渡さない）。料金は変わらない。**CSP は入れない**（MapLibre の worker・OpenFreeMap・動画の blob:・Service Worker と食い違うと画面が壊れる。入れるなら Report-Only で測ってから）。反映は terraform apply が要る（公開版の更新と一緒に、本人の指示で）。
+
+## 追記: 確認用の入口（Issue #657・2026-12-06）
+
+見た目・操作の PR を、マージ前に本人がスマホと PC で操作して確かめる URL（CLAUDE.md「見た目・操作の変更の進め方」⑤）。`infra/preview.tf`。
+
+| 項目 | 中身 |
+|---|---|
+| 作るもの | 確認用の CloudFront 1つ・確認用の画面の S3 1つ（公開ブロック・OAC だけが読める）・Lambda の呼び出し許可2つ・Parameter Store の `extra-trusted-origins`（String） |
+| 振り分け | 画面＝確認用の S3、`/api/*`＝**本番の Lambda**（データも本番と同じ）。守りのヘッダ・CloudFront Function・OAC は本番と同じものを使い回す |
+| 本番に入る変更 | better-auth の Origin 検査が確認用の入口も受け付ける（`trustedOrigins`。値は Parameter Store から起動時に読む＝Lambda の環境変数に書くと依存が輪になる）。動画の S3 の CORS に確認用の入口を足す。Lambda の読み取り許可に `extra-trusted-origins` を足し、Lambda の更新はその許可の後（`depends_on`） |
+| 置き方 | `scripts/deploy-preview.sh`（今のブランチを組み立てて確認用の S3 へ。本番のバケットには触れない） |
+| お金 | CloudFront・S3 の無料枠内の見込み（確認する人は本人1人）。実額は1か月使うまで分からない |
+| 限り | 同時に確認できるのは1つのブランチ。API を変える PR は確かめられない（そのときは確認用の API と DB を分ける案を再判断） |
+
+採らなかった案: Cloudflare Pages（画面が同じ場所の `/api` を呼ぶ作りなのでそのままではログインできない・サービスが増える）／確認用の API と DB を最初から分ける（半日以上・DB の無料枠が未調査。⑥で API を変えるときに再判断）／信頼する送り元を `https://*.cloudfront.net` にする（他人の CloudFront まで信頼してしまう）。

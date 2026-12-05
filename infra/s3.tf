@@ -72,7 +72,11 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "videos" {
 resource "aws_s3_bucket_cors_configuration" "videos" {
   bucket = aws_s3_bucket.videos.id
   cors_rule {
-    allowed_origins = ["https://${aws_cloudfront_distribution.main.domain_name}"]
+    # 本番の入口と、確認用の入口（preview.tf）。確認用でも動画を撮って送れるように
+    allowed_origins = [
+      "https://${aws_cloudfront_distribution.main.domain_name}",
+      "https://${aws_cloudfront_distribution.preview.domain_name}",
+    ]
     allowed_methods = ["POST", "GET", "HEAD"]
     allowed_headers = ["*"]
     max_age_seconds = 3000

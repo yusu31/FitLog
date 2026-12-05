@@ -1,5 +1,29 @@
 import type { Db } from '../db/db.module.js';
-import { createAuth } from './auth.js';
+import { createAuth, parseExtraTrustedOrigins } from './auth.js';
+
+// 確認用の入口（infra/preview.tf）を信頼する送り元に足す値の読み方
+describe('parseExtraTrustedOrigins', () => {
+  // T-AUTH-U-04: 未設定・空なら何も足さない
+  it('未設定・空なら空の一覧', () => {
+    expect(parseExtraTrustedOrigins(undefined)).toEqual([]);
+    expect(parseExtraTrustedOrigins('')).toEqual([]);
+  });
+
+  // T-AUTH-U-05: https の入口だけを通し、カンマ区切り・前後の空白を扱う
+  it('https の入口だけをカンマ区切りで読む', () => {
+    expect(parseExtraTrustedOrigins(' https://d111.cloudfront.net , https://d222.cloudfront.net')).toEqual([
+      'https://d111.cloudfront.net',
+      'https://d222.cloudfront.net',
+    ]);
+  });
+
+  // T-AUTH-U-06: 書き間違いで守りが広がらないよう、http・道のり付き・ワイルドカードは捨てる
+  it('http・道のり付き・ワイルドカードは捨てる', () => {
+    expect(
+      parseExtraTrustedOrigins('http://d1.cloudfront.net,https://d2.cloudfront.net/path,https://*.cloudfront.net,*'),
+    ).toEqual([]);
+  });
+});
 
 // 設定漏れで起動を止める（DB には触れないので、空の db で足りる）
 describe('createAuth の必須設定', () => {

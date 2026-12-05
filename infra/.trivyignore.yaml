@@ -3,11 +3,11 @@
 # 検査のしかた: docs/infra-spike-runbook.md の「検査」。見直しの正本: docs/dev-harness.md（P2）。
 misconfigurations:
   - id: AWS-0010
-    paths: ["cloudfront.tf"]
+    paths: ["cloudfront.tf", "preview.tf"]
     statement: "CloudFront の Free プランはログが出ない仕様（infrastructure.md 6章）。ログが要る調査は Lambda 側のログ（構造化ログ）で行う"
     expired_at: 2026-12-31
   - id: AWS-0011
-    paths: ["cloudfront.tf"]
+    paths: ["cloudfront.tf", "preview.tf"]
     statement: "WAF は課金が発生する（月額＋リクエスト課金）ので付けない（2026-11-20 本人決定「課金できない」）。Free プランで基本ルールが無料で使えると確認できたら付ける。見直しは課金してよい状況になったとき"
     expired_at: 2026-12-31
   - id: AWS-0017
@@ -19,14 +19,14 @@ misconfigurations:
     statement: "X-Ray（呼び出しの追跡）は追加費用がかかる。少人数のアプリには不要。性能の調べものはログの処理時間（durationMs）で行う"
     expired_at: 2026-12-31
   - id: AWS-0089
-    paths: ["s3.tf"]
+    paths: ["s3.tf", "preview.tf"]
     statement: "S3 のアクセスログは使わない。バケットは CloudFront 以外から読めず、誰が読んだかは CloudFront 側で足りる（Free プランはログが出ないので、本番で必要なら再検討）"
     expired_at: 2026-12-31
   - id: AWS-0090
-    paths: ["s3.tf"]
+    paths: ["s3.tf", "preview.tf"]
     statement: "画面用のバケットは、ビルドのたびに全部置き直すファイルだけ。履歴（バージョニング）は不要で、増えると保存料金が増える。動画・GPX 用（02-4）は別途判断する"
     expired_at: 2026-12-31
   - id: AWS-0132
-    paths: ["s3.tf"]
+    paths: ["s3.tf", "preview.tf"]
     statement: "S3 の暗号化は標準（AWS 管理）のまま。自分の鍵（KMS CMK）は追加費用がかかるので使わない（infrastructure.md 4.3章で決定済み）"
     expired_at: 2026-12-31

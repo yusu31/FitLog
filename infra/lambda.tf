@@ -46,6 +46,8 @@ resource "aws_lambda_function" "api" {
   depends_on = [
     aws_cloudwatch_log_group.lambda,
     aws_iam_role_policy_attachment.lambda_logs,
+    # 新しいコードが読む設定（extra-trusted-origins）の許可を、コードの更新より先に入れる（iam.tf）
+    aws_iam_role_policy.lambda_secrets,
   ]
 }
 
