@@ -63,13 +63,14 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
 
 // タブの画面の見出し＝上に貼り付くヘッダー（⑭-1・Issue #659。X の形）。半透明＋ぼかしで、下の中身が透けて見える。
 // スマホ: 1行に「左＝自分のアバター（押すと自分の画面）・中央＝画面名（ホームだけ FitLog のロゴ）・右＝action」。
+// 右の action が広い画面（ホームのデモ仲間の切替）でもはみ出さないよう、中央の列が残りの幅を使う（真ん中からは少しずれる）。
 // PC: 左メニューにロゴと自分のアバターがあるので、「左＝画面名・右＝action」だけ。
 // logo: ホームの画面。スマホでは画面名の代わりにロゴを見せる（h1 は読み上げ用に残す）
 // reserveCorner: 右上にキャラ（Sprite placement="corner"）を置く画面は、見出しの右を空けて重ならないようにする
 // action: 見出しと同じ行の右端に置く部品（歯車など）
 export function PageTitle({ children, reserveCorner = false, action, logo = false }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode; logo?: boolean }) {
   return (
-    <header className="sticky top-0 z-20 grid min-h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4">
+    <header className="sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4">
       <MyAvatarLink />
       <h1 className={cn('min-w-0 truncate text-center text-header-title font-extrabold pc:text-left', logo && 'sr-only pc:not-sr-only', reserveCorner && 'pr-24')}>{children}</h1>
       {logo && (
