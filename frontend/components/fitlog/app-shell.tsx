@@ -68,29 +68,31 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
 // logo: ホームの画面。スマホでは画面名の代わりにロゴを見せる（h1 は読み上げ用に残す）
 // reserveCorner: 右上にキャラ（Sprite placement="corner"）を置く画面は、見出しの右を空けて重ならないようにする
 // action: 見出しと同じ行の右端に置く部品（歯車など）
-export function PageTitle({ children, reserveCorner = false, action, logo = false }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode; logo?: boolean }) {
+// overlayWhenShort: 低い画面（スマホの横向き）では行を作らず、action だけを画面の右上に重ねる（記録タブ。主ボタンを最初の画面に入れる L3）
+export function PageTitle({ children, reserveCorner = false, action, logo = false, overlayWhenShort = false }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode; logo?: boolean; overlayWhenShort?: boolean }) {
+  const overlay = overlayWhenShort && 'short:pointer-events-none short:absolute short:inset-x-0 short:top-0 short:min-h-0 short:border-0 short:bg-transparent short:backdrop-blur-none';
   return (
-    <header className="sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4">
-      <MyAvatarLink />
-      <h1 className={cn('min-w-0 truncate text-center text-header-title font-extrabold pc:text-left', logo && 'sr-only pc:not-sr-only', reserveCorner && 'pr-24')}>{children}</h1>
+    <header className={cn("sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4", overlay)}>
+      <MyAvatarLink className={overlayWhenShort ? 'short:hidden' : undefined} />
+      <h1 className={cn('min-w-0 truncate text-center text-header-title font-extrabold pc:text-left', logo && 'sr-only pc:not-sr-only', overlayWhenShort && 'short:sr-only', reserveCorner && 'pr-24')}>{children}</h1>
       {logo && (
         <span className="flex justify-center pc:hidden">
           <Logo size={28} withName />
         </span>
       )}
-      <div className="flex min-w-0 items-center justify-end gap-1">{action}</div>
+      <div className={cn('flex min-w-0 items-center justify-end gap-1', overlayWhenShort && 'short:pointer-events-auto short:col-start-3')}>{action}</div>
     </header>
   );
 }
 
 // スマホの上端の左: 自分のアバター。押すと自分の画面（⑭-1 の 3A）。PC は左メニューの一番下に同じものがあるので出さない
-function MyAvatarLink() {
+function MyAvatarLink({ className }: { className?: string }) {
   const avatar = useGetMyAvatar();
   return (
     <Link
       href="/me"
       aria-label="自分の画面"
-      className="flex size-11 items-center justify-center justify-self-start rounded-full outline-none focus-visible:ring-4 focus-visible:ring-teal/40 pc:hidden"
+      className={cn('flex size-11 items-center justify-center justify-self-start rounded-full outline-none focus-visible:ring-4 focus-visible:ring-teal/40 pc:hidden', className)}
     >
       <Avatar avatar={avatar.data?.status === 200 ? avatar.data.data : null} size={34} />
     </Link>

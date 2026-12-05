@@ -63,7 +63,7 @@ export function TodayView() {
   if (week.isPending || workouts.isPending) {
     return (
       <div aria-busy="true" aria-label="読み込み中">
-        <PageTitle action={<SettingsLink />}>記録</PageTitle>
+        <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
         <div className="h-[128px] animate-pulse bg-canvas" />
         <div className="mx-4 mt-4 h-44 animate-pulse rounded-fl bg-canvas" />
         <div className="mx-4 mt-4 h-16 animate-pulse rounded-fl bg-canvas" />
@@ -94,7 +94,7 @@ export function TodayView() {
 
   return (
     <>
-      <PageTitle action={<SettingsLink />}>記録</PageTitle>
+      <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
       {days.length === 7 ? (
         <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} />
       ) : (
