@@ -33,7 +33,7 @@ const yesterdayCell = () => screen.getByRole('button', { name: /^11\/3 火曜/ }
 const cellName = (c: HTMLElement): string | null => c.getAttribute('aria-label') ?? c.querySelector('[data-testid="week-name"]')?.textContent ?? null;
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 vi.mock('@/lib/auth-client', () => ({
   authClient: { useSession: () => ({ data: { user: { id: 'u1' } }, isPending: false }) },
 }));
@@ -582,6 +582,30 @@ describe('TodayView（S-10 今日）', () => {
       expect(within(menu).getByRole('link', { name: /スクワット/ })).toHaveAttribute('href', '/record?exercise=sq&day=yesterday');
       expect(screen.getByRole('link', { name: /種目を足す/ })).toHaveAttribute('href', '/exercises?day=yesterday');
       expect(screen.getByRole('link', { name: /ランを記録/ })).toHaveAttribute('href', '/run?day=yesterday');
+    });
+
+    // ⑭-2: ホームの日付バーで日を押すと ?day= 付きで開く。開いたらその日が選ばれている。範囲の外は今日のまま
+    it('URL に ?day=2026-11-02 があれば、開いたときにその日（月曜）が選ばれている', async () => {
+      window.history.pushState(null, '', '/log/?day=2026-11-02');
+      try {
+        renderWithQuery(<TodayView />);
+        await findTodayCell();
+        expect(await screen.findByRole('heading', { level: 2, name: '11月2日（月）' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^11\/2 月曜/ })).toHaveAttribute('aria-pressed', 'true');
+        expect(todayCell()).toHaveAttribute('aria-pressed', 'false');
+      } finally {
+        window.history.pushState(null, '', '/');
+      }
+    });
+
+    it('URL の ?day= が範囲の外（先週・形が違う）なら今日のまま', async () => {
+      for (const bad of ['2026-10-01', 'abc']) {
+        window.history.pushState(null, '', `/log/?day=${bad}`);
+        const view = renderWithQuery(<TodayView />);
+        expect(await findTodayCell()).toHaveAttribute('aria-pressed', 'true');
+        view.unmount();
+      }
+      window.history.pushState(null, '', '/');
     });
 
     // 02-9 PR 2 ③: 今週（月曜 11/2〜）の過ぎた日も選べる

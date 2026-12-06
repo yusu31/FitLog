@@ -1,14 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Check, Moon } from 'lucide-react';
-import { cn } from 'cn';
 import { MyChara } from '@/components/fitlog/my-chara';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { GROUND_NAMES } from '@/components/friends/friends-text';
-import type { GroupBackground, WeekDay } from '@/lib/api/generated';
+import type { GroupBackground } from '@/lib/api/generated';
 import { useGetCurrentGroup, useGetWeek, useListRecords } from '@/lib/api/generated';
-import { WEEKDAYS, formatMonthDay, weekdayIndex } from '@/lib/format';
 import { pickHomeBeat, pickHomeGhost } from '@/lib/home-ghost';
 import { HOME_MESSAGES } from '@/lib/messages';
 import { toLocalDate } from '@/lib/shared/local-date';
@@ -17,12 +14,11 @@ import { toLocalDate } from '@/lib/shared/local-date';
 // - 主役は1つ（Duolingo のタブ改修: 枠を入れ子にせず、余白で区切る）。ホームの一番上に、自分のキャラが立つ舞台を置く
 // - キャラは舞台の真ん中に1か所だけ（Finch）。今日の一言は、キャラの吹き出し（文字を写真の上に直接置かないので、読みやすさが絵に左右されない）
 // - やることは1つを大きく（Nike Run Club・Duolingo の大きな開始ボタン）。記録済みの日は「記録を見る」
-// - 今週の7日は小さなドット（記録=金・休み=紫・まだ=薄い）。円の輪（Apple の Activity rings）は Apple の規約で真似ない
+// - 今週の7日は、ホームの上の日付バー（記録タブと同じ部品。⑭-2）で見せる。円の輪（Apple の Activity rings）は Apple の規約で真似ない
 // 地面の絵はグループの背景（仲間タブの運動場と同じ絵。グループが無ければ運動場）。160×90 の本物のドット絵なので、
 // スマホは3倍・PC は4倍の整数倍で敷く（半端な倍率だとドットの大きさが不ぞろいになる。02-10 監査 ⑤ と同じ理由）。キャラも 64px の2倍。
 // 責める言葉・下回りの表示・連続日数は出さない（要件）。前回の数字は小さく添えるだけ（02-10 C-23）
 const CONFETTI = ['bg-gold left-[12%] top-3', 'bg-coral left-[30%] top-1', 'bg-white left-[52%] top-4', 'bg-gold left-[70%] top-2', 'bg-coral left-[86%] top-5'];
-const DOT_TEXT = { rec: '記録あり', rest: 'おやすみ', none: 'まだ' } as const;
 
 export function HomeStage() {
   const today = toLocalDate(new Date());
@@ -48,9 +44,6 @@ export function HomeStage() {
         style={{ backgroundImage: `url(/ground/${ground}.png)` }}
       >
         <span className="sr-only">{GROUND_NAMES[ground]}</span>
-        <p className="absolute top-3 left-3 rounded-full bg-black/55 px-3 py-1 text-note font-extrabold text-white">
-          {formatMonthDay(today)}（{WEEKDAYS[weekdayIndex(today)]}）
-        </p>
         {status === 'rec' && (
           // 紙吹雪は飾り（読み上げない・動かさない）
           <div data-testid="home-confetti" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16">
@@ -81,10 +74,9 @@ export function HomeStage() {
         </div>
       </div>
 
-      {/* 下の欄: 今週の7日・前回・いちばん大きなボタン */}
+      {/* 下の欄: 前回・いちばん大きなボタン（今週の7日は ⑭-2 でホームの上の日付バーへ移した。舞台の左上の日付も、バーと重なるので外した） */}
       {/* 舞台の色を下まで続ける（②A）。淡いティールから白へ溶かし、白いカードへの落差をなくす */}
       <div data-testid="home-band" className="space-y-3 bg-gradient-to-b from-teal-light from-60% to-surface px-4 pt-3 pb-4">
-        {days.length === 7 && <WeekDots days={days} today={today} />}
         {status === 'none' && ghost && (
           <p data-testid="home-ghost-text" className="text-note font-bold text-fg-muted">
             {/* 「セット／）」で折れないよう、日付と中身をそれぞれ折れない塊にする */}
@@ -98,41 +90,5 @@ export function HomeStage() {
         </Link>
       </div>
     </section>
-  );
-}
-
-// 今週の7日のドット（月曜始まり）。色だけに頼らず形（✓・月）でも分かる。押せない表示（日を選ぶのは記録の画面の週の帯）
-function WeekDots({ days, today }: { days: readonly WeekDay[]; today: string }) {
-  return (
-    <ol aria-label="今週の7日" data-testid="home-week" className="flex items-center justify-between gap-1 max-[239px]:flex-wrap max-[239px]:justify-start max-[239px]:gap-y-2">
-      {days.map((day) => {
-        const status = day.date > today ? 'none' : day.status;
-        const isToday = day.date === today;
-        const label = WEEKDAYS[weekdayIndex(day.date)];
-        return (
-          <li
-            key={day.date}
-            aria-label={`${formatMonthDay(day.date)} ${label}曜 ${isToday ? '今日 ' : ''}${DOT_TEXT[status]}`}
-            aria-current={isToday ? 'date' : undefined}
-            className="flex flex-1 flex-col items-center gap-1 max-[239px]:flex-none max-[239px]:basis-[calc(25%-4px)]"
-          >
-            <span aria-hidden="true" className={cn('text-note font-bold', isToday ? 'text-fg' : 'text-fg-muted')}>
-              {label}
-            </span>
-            <span
-              aria-hidden="true"
-              data-status={status}
-              className={cn(
-                'flex size-8 items-center justify-center rounded-lg border-2 max-[239px]:size-6',
-                status === 'rec' ? 'border-fg bg-gold text-fg' : status === 'rest' ? 'border-fg bg-grape text-white' : 'border-line-dark bg-canvas',
-                isToday && 'ring-2 ring-teal-dark ring-offset-2 ring-offset-surface',
-              )}
-            >
-              {status === 'rec' ? <Check className="size-4" strokeWidth={3} /> : status === 'rest' ? <Moon className="size-4" /> : null}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
