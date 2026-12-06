@@ -23,7 +23,7 @@ describe('文字サイズ（V-08・A13-5）', () => {
   });
 
   it('h1 の大きさは見出しのトークン（text-page-title）1種だけ', () => {
-    const bad = sources.filter((s) => [...code(s.text).matchAll(/<h1\s[^>]*className="([^"]*)"/g)].some((m) => !/text-page-title|sr-only/.test(m[1])));
+    const bad = sources.filter((s) => [...code(s.text).matchAll(/<h1\s[^>]*className="([^"]*)"/g)].some((m) => !/text-page-title|text-header-title|sr-only/.test(m[1])));
     expect(bad.map((s) => s.path)).toEqual([]);
   });
 });

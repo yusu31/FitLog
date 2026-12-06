@@ -29,6 +29,7 @@ import { buildMenu, type MenuItem, type TodayMenu } from '@/lib/today-menu';
 import { shouldWelcomeBack } from '@/lib/welcome-back';
 import { RoutineStarter } from '@/components/routine/routine-starter';
 import { SettingsLink } from '@/components/fitlog/settings-link';
+import { PageTitle } from '@/components/fitlog/app-shell';
 import { WeekStrip } from './week-strip';
 import { useWeightUnit } from '@/lib/use-preferences';
 
@@ -62,7 +63,7 @@ export function TodayView() {
   if (week.isPending || workouts.isPending) {
     return (
       <div aria-busy="true" aria-label="読み込み中">
-        <h1 className="sr-only">記録</h1>
+        <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
         <div className="h-[128px] animate-pulse bg-canvas" />
         <div className="mx-4 mt-4 h-44 animate-pulse rounded-fl bg-canvas" />
         <div className="mx-4 mt-4 h-16 animate-pulse rounded-fl bg-canvas" />
@@ -93,9 +94,9 @@ export function TodayView() {
 
   return (
     <>
-      <h1 className="sr-only">記録</h1>
+      <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
       {days.length === 7 ? (
-        <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} corner={<SettingsLink onDark />} />
+        <WeekStrip days={days} today={today} selected={selected} selectable={selectableDates(new Date())} onSelect={onSelectDate} />
       ) : (
         <LoadFailure message={LOAD_ERROR} onRetry={retryAll} className="m-4" />
       )}

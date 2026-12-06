@@ -94,7 +94,7 @@ export function StartFan() {
 
   return (
     <li
-      className="fan relative flex min-w-0 max-w-14 flex-1 items-center pc:order-first pc:mb-2 pc:block pc:max-w-none pc:flex-none"
+      className="fan relative flex min-w-0 max-w-14 flex-1 items-center pc:order-last pc:mt-3 pc:block pc:max-w-none pc:flex-none"
       data-open={open}
       onPointerEnter={(e) => {
         if (e.pointerType !== 'mouse') return;
@@ -131,7 +131,7 @@ export function StartFan() {
         onPointerCancel={onPointerCancel}
         onContextMenu={(e) => e.preventDefault()}
         style={{ touchAction: 'none', WebkitTouchCallout: 'none', userSelect: 'none' }}
-        className="fl-thick flex aspect-square w-full max-w-14 short:max-w-11 short:pc:max-w-none items-center justify-center gap-2 rounded-full bg-teal-dark text-white outline-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-fl pc:text-lg pc:font-extrabold pc:tracking-wider"
+        className="fl-thick flex aspect-square w-full max-w-14 short:max-w-11 short:pc:max-w-none items-center justify-center gap-2 rounded-full bg-teal-dark text-white outline-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-full pc:text-lg pc:font-extrabold pc:tracking-wider"
       >
         <Plus aria-hidden className={`size-7 transition-transform pc:size-5 ${open ? 'rotate-45' : ''} motion-reduce:transition-none`} strokeWidth={3} />
         <span aria-hidden className="hidden pc:inline">

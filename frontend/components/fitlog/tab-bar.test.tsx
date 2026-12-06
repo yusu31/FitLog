@@ -30,6 +30,23 @@ describe('TabBar（下のタブ）', () => {
     expect(screen.getByRole('button', { name: 'START 記録を始める' })).toBeInTheDocument();
   });
 
+  it('⑭-1: ログイン中は、PC の左の列の一番下に「デモ仲間」「スマホ表示」の切替と自分の画面への入口（スマホでは hidden）', () => {
+    pathname = '/home/';
+    render(<TabBar signedIn />);
+    const me = screen.getByRole('link', { name: '自分の画面' });
+    expect(me).toHaveAttribute('href', '/me');
+    const foot = me.parentElement as HTMLElement;
+    expect(foot).toHaveClass('hidden', 'pc:block');
+    expect(within(foot).getByRole('button', { name: /デモ仲間/ })).toBeInTheDocument();
+    expect(within(foot).getAllByRole('button').length).toBe(2);
+  });
+
+  it('⑭-1: ログインしていないときは、左の列の一番下を出さない', () => {
+    pathname = '/home/';
+    render(<TabBar />);
+    expect(screen.queryByRole('link', { name: '自分の画面' })).not.toBeInTheDocument();
+  });
+
   it('PC の左の列の上にロゴと名前がある（スマホでは hidden。02-10 監査 #30）', () => {
     pathname = '/home/';
     render(<TabBar />);

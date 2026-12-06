@@ -2,9 +2,13 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { cn } from 'cn';
+import { useGetMyAvatar } from '@/lib/api/generated';
 import { clearJustSignedIn, loginRedirectPath } from '@/lib/login-failure';
 import { useAppSession } from '@/lib/use-app-session';
+import { Avatar } from './avatar';
+import { Logo } from './logo';
 import { SideFriends } from './side-friends';
 import { SyncBanner } from './sync-banner';
 import { TabBar } from './tab-bar';
@@ -57,17 +61,41 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
   );
 }
 
-// 画面の見出し（v8 の .title）
+// タブの画面の見出し＝上に貼り付くヘッダー（⑭-1・Issue #659。X の形）。半透明＋ぼかしで、下の中身が透けて見える。
+// スマホ: 1行に「左＝自分のアバター（押すと自分の画面）・中央＝画面名（ホームだけ FitLog のロゴ）・右＝action」。
+// 右の action が広い画面（ホームのデモ仲間の切替）でもはみ出さないよう、中央の列が残りの幅を使う（真ん中からは少しずれる）。
+// PC: 左メニューにロゴと自分のアバターがあるので、「左＝画面名・右＝action」だけ。
+// logo: ホームの画面。スマホでは画面名の代わりにロゴを見せる（h1 は読み上げ用に残す）
 // reserveCorner: 右上にキャラ（Sprite placement="corner"）を置く画面は、見出しの右を空けて重ならないようにする
-// action: 見出しと同じ行の右端に置く部品（ホームの通知のベル。①）
-export function PageTitle({ children, reserveCorner = false, action }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode }) {
-  const h1 = <h1 className={cn('px-4 pt-[18px] text-page-title font-extrabold', reserveCorner && 'pr-24')}>{children}</h1>;
-  if (!action) return h1;
+// action: 見出しと同じ行の右端に置く部品（歯車など）
+// overlayWhenShort: 低い画面（スマホの横向き）では行を作らず、action だけを画面の右上に重ねる（記録タブ。主ボタンを最初の画面に入れる L3）
+export function PageTitle({ children, reserveCorner = false, action, logo = false, overlayWhenShort = false }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode; logo?: boolean; overlayWhenShort?: boolean }) {
+  const overlay = overlayWhenShort && 'short:pointer-events-none short:absolute short:inset-x-0 short:top-0 short:min-h-0 short:border-0 short:bg-transparent short:backdrop-blur-none';
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-2 pr-3">
-      {h1}
-      <div className="ml-auto shrink-0 pt-2">{action}</div>
-    </div>
+    <header className={cn("sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4", overlay)}>
+      <MyAvatarLink className={overlayWhenShort ? 'short:hidden' : undefined} />
+      <h1 className={cn('min-w-0 truncate text-center text-header-title font-extrabold pc:text-left', logo && 'sr-only pc:not-sr-only', overlayWhenShort && 'short:sr-only', reserveCorner && 'pr-24')}>{children}</h1>
+      {logo && (
+        <span className="flex justify-center pc:hidden">
+          <Logo size={28} withName />
+        </span>
+      )}
+      <div className={cn('flex min-w-0 items-center justify-end gap-1', overlayWhenShort && 'short:pointer-events-auto short:col-start-3')}>{action}</div>
+    </header>
+  );
+}
+
+// スマホの上端の左: 自分のアバター。押すと自分の画面（⑭-1 の 3A）。PC は左メニューの一番下に同じものがあるので出さない
+function MyAvatarLink({ className }: { className?: string }) {
+  const avatar = useGetMyAvatar();
+  return (
+    <Link
+      href="/me"
+      aria-label="自分の画面"
+      className={cn('flex size-11 items-center justify-center justify-self-start rounded-full outline-none focus-visible:ring-4 focus-visible:ring-teal/40 pc:hidden', className)}
+    >
+      <Avatar avatar={avatar.data?.status === 200 ? avatar.data.data : null} size={34} />
+    </Link>
   );
 }
 

@@ -5,6 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 /* 高さが低い画面（スマホを横向きにしたとき。L3）。今日の画面を詰めて、「はじめる」を最初の画面に入れる */
 @custom-variant short (@media (max-height: 500px));
+/* ⑭-1: PC の3列（左メニューあり）では、デモ仲間・スマホ表示を左メニューの一番下に出すので、右上に浮く切替（view-controls）は隠す。
+   左メニューの無い画面（ログイン・記録中など）と「スマホと同じ画面」のときは、これまでどおり右上に出す */
+@media (min-width: 64rem) {
+  html:not([data-view="phone"]) body:has([data-shell-nav]) [data-floating-controls] {
+    display: none;
+  }
+}
 /* PC 幅（1024px 以上）の表示。ただし「スマホと同じ画面」に切り替えているとき（<html data-view="phone">。02-9 ⑪）は効かない。lg: の代わりに pc: を使う */
 @custom-variant pc {
   @media (min-width: 64rem) {
@@ -42,6 +49,7 @@
   --color-night: #1e2a3a; /* 常に濃い色（暗幕・濃い札）。ダークでも変えない。白文字を載せる */
   /* 文字サイズの段階（V-08・A13-5）。text-page-title などで使う。各画面の置き換えは B13 でまとめて行う */
   --text-page-title: 28px; /* 画面の見出し h1 */
+  --text-header-title: 20px; /* 上に貼り付くヘッダーの画面名 h1（⑭-1。X と同じく1行に収める） */
   --text-section-title: 18px; /* 節の見出し */
   --text-note: 13px; /* 注記・補足。これより小さくしない */
   /* 角の丸みは 12px（docs/screen-design.md 6章）。Tailwind の rounded-xl は 16.8px になるので、別名で持つ */
