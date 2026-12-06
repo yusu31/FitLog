@@ -349,6 +349,21 @@ body {
     40% { transform: scale(1.55) rotate(-8deg); }
     100% { transform: scale(1); }
   }
+  /* スタンプの数字が縦に転がる（③A）。増えたら下から、減ったら上から入る */
+  .fl-num-roll-up {
+    display: inline-block;
+    animation: fl-num-roll-up 0.28s ease both;
+  }
+  .fl-num-roll-down {
+    display: inline-block;
+    animation: fl-num-roll-down 0.28s ease both;
+  }
+  @keyframes fl-num-roll-up {
+    from { transform: translateY(100%); }
+  }
+  @keyframes fl-num-roll-down {
+    from { transform: translateY(-100%); }
+  }
   .fl-stamp-spark {
     animation: fl-stamp-spark 0.62s ease-out both;
   }
@@ -377,6 +392,8 @@ body {
     .fl-plus1,
     .fl-confetti,
     .fl-stamp-pop,
+    .fl-num-roll-up,
+    .fl-num-roll-down,
     .fl-done-pop {
       animation: none;
     }

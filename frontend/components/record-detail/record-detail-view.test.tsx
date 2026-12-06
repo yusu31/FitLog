@@ -538,7 +538,7 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
     });
 
     it('スタンプの数と自分が付けたものをサーバーの値で出す。休みには休み用の2つだけ', async () => {
-      install({ ...rest, [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 2, mine: 'x1' }] }) });
+      install({ ...rest, [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 2, mine: 'x1', by: [] }] }) });
       renderWithQuery(<RecordDetailView />);
       expect(await screen.findByRole('button', { name: 'ゆっくりね 2' })).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByRole('button', { name: 'またあした' })).toHaveAttribute('aria-pressed', 'false');
@@ -549,13 +549,13 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
       install({ [REC]: ok(workout('r1', '2026-10-22', [])) });
       renderWithQuery(<RecordDetailView />);
       expect(await screen.findByRole('button', { name: 'ナイス' })).toHaveAttribute('aria-pressed', 'false');
-      expect(screen.getByRole('list', { name: 'スタンプ' }).querySelectorAll('button')).toHaveLength(4);
+      expect(screen.getByRole('list', { name: 'スタンプ' }).querySelectorAll('button')).toHaveLength(5);
     });
 
     it('押すと POST で付け、取り直した値を出す', async () => {
       install({
         ...rest,
-        [REACTIONS]: [ok({ items: [] }), ok({ items: [{ stampKey: 'rest_again', count: 1, mine: 'rx' }] })],
+        [REACTIONS]: [ok({ items: [] }), ok({ items: [{ stampKey: 'rest_again', count: 1, mine: 'rx', by: [] }] })],
         ['POST ' + REACTIONS]: { status: 201, body: { id: 'rx', recordId: 'r1', stampKey: 'rest_again' } },
       });
       renderWithQuery(<RecordDetailView />);
@@ -568,7 +568,7 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
     it('付けているスタンプを押すと DELETE で外す', async () => {
       install({
         ...rest,
-        [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 1, mine: 'x1' }] }),
+        [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 1, mine: 'x1', by: [] }] }),
         ['DELETE ' + REACTIONS + '/x1']: { status: 204 },
       });
       renderWithQuery(<RecordDetailView />);
@@ -587,7 +587,7 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
 
     it('U11: 自分の記録では、押すボタンを出さず、もらったスタンプだけを数つきで出す', async () => {
       search = 'id=r1&from=me';
-      install({ ...rest, [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 2, mine: null }] }) });
+      install({ ...rest, [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 2, mine: null, by: [] }] }) });
       renderWithQuery(<RecordDetailView />);
       expect(await screen.findByRole('img', { name: 'ゆっくりね 2' })).toBeInTheDocument();
       expect(screen.getByRole('list', { name: 'もらったスタンプ' }).querySelectorAll('button')).toHaveLength(0);
@@ -708,7 +708,7 @@ describe('RecordDetailView（S-21 記録の詳細）', () => {
     it('電波が無いときはスタンプも送信も削除も押せず、理由を言う', async () => {
       install({
         ...rest,
-        [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 1, mine: 'x1' }] }),
+        [REACTIONS]: ok({ items: [{ stampKey: 'rest_slow', count: 1, mine: 'x1', by: [] }] }),
         [COMMENTS]: ok({ items: [comment('c2', 'ありがとう', ME)] }),
       });
       renderWithQuery(<RecordDetailView />);
