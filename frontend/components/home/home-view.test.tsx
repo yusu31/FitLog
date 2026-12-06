@@ -3,9 +3,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { weekOf } from '@/lib/test/fake-api';
 import { toLocalDate } from '@/lib/shared/local-date';
+import { dayModeOfDate, withDay } from '@/lib/day-mode';
 import { HomeView } from './home-view';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 // ホーム（02-9 ⑫）: 自分のキャラと今日の1行・仲間のタイムライン（畳める）・ベル（見出しの行）
 const AVATAR = { body: 'A', hair: 1, hairColor: 'brown', shirtColor: 'teal', pantsColor: 'navy' };
@@ -26,6 +28,7 @@ const calls: string[] = [];
 
 beforeEach(() => {
   calls.length = 0;
+  push.mockClear();
   routes = {
     '/api/week': { status: 200, body: weekOf(today) },
     '/api/groups/current': { status: 200, body: GROUP },
@@ -81,7 +84,7 @@ describe('HomeView（ホーム）', () => {
     expect(screen.getByRole('link', { name: '記録をはじめる' })).toHaveAttribute('href', '/log');
   });
 
-  it('02-10 監査 ⑦: 一番上は今日の舞台。地面のドット絵は整数倍（スマホ3倍・PC4倍）で、キャラは 64px の2倍。今週の7日のドットがある', async () => {
+  it('02-10 監査 ⑦: 舞台の地面のドット絵は整数倍（スマホ3倍・PC4倍）で、キャラは 64px の2倍', async () => {
     routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
     renderView();
     const scene = await screen.findByTestId('home-scene');
@@ -89,9 +92,43 @@ describe('HomeView（ホーム）', () => {
     expect(scene.className).toContain('pc:[background-size:640px_360px]');
     expect(scene).toHaveAttribute('data-ground', 'yard');
     expect(within(screen.getByTestId('home-stage')).getByTestId('tappable-chara').firstElementChild).toHaveStyle({ width: '128px' });
-    const week = await screen.findByRole('list', { name: '今週の7日' });
-    expect(within(week).getAllByRole('listitem')).toHaveLength(7);
-    expect(within(week).getByText((_, el) => el?.getAttribute('aria-current') === 'date')).toHaveAccessibleName(/今日 記録あり/);
+  });
+
+  // ⑭-2（要望 ⑪）: 記録タブと同じ日付バーを舞台の上に置き、舞台の下の曜日の列と左上の日付は無くす（1A・2A）
+  it('⑭-2: 今週の7日は舞台の上の日付バー（記録タブと同じ部品）。舞台の中には曜日の列も日付も無い', async () => {
+    routes['/api/week'] = { status: 200, body: weekOf(today, { [today]: 'rec' }) };
+    renderView();
+    const strip = await screen.findByRole('region', { name: '今週' });
+    const stage = screen.getByTestId('home-stage');
+    // バーが舞台より前（上）にある
+    expect(strip.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(strip).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(strip).getByRole('button', { name: /今日 記録あり/ })).toBeInTheDocument();
+    expect(within(stage).queryByRole('list', { name: '今週の7日' })).not.toBeInTheDocument();
+    expect(within(stage).queryByText(/^\d+\/\d+（.）$/)).not.toBeInTheDocument();
+  });
+
+  // ⑭-2（3A）: 押せる日は記録タブと同じ。押すと記録タブがその日を選んだ状態で開く
+  it('⑭-2: バーの今日を押すと記録タブへ、今週の過ぎた日を押すと ?day= 付きで記録タブへ', async () => {
+    renderView();
+    const strip = await screen.findByRole('region', { name: '今週' });
+    await userEvent.click(within(strip).getByRole('button', { name: /今日/ }));
+    expect(push).toHaveBeenLastCalledWith('/log/');
+    const first = weekOf(today).days[0].date;
+    if (first < today) {
+      await userEvent.click(within(strip).getAllByRole('button')[0]);
+      expect(push).toHaveBeenLastCalledWith(withDay('/log/', dayModeOfDate(first, new Date())));
+      expect(push.mock.lastCall?.[0]).toMatch(/^\/log\/\?day=/);
+    }
+  });
+
+  it('⑭-2: 週を読み込み中はバーと同じ高さの枠で場所を取る。読めなければバーは出さず、舞台は出る', async () => {
+    routes['/api/week'] = { status: 500, body: { code: 'INTERNAL', message: 'x' } };
+    renderView();
+    expect(screen.getByTestId('home-week-loading')).toHaveClass('h-[140px]');
+    expect(await screen.findByTestId('home-stage')).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.queryByTestId('home-week-loading')).not.toBeInTheDocument());
+    expect(screen.queryByRole('region', { name: '今週' })).not.toBeInTheDocument();
   });
 
   const WORKOUT = (id: string, date: string, weight: number, reps: number) => ({

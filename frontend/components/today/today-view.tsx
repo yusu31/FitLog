@@ -3,7 +3,7 @@
 import { Check, ChevronRight, Footprints, Moon, Plus, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { LoadFailure } from '@/components/fitlog/load-failure';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { MyChara } from '@/components/fitlog/my-chara';
@@ -21,7 +21,7 @@ import {
   useListRecords,
   type WeekDay,
 } from '@/lib/api/generated';
-import { dayDateOf, dayLabel, dayModeOfDate, isLateDay, selectableDates, withDay, type DayMode } from '@/lib/day-mode';
+import { dayDateOf, dayLabel, dayModeOfDate, isLateDay, parseDayMode, selectableDates, withDay, type DayMode } from '@/lib/day-mode';
 import { formatSet, formatWeight } from '@/lib/format';
 import { HOME_MESSAGES, LATE_MESSAGES, REST_MESSAGES, WORKOUT_END_MESSAGES } from '@/lib/messages';
 import { toLocalDate } from '@/lib/shared/local-date';
@@ -37,13 +37,28 @@ const LOAD_ERROR = '読み込めませんでした。電波の良い所で開き
 
 const recordHref = (exerciseId: string) => `/record?exercise=${encodeURIComponent(exerciseId)}`;
 
+// 読み込み中の形（データ待ちと、URL を読む前の Suspense の待ちで共通）
+export function TodayLoading() {
+  return (
+    <div aria-busy="true" aria-label="読み込み中">
+      <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
+      <div className="h-[128px] animate-pulse bg-canvas" />
+      <div className="mx-4 mt-4 h-44 animate-pulse rounded-fl bg-canvas" />
+      <div className="mx-4 mt-4 h-16 animate-pulse rounded-fl bg-canvas" />
+    </div>
+  );
+}
+
 // S-10 今日（docs/screen-design.md 4章）。読み取り専用。
 // 「送信待ちの帯」は端末への保存（02-4）のあとに足す。
 export function TodayView() {
   // 日付は日本時間。端末のタイムゾーンを使わない（T-DATE-11）
   const today = toLocalDate(new Date());
   // 記録する日（F-21 あとから記録）。きのうを選ぶと、記録・ラン・種目一覧のリンクに day=yesterday が付く
-  const [day, setDay] = useState<DayMode>('today');
+  // ⑭-2: ホームの日付バーで日を押すと ?day= 付きでここへ来る。開いたときの値をはじめの日にする（範囲の外は今日）。
+  // useSearchParams を使うので、記録タブ（LogView）でこの画面を Suspense で包んでいる（静的書き出しの決まり。種目の一覧と同じ）
+  const searchParams = useSearchParams();
+  const [day, setDay] = useState<DayMode>(() => parseDayMode(searchParams.get('day')));
   // 「今日はここまで」を押したあとのまとめ（N1）。記録中の札が消えても、閉じるまで出し続ける
   const [finished, setFinished] = useState<Finished | null>(null);
   // 高さが低い画面（横向き。L3）は、キャラを小さくして「はじめる」を最初の画面に入れる
@@ -60,16 +75,7 @@ export function TodayView() {
     void latest.refetch();
   };
 
-  if (week.isPending || workouts.isPending) {
-    return (
-      <div aria-busy="true" aria-label="読み込み中">
-        <PageTitle overlayWhenShort action={<SettingsLink className="short:text-white" />}>記録</PageTitle>
-        <div className="h-[128px] animate-pulse bg-canvas" />
-        <div className="mx-4 mt-4 h-44 animate-pulse rounded-fl bg-canvas" />
-        <div className="mx-4 mt-4 h-16 animate-pulse rounded-fl bg-canvas" />
-      </div>
-    );
-  }
+  if (week.isPending || workouts.isPending) return <TodayLoading />;
 
   const days: WeekDay[] = week.data?.status === 200 ? week.data.data.days : [];
   const todayStatus = days.find((d) => d.date === today)?.status ?? 'none';

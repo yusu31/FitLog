@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { SettingsLink } from '@/components/fitlog/settings-link';
 import { PageTitle } from '@/components/fitlog/app-shell';
@@ -10,14 +11,17 @@ import { DemoFriends } from '@/components/home/demo-friends';
 import { GroupEvents } from '@/components/home/group-events';
 import { HomeStage } from '@/components/home/home-stage';
 import { TodayBand } from '@/components/home/today-band';
+import { WeekStrip } from '@/components/today/week-strip';
 import { WeekVideoStrip } from '@/components/video-grid/week-video-strip';
-import { useGetCurrentGroup } from '@/lib/api/generated';
+import { useGetCurrentGroup, useGetWeek } from '@/lib/api/generated';
+import { dayModeOfDate, selectableDates, withDay } from '@/lib/day-mode';
+import { toLocalDate } from '@/lib/shared/local-date';
 import { HOME_MESSAGES } from '@/lib/messages';
 import { useDemoFriends } from '@/lib/demo-mode';
 import { DemoFriendsSwitch } from '@/components/fitlog/view-controls';
 import { useAppSession } from '@/lib/use-app-session';
 
-// S-05 ホーム（02-9 ⑫）。上＝今日の舞台（HomeStage: 自分のキャラ・吹き出し・今週の7日・記録の大きなボタン）、下＝仲間のタイムライン（畳める）。
+// S-05 ホーム（02-9 ⑫）。上＝今週の日付バー（⑭-2・記録タブと同じ部品）、その下＝今日の舞台（HomeStage: 自分のキャラ・吹き出し・記録の大きなボタン）、下＝仲間のタイムライン（畳める）。
 // ベルは見出しと同じ行の右端（①）。タイムラインは仲間タブから移した（足跡の既読もここで付く）
 export function HomeView() {
   return (
@@ -34,12 +38,28 @@ export function HomeView() {
       >
         ホーム
       </PageTitle>
+      <HomeWeek />
       <div className="space-y-4 px-4 pt-3">
         <HomeStage />
         <Timeline />
       </div>
     </>
   );
+}
+
+// ⑭-2（要望 ⑪）: 記録タブと同じ緑の日付バーを、ヘッダーのすぐ下に横いっぱいで置く（1A）。
+// 押せる日も記録タブと同じ（今週の過ぎた日・今日・きのう）。押すと記録タブがその日を選んだ状態で開く（3A。?day= で運ぶ）。
+// 週のデータは舞台（HomeStage）と同じ問い合わせなので、通信は増えない。読み込み中は同じ高さの枠で場所を取り、下がずれないようにする。
+// 読めなかったときは何も出さない（舞台の吹き出しとボタンは出るので、ホームは使える）
+function HomeWeek() {
+  const router = useRouter();
+  const now = new Date();
+  const today = toLocalDate(now);
+  const week = useGetWeek({ date: today });
+  if (week.isPending) return <div data-testid="home-week-loading" aria-hidden className="h-[140px] animate-pulse bg-canvas short:h-[88px]" />;
+  const days = week.data?.status === 200 ? week.data.data.days : [];
+  if (days.length !== 7) return null;
+  return <WeekStrip days={days} today={today} selectable={selectableDates(now)} onSelect={(date) => router.push(withDay('/log/', dayModeOfDate(date, new Date())))} />;
 }
 
 // 仲間のタイムライン。グループが無いときは、仲間タブ（招待・作成の入口）へ案内する。「畳める」は <details>（開閉の button を増やさない）

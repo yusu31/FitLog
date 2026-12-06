@@ -3,7 +3,7 @@ import { toLocalDate } from '@/lib/shared/local-date';
 import { installFakeApi, renderWithQuery, weekOf } from '@/lib/test/fake-api';
 import { LogView } from './log-view';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 afterEach(() => vi.unstubAllGlobals());
 
 const TODAY = toLocalDate(new Date());
