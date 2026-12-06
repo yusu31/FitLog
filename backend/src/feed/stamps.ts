@@ -2,8 +2,9 @@
 // DB には一覧を持たず（増やすたびにマイグレーションを要さないため）、ここの定数が正。表示名・アイコンは画面が持つ。
 // 順位・数を競う言い方は入れない。
 
-export const WORKOUT_STAMPS = ['nice', 'fire', 'clap', 'smile'] as const; // ナイス・すごい・おつかれ・いいね（筋トレ・ラン用）
-export const REST_STAMPS = ['rest_slow', 'rest_again'] as const; // ゆっくりね・またあした（休み用）
+// 12/6（⑭-3）に6つ足した。並びは画面の「よく使う順」と同じ（先頭の4つは投稿カードに常に出す）
+export const WORKOUT_STAMPS = ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'] as const; // ナイス・すごい・おつかれ・いいね・つよい・おめでとう・さすが・いっしょにやろう（筋トレ・ラン・投稿用）
+export const REST_STAMPS = ['rest_slow', 'rest_again', 'rest_night', 'rest_tea'] as const; // ゆっくりね・またあした・おやすみ・ひとやすみ（休み用）
 
 export const STAMP_KEYS = [...WORKOUT_STAMPS, ...REST_STAMPS] as const;
 export type StampKey = (typeof STAMP_KEYS)[number];

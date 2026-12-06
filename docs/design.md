@@ -119,7 +119,7 @@ better-auth（Drizzle アダプター）＋ Cookie セッション。
 |----------|------|------|------|
 | GET | `/records/{id}/comments` | その記録のコメント一覧。応答は `{ items: [{ id, recordId, body, createdAt, author }] }` | 古い順（`createdAt` の昇順・同時刻は `id` の昇順）・全件（仲間は最大5人なのでページ分けしない）。自分のコメントも入る。コメントが無ければ `items: []`。見られない記録（無い・別グループ・UUID でない）は 404 `RECORD_NOT_FOUND`（無い記録と同じ応答） |
 | GET | `/records/{id}/reactions` | その記録のスタンプの集計。応答は `{ items: [{ stampKey, count, mine, by }] }`（足跡 `/feed` の `stamps` と同じ形。`by` は押した人 `{ id, name }` の配列・押した順） | 付いたものだけ、スタンプの一覧の順。`mine` は自分が付けたスタンプの `id`（外すとき `DELETE` へ渡す。付けていなければ `null`）。スタンプが無ければ `items: []`。見られない記録は 404 `RECORD_NOT_FOUND` |
-| POST | `/records/{id}/reactions` | スタンプを付ける（`id`・`stampKey`）。応答は `{ id, recordId, stampKey }` | **冪等**。同じ `id` の再送も、同じスタンプの別 `id` での二重付与も 200 で、付いているスタンプ（1回目の `id`）を返し1件のまま。`stampKey` は `nice`・`fire`・`clap`・`smile`（筋トレ・ラン用）と `rest_slow`・`rest_again`（休み用）だけで、ほかは 400。種類に合わないもの（休みに通常のスタンプ・筋トレ／ランに休み用）は 409 `RECORD_KIND_MISMATCH`。**自分の記録には付けられず 403 `FORBIDDEN`**（U11。スタンプは仲間からもらうもの）。見られない記録は 404 `RECORD_NOT_FOUND`、他の人のスタンプと同じ `id` は 404 `REACTION_NOT_FOUND` |
+| POST | `/records/{id}/reactions` | スタンプを付ける（`id`・`stampKey`）。応答は `{ id, recordId, stampKey }` | **冪等**。同じ `id` の再送も、同じスタンプの別 `id` での二重付与も 200 で、付いているスタンプ（1回目の `id`）を返し1件のまま。`stampKey` は `nice`・`fire`・`clap`・`smile`・`strong`・`congrats`・`respect`・`together`（筋トレ・ラン・投稿用）と `rest_slow`・`rest_again`・`rest_night`・`rest_tea`（休み用）だけで、ほかは 400。種類に合わないもの（休みに通常のスタンプ・筋トレ／ランに休み用）は 409 `RECORD_KIND_MISMATCH`。**自分の記録には付けられず 403 `FORBIDDEN`**（U11。スタンプは仲間からもらうもの）。見られない記録は 404 `RECORD_NOT_FOUND`、他の人のスタンプと同じ `id` は 404 `REACTION_NOT_FOUND` |
 | DELETE | `/records/{id}/reactions/{reactionId}` | 自分のスタンプを外す | 成功は 204。見られない記録は 404 `RECORD_NOT_FOUND`、その記録に無い・もう外した（二重削除）は 404 `REACTION_NOT_FOUND`、他の人のは 403 `FORBIDDEN` |
 | POST | `/records/{id}/comments` | コメントを付ける（`id`・`body` 1〜50字）。応答は `{ id, recordId, body, createdAt, author }` | **冪等**（同じ `id` の再送は 200 で1回目の内容）。空白だけは 400。見られない記録は 404 `RECORD_NOT_FOUND`、他の人のコメントと同じ `id` は 404 `COMMENT_NOT_FOUND`。本文はそのまま保存する |
 | DELETE | `/comments/{id}` | 自分のコメントを消す | 成功は 204。他の人のは 403 `FORBIDDEN`（記録の持ち主でも）。無い・もう消した・見られない記録のコメントは 404 `COMMENT_NOT_FOUND` |
@@ -308,7 +308,7 @@ testing-design.md が「書かれていない」と洗い出した振る舞い�
 | 冪等な作成で、**他人の** ID とぶつかったとき | 衝突したら既存の行を読み、`user_id` が自分でなければ **404**（存在を教えない。4章の 404 と同じ方針）、自分なら 200 で同じ内容。セットは、親の `records.user_id` が自分かを必ず確かめる | 404 |
 | 電波がないときの結果・自己ベスト・日付 | 比べ方（決定14）と日本時間の `local_date` の計算を**共通の関数**にし、画面と API の両方で使う。画面はその場で仮に表示し、**API の応答が正**。違えば画面を直す（祝福は出し直さない）。前回は「`recorded_at` が自分より前の記録」だけを見る（再送で前回が入れ替わらないように） | — |
 | スタンプ・コメントの二重削除 | 2回目は 404（`REACTION_NOT_FOUND`・`COMMENT_NOT_FOUND`）。他の人のものは 403。ただし**別のグループの記録**は、スタンプ・コメントがあっても 404 `RECORD_NOT_FOUND`／`COMMENT_NOT_FOUND`（403 にすると存在が分かるため） | 404・403 |
-| スタンプと記録の種類（T-STP-06） | 休みの記録には休み用（`rest_slow`・`rest_again`）だけ、筋トレ・ランには通常（`nice`・`fire`・`clap`・`smile`）だけ。合わない組み合わせは 409 `RECORD_KIND_MISMATCH`。一覧は `backend/src/feed/stamps.ts` の定数が正で、画面設計書の表と同じ | 409 |
+| スタンプと記録の種類（T-STP-06） | 休みの記録には休み用（`rest_slow`・`rest_again`・`rest_night`・`rest_tea`）だけ、筋トレ・ラン・投稿には通常（`nice`・`fire`・`clap`・`smile`・`strong`・`congrats`・`respect`・`together`）だけ。合わない組み合わせは 409 `RECORD_KIND_MISMATCH`。一覧は `backend/src/feed/stamps.ts` の定数が正で、画面設計書の表と同じ | 409 |
 | 空白だけのコメント（T-CMT-07） | 受け付けない（`trim()` して空なら 400）。それ以外は前後の空白も含めてそのまま保存する | 400 |
 | 週の合計の「記録した人数」 | 筋トレかランを記録した人だけ数える（休みは数えない）。自分が休んでも仲間の数字は減らず、増えもしない | — |
 

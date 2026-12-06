@@ -21,8 +21,14 @@ export const STAMP_LABELS: Record<StampKey, string> = {
   fire: 'すごい',
   clap: 'おつかれ',
   smile: 'いいね',
+  strong: 'つよい',
+  congrats: 'おめでとう',
+  respect: 'さすが',
+  together: 'いっしょにやろう',
   rest_slow: 'ゆっくりね',
   rest_again: 'またあした',
+  rest_night: 'おやすみ',
+  rest_tea: 'ひとやすみ',
 };
 
 // 定型コメント（本文そのまま保存する）
