@@ -21,8 +21,6 @@ import {
   describeItem,
   normalizeComment,
   stampState,
-  stampStateWithPending,
-  stampWhoLines,
   type PendingStamp,
   type StampKey,
 } from '@/lib/feed';
@@ -36,7 +34,8 @@ import { useAppSession } from '@/lib/use-app-session';
 import { FRIENDS_TEXT, LIGHT_QUICK_COMMENTS } from './friends-text';
 import { Avatar } from '@/components/fitlog/avatar';
 import { FeedBand, FeedMedia, MediaBadges } from './feed-media';
-import { StampButton, StampChip, STAMP_EMOJI as STAMP_EMOJI_FOR_FLY } from './stamp-button';
+import { STAMP_EMOJI as STAMP_EMOJI_FOR_FLY } from './stamp-button';
+import { StampRow } from './stamp-row';
 
 // 「新着」の札を外すまでの時間。カードが画面に見えてから、この時間そのまま見えていたら「読んだ」とみなす（通り過ぎただけでは外さない。A04-8）
 const SEEN_AFTER_MS = 1500;
@@ -101,7 +100,6 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
     }
   }
 
-  const who = stampWhoLines(item.stamps, session?.user.id);
   const stampKeys = STAMP_KEYS[item.kind];
   const hasMine = !isOwn && stampKeys.some((key) => stampState(item.stamps, key).mine !== null);
   const KindIcon = item.kind === 'run' ? Footprints : item.kind === 'rest' ? Moon : item.kind === 'post' ? Video : Dumbbell;
@@ -130,24 +128,17 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
       {/* ひとこと（PR 4）。仲間にも見える。動画の下に出す */}
       {item.caption && <p className="text-base font-bold">{item.caption}</p>}
 
-      {/* スタンプは横いっぱいに均等（押し損ねを減らす）。自分の記録は、もらった分だけ見せる（U11） */}
-      <ul aria-label={`${item.author.name}の${title}へのスタンプ`} className={isOwn ? 'flex flex-wrap gap-1.5' : cn('grid gap-1.5', stampKeys.length === 2 ? 'grid-cols-2' : 'grid-cols-4 max-[299px]:grid-cols-2')}>
-        {stampKeys.map((key) => {
-          const { count, mine } = stampStateWithPending(item.stamps, key, pending);
-          if (isOwn) {
-            return count > 0 ? (
-              <li key={key}>
-                <StampChip stampKey={key} count={count} />
-              </li>
-            ) : null;
-          }
-          return (
-            <li key={key} className="flex">
-              <StampButton compact fill stampKey={key} count={count} pressed={mine !== null} disabled={!online || busy} onClick={() => void toggle(key)} />
-            </li>
-          );
-        })}
-      </ul>
+      {/* スタンプは小さい丸。よく使う4つ＋☺＋（⑭-3）。自分の記録は、もらった分だけ見せる（U11） */}
+      <StampRow
+        kind={item.kind}
+        stamps={item.stamps}
+        pending={pending}
+        isOwn={isOwn}
+        disabled={!online || busy}
+        myId={session?.user.id}
+        label={`${item.author.name}の${title}へのスタンプ`}
+        onToggle={(key) => void toggle(key)}
+      />
 
       {/* 「くわしく見る」「コメント」は下の行。仲間の投稿には「くわしく見る」を出さない（見る先が無い）。自分の投稿は消す入口なので残す */}
       <ul aria-label={`${item.author.name}の${title}の操作`} className="flex flex-wrap gap-1.5">
@@ -173,12 +164,6 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
         </li>
       </ul>
 
-      {/* だれが押したか（A04-2）。スタンプが付いているときだけ。自分は「あなた」 */}
-      {who.length > 0 && (
-        <p data-testid="stamp-who" className="text-note font-bold text-fg-muted">
-          {who.join(' ／ ')}
-        </p>
-      )}
       {stampNote && (
         <p role="status" className="text-sm font-bold text-brand">
           {stampNote}

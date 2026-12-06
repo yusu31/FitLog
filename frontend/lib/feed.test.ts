@@ -1,10 +1,19 @@
-import { COMMENT_MAX, achievementChips, QUICK_COMMENTS, STAMP_KEYS, STAMP_LABELS, describeItem, describeTotals, formatVolumeKg, weekDividerLabel, normalizeComment, stampState, stampWhoLines } from './feed';
+import { COMMENT_MAX, achievementChips, QUICK_COMMENTS, STAMP_KEYS, STAMP_QUICK, visibleStampKeys, STAMP_LABELS, describeItem, describeTotals, formatVolumeKg, weekDividerLabel, normalizeComment, stampState, stampWhoLines } from './feed';
 
 describe('スタンプと定型コメントの決まり（F-10）', () => {
-  it('筋トレ・ランは4種、休みは2種。休みに筋トレ用のスタンプは付かない', () => {
-    expect(STAMP_KEYS.workout).toEqual(['nice', 'fire', 'clap', 'smile']);
-    expect(STAMP_KEYS.run).toEqual(['nice', 'fire', 'clap', 'smile']);
-    expect(STAMP_KEYS.rest).toEqual(['rest_slow', 'rest_again']);
+  it('筋トレ・ランは8種、休みは4種。休みに筋トレ用のスタンプは付かない', () => {
+    const train = ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'];
+    expect(STAMP_KEYS.workout).toEqual(train);
+    expect(STAMP_KEYS.run).toEqual(train);
+    expect(STAMP_KEYS.post).toEqual(train);
+    expect(STAMP_KEYS.rest).toEqual(['rest_slow', 'rest_again', 'rest_night', 'rest_tea']);
+  });
+  it('よく使う4つ（休みは2つ）は常に並び、ほかは付いたときだけ足される（⑭-3 並べ方 C）', () => {
+    expect(visibleStampKeys('workout', () => 0)).toEqual(['nice', 'fire', 'clap', 'smile']);
+    expect(visibleStampKeys('workout', (k) => (k === 'strong' || k === 'nice' ? 1 : 0))).toEqual(['nice', 'fire', 'clap', 'smile', 'strong']);
+    expect(visibleStampKeys('rest', () => 0)).toEqual(['rest_slow', 'rest_again']);
+    expect(visibleStampKeys('rest', (k) => (k === 'rest_tea' ? 2 : 0))).toEqual(['rest_slow', 'rest_again', 'rest_tea']);
+    for (const kind of ['workout', 'run', 'rest', 'post'] as const) for (const key of STAMP_QUICK[kind]) expect(STAMP_KEYS[kind]).toContain(key);
   });
   it('すべてのスタンプに表示名がある', () => {
     for (const key of Object.values(STAMP_KEYS).flat()) expect(STAMP_LABELS[key]).toBeTruthy();

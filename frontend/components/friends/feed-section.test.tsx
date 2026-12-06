@@ -193,8 +193,8 @@ describe('スタンプ', () => {
     ];
     renderFeed();
     const lists = await screen.findAllByRole('list', { name: /へのスタンプ$/ });
-    expect(within(lists[0]).getAllByRole('button').map((b) => b.textContent)).toEqual(['👍ナイス', '🔥すごい', '👏おつかれ', '❤️いいね']);
-    expect(within(lists[1]).getAllByRole('button').map((b) => b.textContent)).toEqual(['😌ゆっくりね', '👋またあした']);
+    expect(within(lists[0]).getAllByRole('button').map((b) => b.textContent)).toEqual(['👍', '🔥', '👏', '❤️', '☺＋']);
+    expect(within(lists[1]).getAllByRole('button').map((b) => b.textContent)).toEqual(['😌', '👋', '☺＋']);
   });
 
   it('付いた数を出し、自分が付けたものは押された状態で表す', async () => {
@@ -435,12 +435,35 @@ describe('新着の印', () => {
 
 // B05: 仲間タブの分かりにくさ（A04-1,2,3,4,6,8,10,12,13 / V-02,V-03）
 describe('B05 仲間タブの改善', () => {
-  it('A04-1: スタンプは絵文字の下に短い言葉が見える（読み上げだけではない）', async () => {
+  it('⑭-3: スタンプは絵と数だけ。名前は読み上げ（aria-label）とマウスの吹き出し（title）に置く', async () => {
     replies['GET /api/feed'] = [{ status: 200, body: feed() }];
     renderFeed();
     const button = await screen.findByRole('button', { name: 'おつかれ' });
-    const word = within(button).getByText('おつかれ');
-    expect(word.className).not.toContain('sr-only');
+    expect(button.textContent).toBe('👏');
+    expect(button).toHaveAttribute('title', 'おつかれ');
+  });
+
+  it('⑭-3: 「☺＋」で選ぶ枠が開き、よく使う4つ以外（💪など）を選んで付けられる。枠は選ぶと閉じる', async () => {
+    const user = userEvent.setup();
+    replies['GET /api/feed'] = [{ status: 200, body: feed() }, { status: 200, body: feed() }];
+    replies['POST /api/records/r1/reactions'] = [{ status: 201, body: { id: 'rx', recordId: 'r1', stampKey: 'strong' } }];
+    renderFeed();
+    const add = await screen.findByRole('button', { name: 'スタンプを選ぶ' });
+    expect(add).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'つよい' })).not.toBeInTheDocument();
+    await user.click(add);
+    expect(add).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'つよい' }));
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'スタンプを選ぶ' })).not.toBeInTheDocument());
+    expect(await screen.findByRole('button', { name: 'つよい 1' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('⑭-3: 誰かが付けたよく使う4つ以外のスタンプは、行に足される。押した人の名前は title に出る', async () => {
+    replies['GET /api/feed'] = [{ status: 200, body: feed({ items: [item({ stamps: [{ stampKey: 'strong', count: 1, mine: null, by: [{ id: 'u9', name: 'すずき' }] }] })] }) }];
+    renderFeed();
+    const strong = await screen.findByRole('button', { name: 'つよい 1' });
+    expect(strong).toHaveAttribute('title', 'つよい すずき');
+    expect(screen.queryByRole('button', { name: 'いっしょにやろう' })).not.toBeInTheDocument();
   });
 
   it('A04-2: 押すと「送ったよ」、もう一度押すと取り消せて「取り消したよ」。押した状態の案内も出る', async () => {
@@ -549,6 +572,12 @@ describe('B05 仲間タブの改善', () => {
     renderFeed();
     await screen.findByRole('button', { name: 'ナイス' });
     expect(screen.queryByTestId('stamp-who')).not.toBeInTheDocument();
+  });
+
+  it('⑭-3: だれが押したかの行は見えなくする（読み上げ用に残す）', async () => {
+    replies['GET /api/feed'] = [{ status: 200, body: feed({ items: [item({ stamps: [{ stampKey: 'nice', count: 1, mine: null, by: [{ id: 'u3', name: 'たろう' }] }] })] }) }];
+    renderFeed();
+    expect(await screen.findByTestId('stamp-who')).toHaveClass('sr-only');
   });
 
   it('V-03: 押した状態の文字は濃いティール（4.5:1 以上）', async () => {

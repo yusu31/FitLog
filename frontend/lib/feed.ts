@@ -8,13 +8,27 @@ import type { FeedItem, FeedItemKind, FeedStamp, FeedTotals } from '@/lib/api/ge
 
 export type StampKey = FeedStamp['stampKey'];
 
-// 記録の種類ごとに付けられるスタンプ（キーは DB の reactions.stamp_key。表示順もこの順）
+// 記録の種類ごとに付けられるスタンプ（キーは DB の reactions.stamp_key。「☺＋」の選ぶ枠の並びもこの順＝よく使う順。バックエンドの stamps.ts と同じ）
 export const STAMP_KEYS: Record<FeedItemKind, readonly StampKey[]> = {
+  workout: ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'],
+  run: ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'],
+  rest: ['rest_slow', 'rest_again', 'rest_night', 'rest_tea'],
+  post: ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'],
+};
+
+// カードにいつも並べる「よく使う」スタンプ（⑭-3 の並べ方 C）。ほかは「☺＋」の枠から選ぶ。誰かが付けたものは並びに足される
+export const STAMP_QUICK: Record<FeedItemKind, readonly StampKey[]> = {
   workout: ['nice', 'fire', 'clap', 'smile'],
   run: ['nice', 'fire', 'clap', 'smile'],
   rest: ['rest_slow', 'rest_again'],
   post: ['nice', 'fire', 'clap', 'smile'],
 };
+
+// カードの行に出すスタンプ。よく使う分は常に、それ以外は付いている（count > 0）ものだけ。並びは STAMP_KEYS の順
+export function visibleStampKeys(kind: FeedItemKind, countOf: (key: StampKey) => number): StampKey[] {
+  const quick = STAMP_QUICK[kind];
+  return STAMP_KEYS[kind].filter((key) => quick.includes(key) || countOf(key) > 0);
+}
 
 export const STAMP_LABELS: Record<StampKey, string> = {
   nice: 'ナイス',
@@ -104,6 +118,13 @@ export function describeItem(item: Pick<FeedItem, 'kind' | 'exerciseNames' | 'ru
 // 足跡カードの「だれが押したか」（A04-2）。スタンプごとに「ナイス はなこ・あなた」の1行にする。自分は「あなた」。並びは押した順のまま
 export function stampWhoLines(stamps: readonly FeedStamp[], myId: string | undefined): string[] {
   return stamps.filter((s) => s.by.length > 0).map((s) => `${STAMP_LABELS[s.stampKey]} ${s.by.map((u) => (u.id === myId ? 'あなた' : u.name)).join('・')}`);
+}
+
+// 1つのスタンプを押した人の名前（長押し・マウスを乗せたときの吹き出し）。誰も付けていなければ空の文字
+export function stampWhoTitle(stamps: readonly FeedStamp[], key: StampKey, myId: string | undefined): string {
+  const found = stamps.find((s) => s.stampKey === key);
+  if (!found || found.by.length === 0) return '';
+  return `${STAMP_LABELS[key]} ${found.by.map((u) => (u.id === myId ? 'あなた' : u.name)).join('・')}`;
 }
 
 export function stampState(stamps: readonly FeedStamp[], key: StampKey): { count: number; mine: string | null } {
