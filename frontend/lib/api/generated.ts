@@ -1272,8 +1272,14 @@ export const FeedStampStampKey = {
   fire: 'fire',
   clap: 'clap',
   smile: 'smile',
+  strong: 'strong',
+  congrats: 'congrats',
+  respect: 'respect',
+  together: 'together',
   rest_slow: 'rest_slow',
   rest_again: 'rest_again',
+  rest_night: 'rest_night',
+  rest_tea: 'rest_tea',
 } as const;
 
 export interface FeedStamp {
@@ -1428,7 +1434,7 @@ export interface ReactionListResponse {
 }
 
 /**
- * 筋トレ・ランには nice/fire/clap/smile、休みには rest_slow/rest_again
+ * 筋トレ・ラン・投稿には nice/fire/clap/smile/strong/congrats/respect/together、休みには rest_slow/rest_again/rest_night/rest_tea
  */
 export type CreateReactionRequestStampKey = typeof CreateReactionRequestStampKey[keyof typeof CreateReactionRequestStampKey];
 
@@ -1438,14 +1444,20 @@ export const CreateReactionRequestStampKey = {
   fire: 'fire',
   clap: 'clap',
   smile: 'smile',
+  strong: 'strong',
+  congrats: 'congrats',
+  respect: 'respect',
+  together: 'together',
   rest_slow: 'rest_slow',
   rest_again: 'rest_again',
+  rest_night: 'rest_night',
+  rest_tea: 'rest_tea',
 } as const;
 
 export interface CreateReactionRequest {
   /** 端末で作る ID。同じ ID を送り直しても、スタンプは1件のまま（冪等） */
   id: string;
-  /** 筋トレ・ランには nice/fire/clap/smile、休みには rest_slow/rest_again */
+  /** 筋トレ・ラン・投稿には nice/fire/clap/smile/strong/congrats/respect/together、休みには rest_slow/rest_again/rest_night/rest_tea */
   stampKey: CreateReactionRequestStampKey;
 }
 
@@ -1457,8 +1469,14 @@ export const ReactionResponseStampKey = {
   fire: 'fire',
   clap: 'clap',
   smile: 'smile',
+  strong: 'strong',
+  congrats: 'congrats',
+  respect: 'respect',
+  together: 'together',
   rest_slow: 'rest_slow',
   rest_again: 'rest_again',
+  rest_night: 'rest_night',
+  rest_tea: 'rest_tea',
 } as const;
 
 export interface ReactionResponse {
@@ -1518,8 +1536,14 @@ export const NotificationItemStampKey = {
   fire: 'fire',
   clap: 'clap',
   smile: 'smile',
+  strong: 'strong',
+  congrats: 'congrats',
+  respect: 'respect',
+  together: 'together',
   rest_slow: 'rest_slow',
   rest_again: 'rest_again',
+  rest_night: 'rest_night',
+  rest_tea: 'rest_tea',
 } as const;
 
 export interface NotificationItem {

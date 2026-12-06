@@ -1,12 +1,25 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { STAMP_KEYS } from '@/lib/feed';
+import { STAMP_KEYS, type StampKey } from '@/lib/feed';
 import { StampButton } from './stamp-button';
 
 describe('StampButton', () => {
   it('どのスタンプにも絵文字が付き、文字は小さく残る', () => {
-    const expected = { nice: '👍', fire: '🔥', clap: '👏', smile: '❤️', rest_slow: '😌', rest_again: '👋' };
+    const expected: Record<StampKey, string> = {
+      nice: '👍',
+      fire: '🔥',
+      clap: '👏',
+      smile: '❤️',
+      strong: '💪',
+      congrats: '🎉',
+      respect: '🙌',
+      together: '🤝',
+      rest_slow: '😌',
+      rest_again: '👋',
+      rest_night: '🌙',
+      rest_tea: '🍵',
+    };
     for (const key of Object.values(STAMP_KEYS).flat()) {
       const { container, unmount } = render(<StampButton stampKey={key} count={0} pressed={false} disabled={false} onClick={() => {}} />);
       expect(container.querySelector('[data-testid="stamp-emoji"]')?.textContent, key).toBe(expected[key]);

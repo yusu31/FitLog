@@ -155,7 +155,7 @@ export class CreateReactionRequest {
   @ApiProperty({ format: 'uuid', description: '端末で作る ID。同じ ID を送り直しても、スタンプは1件のまま（冪等）' })
   id!: string;
 
-  @ApiProperty({ enum: STAMP_KEYS, description: '筋トレ・ランには nice/fire/clap/smile、休みには rest_slow/rest_again' })
+  @ApiProperty({ enum: STAMP_KEYS, description: '筋トレ・ラン・投稿には nice/fire/clap/smile/strong/congrats/respect/together、休みには rest_slow/rest_again/rest_night/rest_tea' })
   stampKey!: StampKey;
 }
 

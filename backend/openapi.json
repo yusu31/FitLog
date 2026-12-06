@@ -4684,8 +4684,14 @@
               "fire",
               "clap",
               "smile",
+              "strong",
+              "congrats",
+              "respect",
+              "together",
               "rest_slow",
-              "rest_again"
+              "rest_again",
+              "rest_night",
+              "rest_tea"
             ]
           },
           "count": {
@@ -5055,10 +5061,16 @@
               "fire",
               "clap",
               "smile",
+              "strong",
+              "congrats",
+              "respect",
+              "together",
               "rest_slow",
-              "rest_again"
+              "rest_again",
+              "rest_night",
+              "rest_tea"
             ],
-            "description": "筋トレ・ランには nice/fire/clap/smile、休みには rest_slow/rest_again"
+            "description": "筋トレ・ラン・投稿には nice/fire/clap/smile/strong/congrats/respect/together、休みには rest_slow/rest_again/rest_night/rest_tea"
           }
         },
         "required": [
@@ -5085,8 +5097,14 @@
               "fire",
               "clap",
               "smile",
+              "strong",
+              "congrats",
+              "respect",
+              "together",
               "rest_slow",
-              "rest_again"
+              "rest_again",
+              "rest_night",
+              "rest_tea"
             ]
           }
         },
@@ -5176,8 +5194,14 @@
               "fire",
               "clap",
               "smile",
+              "strong",
+              "congrats",
+              "respect",
+              "together",
               "rest_slow",
-              "rest_again"
+              "rest_again",
+              "rest_night",
+              "rest_tea"
             ],
             "nullable": true,
             "description": "stamp のときだけ、押されたスタンプ"

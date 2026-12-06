@@ -11,8 +11,14 @@ export const STAMP_EMOJI: Record<StampKey, string> = {
   fire: '🔥',
   clap: '👏',
   smile: '❤️',
+  strong: '💪',
+  congrats: '🎉',
+  respect: '🙌',
+  together: '🤝',
   rest_slow: '😌',
   rest_again: '👋',
+  rest_night: '🌙',
+  rest_tea: '🍵',
 };
 
 // 押した（付けた）ときの粒の向き。上へ扇形に6つ（取り消しでは出さない）
