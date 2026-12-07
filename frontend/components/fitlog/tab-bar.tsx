@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Fragment } from 'react';
 import { ClipboardList, House, User, Users } from 'lucide-react';
 import { cn } from 'cn';
 import { useGetFeedUnread, useGetMyAvatar } from '@/lib/api/generated';
@@ -13,7 +12,7 @@ import { Logo } from './logo';
 import { FriendToast } from './friend-toast';
 import { StartFan } from './start-fan';
 
-// 下のタブは4つ＋中央の＋（docs/screen-design.md 1章）: ホーム・記録・（＋）・仲間・自分。選択中は色だけでなく aria-current と背景で示す。
+// 下のタブは4つ（docs/screen-design.md 1章）: ホーム・記録・仲間・自分。＋（START）はタブの並びではなく、スマホでは右下に浮かぶ丸（⑭-4）。選択中は色だけでなく aria-current と背景で示す。
 // 自分（/me）は /me/posts・/me/profile など、その下の画面でも選択中にする
 const TABS = [
   { href: '/home', label: 'ホーム', Icon: House },
@@ -61,18 +60,17 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
   const newCount = typeof body?.newCount === 'number' && body.newCount > 0 ? body.newCount : undefined;
   return (
     <>
-    <nav aria-label="メイン" data-shell-nav className="fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:flex pc:h-dvh pc:w-64 pc:shrink-0 pc:translate-x-0 pc:flex-col pc:self-start pc:border-t-0 pc:bg-transparent">
+    <nav aria-label="メイン" data-shell-nav data-bar className="bar-bottom fixed bottom-0 left-1/2 z-10 w-full max-w-[430px] -translate-x-1/2 border-t-2 border-line bg-surface pc:sticky pc:top-0 pc:bottom-auto pc:left-auto pc:order-first pc:flex pc:h-dvh pc:w-64 pc:shrink-0 pc:translate-x-0 pc:flex-col pc:self-start pc:border-t-0 pc:bg-transparent">
       {/* PC の左の列の一番上にロゴと名前（02-10 監査 #30。サイドバーに何のアプリか分かるものが無かった）。スマホの下タブには出さない */}
       <div className="hidden px-6 pt-6 pc:block">
         <Logo size={32} withName />
       </div>
       <ul className="flex justify-around px-3 pt-1.5 max-[239px]:px-1 pb-[max(10px,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(4px,env(safe-area-inset-bottom))] pc:flex-col pc:justify-start pc:gap-2 pc:px-2 pc:pt-4">
-        {TABS.map(({ href, label, Icon }, index) => {
+        {TABS.map(({ href, label, Icon }) => {
           const active = activeTab ? activeTab === href : isActive(pathname, href);
           const dot = href === '/home' && hasNew && !active;
           return (
-            <Fragment key={href}>
-            <li className="min-w-0 max-w-16 flex-1 pc:max-w-none pc:flex-none">
+            <li key={href} className="min-w-0 max-w-16 flex-1 pc:max-w-none pc:flex-none">
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
@@ -103,10 +101,10 @@ export function TabBar({ signedIn = false, activeTab }: { signedIn?: boolean; ac
                 {dot && <span className="sr-only">{newCount === undefined ? '（新着あり）' : `（新着${newCount}件）`}</span>}
               </Link>
             </li>
-            {index === 1 && <StartFan />}
-            </Fragment>
           );
         })}
+        {/* ⑭-4（6B）: スマホでは右下に浮かぶ ＋（タブの上端にくっついて動く）。PC は左メニューの START（order-last で一番下） */}
+        <StartFan />
       </ul>
       {signedIn && <NavFoot />}
     </nav>

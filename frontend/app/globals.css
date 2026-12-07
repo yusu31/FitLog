@@ -410,10 +410,45 @@ body {
   }
 }
 
-/* 中央ボタンの扇（02-9 PR 3。components/fitlog/start-fan.tsx）。丸い4つが ● から弧を描いて出る。動かすのは transform と opacity だけ。
-   半径 --r は狭い画面で縮む（195px 幅でも端から出ない）。PC（lg）は左のメニューなので、扇でなく下へ縦に並べる */
+/* ⑭-4（2A）: スマホの上のヘッダー（.bar-top）と下のタブ（.bar-bottom）は、スクロールした分だけ隠れる。
+   隠れ具合 --bars-hide（0〜1）は lib/bars-hide.ts が <html> に入れる。PC（lg）は動かさない */
+.bar-top {
+  transform: translateY(calc(var(--bars-hide, 0) * -100%));
+}
+.bar-bottom {
+  transform: translateY(calc(var(--bars-hide, 0) * 100%));
+}
+@media (min-width: 1024px) {
+  .bar-top,
+  .bar-bottom {
+    transform: none;
+  }
+}
+
+/* ＋（START）の扇（02-9 PR 3。components/fitlog/start-fan.tsx）。丸い4つが ＋ から弧を描いて出る。動かすのは transform と opacity だけ。
+   スマホ（⑭-4 の 6B）: ＋ は下のタブの右上に浮かぶ丸（タブの上端にくっついて動く。タブが隠れると画面の右下の隅に降りる）。
+   扇は左上へ開く四分円（180°〜96°）。半径 --r は狭い画面・低い画面で縮み、端から出ない（本人の条件）。
+   PC（lg）は左のメニューなので、扇でなく下へ縦に並べる */
+.fan-fab {
+  position: absolute;
+  right: 1rem;
+  bottom: 100%;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: calc(0.75rem + env(safe-area-inset-bottom) * var(--bars-hide, 0));
+}
+@media (min-width: 1024px) {
+  .fan-fab {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    margin-bottom: 0;
+  }
+}
 .fan-item {
-  --r: min(118px, calc((100vw - 80px) / 2.2));
+  --r: min(190px, calc(100vw - 80px), calc(100dvh - 200px));
   position: absolute;
   left: 50%;
   bottom: 12px;

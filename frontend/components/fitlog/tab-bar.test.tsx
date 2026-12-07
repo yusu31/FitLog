@@ -145,8 +145,23 @@ describe('TabBar の新着の数字', () => {
   });
 });
 
+describe('TabBar（⑭-4 隠れるバーと右下の ＋）', () => {
+  it('下のタブは隠れる対象（bar-bottom・data-bar）。START はタブの並びの最後に置き、スマホでは右下に浮く', () => {
+    pathname = '/home/';
+    render(<TabBar />);
+    const nav = screen.getByRole('navigation', { name: 'メイン' });
+    expect(nav).toHaveClass('bar-bottom');
+    expect(nav).toHaveAttribute('data-bar');
+    const items = Array.from(nav.querySelector('ul')!.children);
+    expect(items).toHaveLength(5);
+    // 画面の読み上げ・Tab の順も、見た目（右下）と同じく最後
+    expect(items[4]).toHaveClass('fan-fab');
+    expect(within(items[4] as HTMLElement).getByRole('button', { name: 'START 記録を始める' })).toBeInTheDocument();
+  });
+});
+
 describe('TabBar（狭い画面。L2）', () => {
-  it('各タブと START は幅を縮められる形（min-w-0・flex-1・最大64px／56px）で、はみ出さない', () => {
+  it('各タブは幅を縮められる形（min-w-0・flex-1・最大64px）。START は右下に浮かぶ 56px の丸で、はみ出さない（⑭-4）', () => {
     pathname = '/log/';
     render(<TabBar />);
     for (const name of ['ホーム', '記録', '仲間', '自分']) {
@@ -155,7 +170,7 @@ describe('TabBar（狭い画面。L2）', () => {
       expect(screen.getByRole('link', { name })).toHaveClass('w-full');
     }
     const start = screen.getByRole('button', { name: 'START 記録を始める' });
-    expect(start.closest('li')).toHaveClass('min-w-0', 'flex-1', 'max-w-14');
+    expect(start.closest('li')).toHaveClass('fan-fab');
     expect(start).toHaveClass('aspect-square', 'w-full', 'max-w-14');
   });
 

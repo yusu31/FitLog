@@ -9,18 +9,18 @@ import { Sprite, type PoseKey } from './sprite';
 
 const noSubscribe = () => () => {};
 
-// 扇の4つ（左から）。角度は 155°・115°・65°・25°（cx＝cos・cy＝sin）。href が null の丸（撮影）は、画面を移らずその場で撮影を開く（付け先は自動。PR 4）
+// 扇の4つ（左から）。右下の ＋ から左上へ開く四分円で、角度は 180°・152°・124°・96°（cx＝cos・cy＝sin。⑭-4）。href が null の丸（撮影）は、画面を移らずその場で撮影を開く（付け先は自動。PR 4）
 // 丸の中は「行き先の景色」（public/ground の 160×90 のドット絵）と、そこに立つキャラ（①B）
 const ITEMS: ReadonlyArray<{ id: string; label: string; href: string | null; ground: 'gym' | 'city' | 'park'; pose: PoseKey; needsVideo: boolean; cx: number; cy: number }> = [
-  { id: 'strength', label: '筋トレ', href: '/exercises', ground: 'gym', pose: 'train', needsVideo: false, cx: -0.906, cy: 0.423 },
-  { id: 'run', label: 'ラン', href: '/run', ground: 'city', pose: 'run', needsVideo: false, cx: -0.423, cy: 0.906 },
-  { id: 'camera', label: '撮影', href: null, ground: 'park', pose: 'react', needsVideo: true, cx: 0.423, cy: 0.906 },
-  { id: 'rest', label: 'おやすみ', href: '/rest', ground: 'park', pose: 'relax', needsVideo: false, cx: 0.906, cy: 0.423 },
+  { id: 'strength', label: '筋トレ', href: '/exercises', ground: 'gym', pose: 'train', needsVideo: false, cx: -1, cy: 0 },
+  { id: 'run', label: 'ラン', href: '/run', ground: 'city', pose: 'run', needsVideo: false, cx: -0.883, cy: 0.469 },
+  { id: 'camera', label: '撮影', href: null, ground: 'park', pose: 'react', needsVideo: true, cx: -0.559, cy: 0.829 },
+  { id: 'rest', label: 'おやすみ', href: '/rest', ground: 'park', pose: 'relax', needsVideo: false, cx: -0.105, cy: 0.995 },
 ];
 
 const MOVE_PX = 12; // これ以上動いたら「タップ」でなく「なぞり」
 
-// 中央の ● で開く扇（02-9 PR 3）。
+// ＋（START）で開く扇（02-9 PR 3。⑭-4 でスマホは右下の ＋ に移った）。
 // ・スマホ: ● を押している間だけ4つが出て、指をすべらせて選びたいところで離すと選べる。動かさずに離す（タップ）と開いたままになり、あとで押して選べる
 // ・PC: カーソルを重ねると出る（クリックで開いたままにもできる）
 // ・キーボード・読み上げ: ● を Enter/Space で開閉。4つは Tab で届く（リンク）。Esc で閉じて ● にもどる
@@ -31,6 +31,7 @@ export function StartFan() {
   // 撮影（付け先は自動）を開いているか。扇を閉じても撮影の画面は残る
   const [filming, setFilming] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLLIElement>(null);
   const press = useRef<{ x: number; y: number; moved: boolean; wasSticky: boolean } | null>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const groupId = useId();
@@ -50,6 +51,16 @@ export function StartFan() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
+
+  // 開いたままのとき、扇の外を押したら閉じる。タブの枠の中に置いた fixed の幕は、枠の外まで届かないため
+  useEffect(() => {
+    if (!open || !sticky) return;
+    const onDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !root.current?.contains(e.target)) close();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open, sticky, close]);
 
   const itemAt = (x: number, y: number): HTMLElement | null => {
     const el = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
@@ -94,7 +105,8 @@ export function StartFan() {
 
   return (
     <li
-      className="fan relative flex min-w-0 max-w-14 flex-1 items-center pc:order-last pc:mt-3 pc:block pc:max-w-none pc:flex-none"
+      ref={root}
+      className="fan fan-fab flex items-center pc:order-last pc:mt-3 pc:block"
       data-open={open}
       onPointerEnter={(e) => {
         if (e.pointerType !== 'mouse') return;
@@ -131,7 +143,7 @@ export function StartFan() {
         onPointerCancel={onPointerCancel}
         onContextMenu={(e) => e.preventDefault()}
         style={{ touchAction: 'none', WebkitTouchCallout: 'none', userSelect: 'none' }}
-        className="fl-thick flex aspect-square w-full max-w-14 short:max-w-11 short:pc:max-w-none items-center justify-center gap-2 rounded-full bg-teal-dark text-white outline-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-full pc:text-lg pc:font-extrabold pc:tracking-wider"
+        className="fl-thick flex aspect-square w-full max-w-14 items-center justify-center gap-2 rounded-full bg-teal-dark text-white shadow-lg outline-none pc:shadow-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-full pc:text-lg pc:font-extrabold pc:tracking-wider"
       >
         <Plus aria-hidden className={`size-7 transition-transform pc:size-5 ${open ? 'rotate-45' : ''} motion-reduce:transition-none`} strokeWidth={3} />
         <span aria-hidden className="hidden pc:inline">
