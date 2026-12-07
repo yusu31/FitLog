@@ -3,9 +3,11 @@
 import { Check, ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { cn } from 'cn';
 import { FullScreen } from '@/components/fitlog/full-screen';
+import { AutoVideoRecorder } from '@/components/record/auto-video-recorder';
+import { canRecordVideo } from '@/components/record/video-recorder';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { sendErrorText } from '@/lib/api/api-error';
 import { RouteMap } from '@/components/record-detail/route-map';
@@ -14,7 +16,7 @@ import { useGetStats } from '@/lib/api/generated';
 import { dayDateOf, dayLabel, isLateDay, lateBannerText, parseDayMode, recordedAtFor } from '@/lib/day-mode';
 import { locateOnRoute, nextText, TOTAL_KM, trekProgress } from '@/lib/japan-route';
 import { parseGpx, type GpxRun, type RouteLineString } from '@/lib/gpx/parse-gpx';
-import { GPS_MESSAGES, GPX_MESSAGES, LATE_MESSAGES, RUN_MESSAGES, runSavedMessage } from '@/lib/messages';
+import { GPS_MESSAGES, GPX_MESSAGES, LATE_MESSAGES, RECORD_MESSAGES, RUN_MESSAGES, runSavedMessage } from '@/lib/messages';
 import { useRecordMutations } from '@/lib/mutations';
 import {
   formatPace,
@@ -38,7 +40,10 @@ const FUTURE_LIMIT_MS = 5 * 60 * 1000;
 type Gpx = { name: string; route: RouteLineString; startedAt: string | null };
 
 // totalBeforeM: 保存する前の走った距離の累計（日本縦断の前進を出すため。分からなければ出さない）
-type Saved = { distanceM: number; durationS: number; totalBeforeM?: number };
+// filmId: 動画を付けられる記録の id（API に届いた今日のランだけ。送信待ち・あとから記録は付けない）
+type Saved = { distanceM: number; durationS: number; totalBeforeM?: number; filmId?: string };
+
+const noSubscribe = () => () => {};
 
 // 入力（文字）を、API に送る値（m・秒の整数）にする。読めない欄があれば NaN が入り、validateRun が弾く
 function toRun(kmText: string, minText: string, secText: string) {
@@ -69,6 +74,8 @@ export function RunView() {
   const [gpx, setGpx] = useState<Gpx | null>(null);
   const [gpxMessage, setGpxMessage] = useState<{ text: string; kind: 'error' | 'info' } | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
+  const [filming, setFilming] = useState(false);
+  const videoCapable = useSyncExternalStore(noSubscribe, canRecordVideo, () => false);
   const [manual, setManual] = useState(false); // 「手入力で記録」を押したら入力欄を出す（GPX を読み込んだあとも出す）
   const [tracking, setTracking] = useState(false); // GPS で記録している間は、入力欄を隠して保存も止める
   // 送っている最中の値。送れずに再送待ちになったら（failureCount>0）、結果の画面へ進む（送信待ちの帯が知らせる）
@@ -180,7 +187,7 @@ export function RunView() {
     setInFlight({ distanceM, durationS, totalBeforeM: totalRunM });
     try {
       await createRecord.mutateAsync({ data });
-      setSaved({ distanceM, durationS, totalBeforeM: totalRunM });
+      setSaved({ distanceM, durationS, totalBeforeM: totalRunM, ...(late ? {} : { filmId: data.id }) });
     } catch (e) {
       setError(sendErrorText(e, RUN_MESSAGES.sendError));
     } finally {
@@ -196,9 +203,16 @@ export function RunView() {
     return (
       <FullScreen
         footer={
-          <ThickButton onClick={() => router.push('/log')} autoFocus>
-            今日へ
-          </ThickButton>
+          <div className="flex flex-col gap-2">
+            {shown.filmId && videoCapable && online && (
+              <ThickButton variant="secondary" onClick={() => setFilming(true)}>
+                {RECORD_MESSAGES.video}
+              </ThickButton>
+            )}
+            <ThickButton onClick={() => router.push('/log')} autoFocus>
+              今日へ
+            </ThickButton>
+          </div>
         }
       >
         <div className="flex flex-1 flex-col justify-center gap-4 px-4 pb-8">
@@ -232,6 +246,7 @@ export function RunView() {
             </section>
           )}
         </div>
+        {filming && shown.filmId && <AutoVideoRecorder recordId={shown.filmId} onClose={() => setFilming(false)} />}
       </FullScreen>
     );
   }

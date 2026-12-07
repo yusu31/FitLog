@@ -2,9 +2,16 @@ import { onlineManager } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FORBIDDEN_WORDS } from '@/lib/forbidden-words';
-import { GPX_MESSAGES, LATE_MESSAGES, RUN_MESSAGES, runSavedMessage } from '@/lib/messages';
+import { GPX_MESSAGES, LATE_MESSAGES, RECORD_MESSAGES, RUN_MESSAGES, runSavedMessage } from '@/lib/messages';
 import { calls, installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
 import { RunView } from './run-view';
+
+// 動画の撮影（カメラ）はここでは見せかけの部品。付け先の recordId を表に出す
+let videoCapable = true;
+vi.mock('@/components/record/video-recorder', () => ({ canRecordVideo: () => videoCapable }));
+vi.mock('@/components/record/auto-video-recorder', () => ({
+  AutoVideoRecorder: ({ recordId }: { recordId?: string }) => <div data-testid="filming">{recordId}</div>,
+}));
 
 // 地図（MapLibre）は WebGL が要るので、この画面のテストでは見せかけの部品に差し替える
 vi.mock('@/components/record-detail/route-map', () => ({
@@ -602,6 +609,55 @@ describe('RunView（S-13 記録（ラン））', () => {
     installFakeApi({});
     renderWithQuery(<RunView />);
     expect(replace).toHaveBeenCalledWith(`/login?next=${encodeURIComponent('/run/')}`);
+  });
+
+  describe('結果画面の動画の入口（#683）', () => {
+    const film = () => screen.queryByRole('button', { name: RECORD_MESSAGES.video });
+
+    beforeEach(() => {
+      videoCapable = true;
+    });
+
+    it('今日のランを保存すると「2秒動画を撮る」が出て、押すと保存した記録の id で撮影が開く', async () => {
+      installFakeApi({ [POST]: { status: 201, body: { id: 'x' } } });
+      const user = userEvent.setup();
+      renderWithQuery(<RunView />);
+      await fill(user, '5', '25');
+      await user.click(save());
+      await screen.findByText(RUN_MESSAGES.saved);
+      await user.click(film()!);
+      expect(screen.getByTestId('filming').textContent).toBe(postBody().id);
+    });
+
+    it('あとから記録（きのう）・撮れない端末・電波なし（送信待ち）では出さない', async () => {
+      search = 'day=yesterday';
+      installFakeApi({ [POST]: { status: 201, body: { id: 'x' } } });
+      const user = userEvent.setup();
+      const late = renderWithQuery(<RunView />);
+      await fill(user, '5', '25');
+      await user.click(save());
+      await screen.findByText(RUN_MESSAGES.saved);
+      expect(film()).not.toBeInTheDocument();
+      late.unmount();
+
+      search = '';
+      videoCapable = false;
+      installFakeApi({ [POST]: { status: 201, body: { id: 'x' } } });
+      const noCam = renderWithQuery(<RunView />);
+      await fill(user, '5', '25');
+      await user.click(save());
+      await screen.findByText(RUN_MESSAGES.saved);
+      expect(film()).not.toBeInTheDocument();
+      noCam.unmount();
+
+      videoCapable = true;
+      onlineManager.setOnline(false);
+      renderWithQuery(<RunView />);
+      await fill(user, '5', '25');
+      await user.click(save());
+      await screen.findByText(RUN_MESSAGES.saved);
+      expect(film()).not.toBeInTheDocument();
+    });
   });
 
   it('画面の文言に、責めない言葉の禁止語が出ない（入力前・範囲外・保存後）', async () => {
