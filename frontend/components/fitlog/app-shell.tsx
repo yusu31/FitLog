@@ -7,6 +7,7 @@ import { cn } from 'cn';
 import { useGetMyAvatar } from '@/lib/api/generated';
 import { clearJustSignedIn, loginRedirectPath } from '@/lib/login-failure';
 import { useAppSession } from '@/lib/use-app-session';
+import { useHideBarsOnScroll } from '@/lib/bars-hide';
 import { Avatar } from './avatar';
 import { Logo } from './logo';
 import { SideFriends } from './side-friends';
@@ -24,6 +25,8 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
   const pathname = usePathname() ?? '/home';
   const { data: session, isPending } = useAppSession();
   const signedOut = !isPending && !session;
+  // ⑭-4（2A）: 下へスクロールで上のヘッダーと下のタブが隠れ、上へ戻すと出る（スマホだけ。PC は CSS 側で動かさない）
+  useHideBarsOnScroll(pathname);
 
   useEffect(() => {
     if (signedOut) router.replace(loginRedirectPath(pathname));
@@ -40,7 +43,7 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
       <div className="mx-auto pc:flex pc:max-w-[1200px] pc:justify-center pc:gap-6 pc:px-6">
       <div className="relative mx-auto flex min-h-dvh max-w-[430px] flex-col bg-canvas pc:mx-0 pc:w-full pc:max-w-[600px]">
         {session ? (
-          <main className="flex-1 pb-28">
+          <main className="flex-1 pb-36">
             {syncBanner && <SyncBanner />}
             {children}
           </main>
@@ -72,7 +75,7 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
 export function PageTitle({ children, reserveCorner = false, action, logo = false, overlayWhenShort = false }: { children: ReactNode; reserveCorner?: boolean; action?: ReactNode; logo?: boolean; overlayWhenShort?: boolean }) {
   const overlay = overlayWhenShort && 'short:pointer-events-none short:absolute short:inset-x-0 short:top-0 short:min-h-0 short:border-0 short:bg-transparent short:backdrop-blur-none';
   return (
-    <header className={cn("sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4", overlay)}>
+    <header data-bar className={cn("bar-top sticky top-0 z-20 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line bg-canvas/75 px-3 backdrop-blur-md pc:flex pc:justify-between pc:px-4", overlay)}>
       <MyAvatarLink className={overlayWhenShort ? 'short:hidden' : undefined} />
       <h1 className={cn('min-w-0 truncate text-center text-header-title font-extrabold pc:text-left', logo && 'sr-only pc:not-sr-only', overlayWhenShort && 'short:sr-only', reserveCorner && 'pr-24')}>{children}</h1>
       {logo && (
