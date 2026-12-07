@@ -65,6 +65,10 @@ export const HOME_MESSAGES = {
   todayRest: '今日はおやすみ。ゆっくり休もう',
   todayNone: '今日の 1セットから はじめよう',
   timeline: '足跡',
+  // 足跡の上のタブ（⑭-5）
+  tabsLabel: '足跡の表示',
+  tabTimeline: 'タイムライン',
+  tabMedia: 'メディア',
   // 今日の記録の帯（02-9 PR 7a）。分母は出さない
   todayBand: '今日の記録',
   todayBandComplete: '今日は全員そろった！',

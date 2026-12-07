@@ -194,11 +194,17 @@ describe('HomeView（ホーム）', () => {
     expect(screen.getByTestId('home-confetti')).toBeInTheDocument();
   });
 
-  it('仲間のタイムラインは畳める（<details>）。仲間がいれば今週の2秒動画の列も出る', async () => {
+  // ⑭-5: 足跡の上にタブ「タイムライン／メディア」。2秒動画の帯はタイムラインから外し、メディアの3列のグリッドに移した
+  it('仲間のタイムラインは畳める（<details>）。タブは最初がタイムラインで、メディアを押すと今週の2秒動画のグリッドに替わる', async () => {
+    const user = userEvent.setup();
     renderView();
     const summary = screen.getByText('足跡');
     expect(summary.closest('details')).toHaveAttribute('open');
-    expect(await screen.findByRole('heading', { name: '今週の2秒動画' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'タイムライン', selected: true })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '今週の2秒動画' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'メディア' }));
+    expect(await screen.findByRole('list', { name: '今週の2秒動画' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'メディア', selected: true })).toBeInTheDocument();
   });
 
   it('仲間がいれば、タイムラインの一番上に「今日の記録」の帯が出る（記録した人の顔だけ）', async () => {
@@ -210,12 +216,12 @@ describe('HomeView（ホーム）', () => {
     const band = await screen.findByTestId('today-band');
     expect(band).toHaveAttribute('data-complete', 'false');
     expect(screen.getAllByTestId('today-band-face')).toHaveLength(1);
-    // 帯は、2秒動画の列より上（タイムラインの一番上）
-    const strip = await screen.findByRole('heading', { name: '今週の2秒動画' });
-    expect(band.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 帯は、タブより上（タイムラインの一番上）
+    const tabs = await screen.findByRole('tablist', { name: '足跡の表示' });
+    expect(band.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('グループの出来事（加わった・ミッションを変えた）が、今日の帯と2秒動画の列のあいだに出る', async () => {
+  it('グループの出来事（加わった・ミッションを変えた）が、今日の帯とタブのあいだに出る', async () => {
     routes['/api/groups/current'] = {
       status: 200,
       body: { ...GROUP, events: [{ kind: 'joined', at: '2026-11-26T03:00:00.000Z', actorId: 'u2', actorName: 'はなこ' }] },

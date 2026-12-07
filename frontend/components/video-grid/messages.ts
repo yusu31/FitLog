@@ -2,6 +2,10 @@
 export const VIDEO_GRID_MESSAGES = {
   stripLabel: '今週の2秒動画',
   gridLabel: '自分の過去の2秒動画',
+  // ホームのメディアタブ（⑭-5）。期間の言い方（今週→直近1週間）が変わるときは、ここの3つだけ直す
+  mediaLabel: '今週の2秒動画',
+  mediaEmpty: '今週は まだ動画がありません',
+  mediaEmptyHint: '1本撮ると、ここに並びます',
   emptyStrip: '今週の動画は まだありません',
   emptyGrid: '撮った動画は まだありません',
   locked: '1本撮ると 見られます',

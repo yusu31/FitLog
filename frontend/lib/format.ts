@@ -1,6 +1,7 @@
 // 画面に出す数字・日付の整え方（S-10 今日・S-30 自分）。純粋な関数。
 // 日付は日本時間の日付（YYYY-MM-DD）。曜日は UTC の暦で読む（端末のタイムゾーンを使わない）。
 import type { SetValue } from '@/lib/today-menu';
+import { toLocalDate } from '@/lib/shared/local-date';
 import { toUnit, type WeightUnit } from '@/lib/unit';
 
 export const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'] as const;
@@ -54,6 +55,9 @@ export function formatJstTime(iso: string): string {
   const d = new Date(new Date(iso).getTime() + 9 * 3600 * 1000);
   return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
+
+// UTC の時刻 → 日本時間の "M/D H:mm"。"2026-12-07T12:30:00.000Z" → "12/7 21:30"（メディアの動画の隅の札）
+export const formatJstMonthDayTime = (iso: string): string => `${formatMonthDay(toLocalDate(new Date(iso)))} ${formatJstTime(iso)}`;
 
 // 続きの記録（3時間以内の記録にセットが残っている）を開いたときの表示・読み上げ（D3 L12）。
 // 始めたばかりの「2セット できた」と取り違えないよう「続きから（2セット済み）」と言い分ける。
