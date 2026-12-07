@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
-  it('自分が今週撮っていれば（unlocked）、仲間の動画も開ける。新しい順で、隅に日本時間の日付・時刻が出る。選ぶと撮った人の記録の詳細へ', async () => {
+  it('自分が今週撮っていれば（unlocked）、仲間の動画も開ける。新しい順で、隅に日本時間の日付・時刻が出る。選ぶと全画面で開く', async () => {
     installFakeApi({
       ...week(true, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]),
       ...url('v1'),
@@ -39,10 +39,32 @@ describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
     expect(tiles[1]).toHaveTextContent('11/18 10:00');
     expect(list).toHaveClass('grid-cols-2'); // 2列（#679。3列から変更）
     expect(list).not.toHaveClass('grid-cols-3');
+  });
+
+  it('動画を選ぶと全画面の縦スワイプが開き、同じ並びで続く。各動画に記録の詳細へのリンクがあり、閉じると一覧にもどる（⑭-6）', async () => {
+    installFakeApi({
+      ...week(true, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]),
+      ...url('v1'),
+      ...url('v2'),
+    });
+    renderWithQuery(<MediaTab />);
     fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('はなこ')));
-    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&by=u-v1&back=home');
-    fireEvent.click(screen.getByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
-    expect(push).toHaveBeenCalledWith('/record-detail?id=r-v2&from=me&back=home');
+    const dialog = screen.getByRole('dialog', { name: VIDEO_GRID_MESSAGES.viewerLabel });
+    const slides = within(dialog).getAllByRole('region');
+    expect(slides.map((x) => x.getAttribute('aria-label'))).toEqual(['自分', 'はなこ']); // 一覧と同じ新しい順
+    const links = within(dialog).getAllByRole('link', { name: VIDEO_GRID_MESSAGES.openRecord });
+    expect(links[0]).toHaveAttribute('href', '/record-detail?id=r-v2&from=me&back=home');
+    expect(links[1]).toHaveAttribute('href', '/record-detail?id=r-v1&by=u-v1&back=home');
+    fireEvent.click(within(dialog).getByRole('button', { name: VIDEO_GRID_MESSAGES.close }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('撮っていない人（unlocked でない）の全画面では、仲間の動画は「1本撮ると見られます」だけ', async () => {
+    installFakeApi({ ...week(false, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]), ...url('v2') });
+    renderWithQuery(<MediaTab />);
+    fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('region', { name: 'はなこ' })).toHaveTextContent(VIDEO_GRID_MESSAGES.locked);
   });
 
   it('今週まだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない。撮る導線もある', async () => {

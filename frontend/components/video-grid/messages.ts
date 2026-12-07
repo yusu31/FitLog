@@ -17,4 +17,7 @@ export const VIDEO_GRID_MESSAGES = {
   shoot: '撮りにいく',
   cannotShoot: 'この端末では撮れません',
   open: (label: string) => `${label}の動画を開く`,
+  viewerLabel: '動画を全画面で見る',
+  close: '閉じる',
+  openRecord: '記録を見る',
 } as const;
