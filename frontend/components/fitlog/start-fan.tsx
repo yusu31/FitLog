@@ -143,7 +143,7 @@ export function StartFan() {
         onPointerCancel={onPointerCancel}
         onContextMenu={(e) => e.preventDefault()}
         style={{ touchAction: 'none', WebkitTouchCallout: 'none', userSelect: 'none' }}
-        className="fl-thick flex aspect-square w-full max-w-14 items-center justify-center gap-2 rounded-full bg-teal-dark text-white shadow-lg outline-none pc:shadow-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-full pc:text-lg pc:font-extrabold pc:tracking-wider"
+        className="fab-glass fl-thick flex aspect-square w-full max-w-14 items-center justify-center gap-2 rounded-full bg-teal-dark text-white shadow-lg outline-none pc:shadow-none [--thick:var(--color-teal-deep)] focus-visible:ring-4 focus-visible:ring-teal/40 pc:aspect-auto pc:h-12 pc:max-w-none pc:w-full pc:rounded-full pc:text-lg pc:font-extrabold pc:tracking-wider"
       >
         <Plus aria-hidden className={`size-7 transition-transform pc:size-5 ${open ? 'rotate-45' : ''} motion-reduce:transition-none`} strokeWidth={3} />
         <span aria-hidden className="hidden pc:inline">
@@ -166,7 +166,7 @@ export function StartFan() {
             <>
               {/* 丸の中は景色とキャラ（飾り）。名前は丸の下の札（PC は横並びなので、名前は丸の右に出す。02-10 C-04） */}
               <span
-                className="fan-tile relative block size-16 overflow-hidden rounded-full border-[3px] border-white bg-teal-light shadow-md max-[239px]:size-11 pc:size-14"
+                className="fan-tile relative block size-14 overflow-hidden rounded-full border-[3px] border-white bg-teal-light shadow-md max-[239px]:size-11 pc:size-14"
                 style={{ backgroundImage: `url(/ground/${it.ground}.png)`, backgroundSize: '160px 90px', backgroundPosition: 'center bottom', imageRendering: 'pixelated' }}
               >
                 <span aria-hidden className="absolute -bottom-1 left-1/2 block -translate-x-1/2">

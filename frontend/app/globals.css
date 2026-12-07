@@ -448,6 +448,67 @@ body {
     margin-bottom: 0;
   }
 }
+/* ＋ はすりガラス（E3）、開くと後ろを暗くする（B）。スマホの形のときだけ（pc: と同じ判定。幅だけで決めない）。
+   ガラスの透け具合は、白い面の上でも ＋ の白い印が 3:1 以上で読めるよう 0.85 に抑える。
+   暗くする幕は、＋ の中心に置いた大きさ 0 の ::before の影の広がりで作る（nav は transform を持つので fixed の幕は nav 基準になってしまう） */
+.fab-glass {
+  position: relative;
+}
+@media (max-width: 1023.98px) {
+  .fab-glass {
+    background: rgb(14 127 131 / 0.85);
+    -webkit-backdrop-filter: blur(8px) saturate(1.4);
+    backdrop-filter: blur(8px) saturate(1.4);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 6px 16px rgb(0 0 0 / 0.25);
+  }
+  .fan-fab::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    box-shadow: 0 0 0 120vmax rgb(0 0 0 / 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .fan-fab[data-open='true']::before {
+    opacity: 1;
+  }
+}
+html[data-view='phone'] .fab-glass {
+  background: rgb(14 127 131 / 0.85);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 6px 16px rgb(0 0 0 / 0.25);
+}
+html[data-view='phone'] .fan-fab::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  box-shadow: 0 0 0 120vmax rgb(0 0 0 / 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+html[data-view='phone'] .fan-fab[data-open='true']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan-fab::before {
+    transition: none;
+  }
+}
 .fan-item {
   --r: min(190px, calc(100vw - 96px), calc(100dvh - 200px));
   position: absolute;
