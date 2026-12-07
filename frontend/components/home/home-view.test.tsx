@@ -194,7 +194,7 @@ describe('HomeView（ホーム）', () => {
     expect(screen.getByTestId('home-confetti')).toBeInTheDocument();
   });
 
-  // ⑭-5: 足跡の上にタブ「タイムライン／メディア」。2秒動画の帯はタイムラインから外し、メディアの3列のグリッドに移した
+  // ⑭-5: 足跡の上にタブ「タイムライン／メディア」。2秒動画の帯はタイムラインから外し、メディアのグリッド（#679 で2列）に移した
   it('仲間のタイムラインは畳める（<details>）。タブは最初がタイムラインで、メディアを押すと今週の2秒動画のグリッドに替わる', async () => {
     const user = userEvent.setup();
     renderView();
@@ -272,7 +272,7 @@ describe('デモ仲間の切替（⑭）', () => {
     const tabs = within(screen.getByRole('tablist'));
     await user.click(tabs.getByRole('tab', { name: 'メディア' }));
     const media = await screen.findByTestId('demo-media');
-    expect(media).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
+    expect(media).toHaveClass('grid-cols-2'); // 本物のメディアタブと同じ2列（#679）
     expect(within(media).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
     expect(within(media).getAllByText('見本').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();

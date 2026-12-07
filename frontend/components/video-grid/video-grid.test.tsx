@@ -12,11 +12,18 @@ const items: VideoGridItem[] = [
 describe('VideoGrid（A14-2 動画のサムネの並び）', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('⑭-5: grid は3列（195px 幅だけ2列）。at を渡すと動画の隅に小さく出す（見られない動画にも）。ariaLabel で一覧の名前を変えられる', () => {
+  it('#679: columns を渡さない grid は今まで通り3列（195px 幅だけ2列）。「自分」タブの動画一覧はこちら', () => {
     installFakeApi({});
-    renderWithQuery(<VideoGrid items={[{ id: 'v1', label: 'たろう', at: '12/7 21:30' }]} layout="grid" locked ariaLabel="メディアの動画" />);
+    renderWithQuery(<VideoGrid items={[{ id: 'v1', label: '11/2' }]} layout="grid" ariaLabel="過去の動画" />);
+    expect(screen.getByRole('list', { name: '過去の動画' })).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
+  });
+
+  it('⑭-5・#679: columns={2} は、どの幅でも2列。at を渡すと動画の隅に小さく出す（見られない動画にも）。ariaLabel で一覧の名前を変えられる', () => {
+    installFakeApi({});
+    renderWithQuery(<VideoGrid items={[{ id: 'v1', label: 'たろう', at: '12/7 21:30' }]} layout="grid" columns={2} locked ariaLabel="メディアの動画" />);
     const list = screen.getByRole('list', { name: 'メディアの動画' });
-    expect(list).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
+    expect(list).toHaveClass('grid-cols-2');
+    expect(list).not.toHaveClass('grid-cols-3');
     expect(within(list).getByTestId('video-at')).toHaveClass('font-normal');
     expect(within(list).getByTestId('video-at')).toHaveTextContent('12/7 21:30');
     expect(within(list).getByText('21:30')).toHaveClass('max-[239px]:hidden'); // 195px 幅では日付だけ

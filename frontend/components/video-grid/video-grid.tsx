@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/fitlog/empty-state';
 
 // 2秒動画のサムネの並び（台帳 A14-2）。2つの使い方を1つの部品で持つ。
 //  - strip: 仲間タブの「今週のサムネ列」（横に並ぶ）
-//  - grid: 「自分」タブの過去の動画のグリッド（3列）
+//  - grid: 動画のグリッド。列の数は columns で選ぶ（既定は3列＝「自分」タブの過去の動画。ホームの「メディア」は2列。Issue #679）
 // 見られるかどうかは決めない。部品は GET /videos/week の unlocked・mine を受け取って描くだけで、
 // 動画の URL は GET /videos/{id}/url（API が閲覧条件を守る）からもらう。locked の動画は URL を取りに行かず、ぼかして「1本撮ると見られる」を出す。
 // 動画はタップで選ぶ（再生は呼び出し側。記録の詳細の VideoPlayer へ進むなど）。サムネは動画の先頭の1コマ
@@ -30,16 +30,20 @@ export type VideoGridProps = {
   onSelect?: (id: string) => void;
   // 一覧の読み上げ名。無ければ layout ごとの既定
   ariaLabel?: string;
+  // grid の列の数。既定は3列（195px 幅だけ2列）。2列は、どの幅でも2列
+  columns?: 2 | 3;
 };
 
-export function VideoGrid({ items, layout, locked = false, onSelect, ariaLabel }: VideoGridProps) {
+export function VideoGrid({ items, layout, locked = false, onSelect, ariaLabel, columns = 3 }: VideoGridProps) {
   if (items.length === 0) {
     return <EmptyState title={VIDEO_GRID_MESSAGES[layout === 'strip' ? 'emptyStrip' : 'emptyGrid']} pose="relax" />;
   }
   return (
     <ul
       aria-label={ariaLabel ?? VIDEO_GRID_MESSAGES[layout === 'strip' ? 'stripLabel' : 'gridLabel']}
-      className={cn(layout === 'strip' ? 'flex gap-2 overflow-x-auto pb-1' : 'grid grid-cols-3 gap-2 max-[239px]:grid-cols-2')}
+      className={cn(
+        layout === 'strip' ? 'flex gap-2 overflow-x-auto pb-1' : columns === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2 max-[239px]:grid-cols-2',
+      )}
     >
       {items.map((item) => (
         <li key={item.id} className={cn(layout === 'strip' && 'w-24 shrink-0')}>

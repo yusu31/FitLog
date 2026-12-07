@@ -37,7 +37,8 @@ describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
     const tiles = within(list).getAllByRole('listitem');
     expect(tiles[0]).toHaveTextContent('11/19 21:30'); // 新しい動画が先
     expect(tiles[1]).toHaveTextContent('11/18 10:00');
-    expect(list).toHaveClass('grid-cols-3'); // 3列（195px 幅だけ2列）
+    expect(list).toHaveClass('grid-cols-2'); // 2列（#679。3列から変更）
+    expect(list).not.toHaveClass('grid-cols-3');
     fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('はなこ')));
     expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&by=u-v1&back=home');
     fireEvent.click(screen.getByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
