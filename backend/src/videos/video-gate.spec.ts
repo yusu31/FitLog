@@ -1,38 +1,35 @@
-import { hasShotThisWeek } from './video-gate.js';
+import { hasShotRecently } from './video-gate.js';
 
-// 仲間の動画を見る条件（案B・Issue #220）: 今週（日本時間の月曜 0:00〜日曜 24:00）に自分の動画が1本以上ある。
-// 自分の動画の「見える期限（visible_until）」は記録の週の日曜 24:00 JST なので、今週の期限と同じものがあれば撮った週が今週
-describe('hasShotThisWeek（今週、自分の動画が1本以上あるか）', () => {
-  // 2026-11-04 水曜 12:00 JST。今週の期限は 2026-11-08 日曜 24:00 JST = 2026-11-08T15:00:00Z
-  const WED = new Date('2026-11-04T03:00:00Z');
-  const THIS_WEEK_END = new Date('2026-11-08T15:00:00Z');
-  const LAST_WEEK_END = new Date('2026-11-01T15:00:00Z');
+// 仲間の動画を見る条件（案B・Issue #220 → Issue #681 で変更）: 直近7日に自分の動画が1本以上ある。
+// 自分の動画の「見える期限（visible_until）」は撮った時刻＋7日なので、期限がまだ来ていない動画があれば、直近7日に撮ったことになる
+describe('hasShotRecently（直近7日に、自分の動画が1本以上あるか）', () => {
+  const NOW = new Date('2026-11-04T03:00:00Z');
+  const DAY = 24 * 60 * 60 * 1000;
 
   it('動画が1本も無ければ false（同値分割: 空）', () => {
-    expect(hasShotThisWeek(WED, [])).toBe(false);
+    expect(hasShotRecently(NOW, [])).toBe(false);
   });
 
-  it('今週の動画が1本あれば true', () => {
-    expect(hasShotThisWeek(WED, [THIS_WEEK_END])).toBe(true);
+  it('期限がこれから来る動画が1本あれば true', () => {
+    expect(hasShotRecently(NOW, [new Date(NOW.getTime() + 3 * DAY)])).toBe(true);
   });
 
-  it('先週の動画だけなら false（週が替わったらまた撮る）', () => {
-    expect(hasShotThisWeek(WED, [LAST_WEEK_END])).toBe(false);
+  it('期限が過ぎた動画だけなら false（7日たったらまた撮る）', () => {
+    expect(hasShotRecently(NOW, [new Date(NOW.getTime() - DAY)])).toBe(false);
   });
 
-  it('先週と今週が混ざっていれば true（1本でも今週があればよい）', () => {
-    expect(hasShotThisWeek(WED, [LAST_WEEK_END, THIS_WEEK_END])).toBe(true);
+  it('期限が過ぎた動画と、これから来る動画が混ざっていれば true', () => {
+    expect(hasShotRecently(NOW, [new Date(NOW.getTime() - DAY), new Date(NOW.getTime() + DAY)])).toBe(true);
   });
 
-  it('日曜 23:59:59 JST（今週の最後の 1 秒）は、今週の動画が必要', () => {
-    const lastSecond = new Date('2026-11-08T14:59:59Z');
-    expect(hasShotThisWeek(lastSecond, [THIS_WEEK_END])).toBe(true);
-    expect(hasShotThisWeek(lastSecond, [LAST_WEEK_END])).toBe(false);
+  it('期限ちょうど（境界値）は数えない（仲間の動画の期限と同じ「以後は見せない」）', () => {
+    expect(hasShotRecently(NOW, [new Date(NOW.getTime())])).toBe(false);
+    expect(hasShotRecently(NOW, [new Date(NOW.getTime() + 1)])).toBe(true);
   });
 
-  it('月曜 0:00 JST ちょうどに週が替わり、先週に撮った分は数えない（境界値）', () => {
-    const monday = new Date('2026-11-08T15:00:00Z');
-    expect(hasShotThisWeek(monday, [THIS_WEEK_END])).toBe(false);
-    expect(hasShotThisWeek(monday, [new Date('2026-11-15T15:00:00Z')])).toBe(true);
+  it('日曜に撮った人は、月曜になっても条件を満たしたまま（週の区切りで切り替わらない）', () => {
+    const sundayShot = new Date('2026-11-01T14:00:00Z'); // 日曜 23:00 JST に撮った
+    const until = new Date(sundayShot.getTime() + 7 * DAY);
+    expect(hasShotRecently(new Date('2026-11-01T16:00:00Z'), [until])).toBe(true); // 月曜 1:00 JST
   });
 });

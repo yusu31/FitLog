@@ -175,11 +175,11 @@ describe('FriendsView（S-20 仲間）', () => {
       expect(screen.getAllByRole('link', { name: /グループの設定/ })).toHaveLength(1);
     });
 
-    // 02-9 ⑫: 今週の2秒動画の列と足跡は、ホームのタイムラインに移した（home-view.test.tsx）。仲間タブはメンバーと招待だけ
-    it('足跡と今週の2秒動画の列は出さない（ホームに移した）', async () => {
+    // 02-9 ⑫: 直近7日の2秒動画の列と足跡は、ホームのタイムラインに移した（home-view.test.tsx）。仲間タブはメンバーと招待だけ
+    it('足跡と直近7日の2秒動画の列は出さない（ホームに移した）', async () => {
       renderView();
       await screen.findByRole('heading', { name: '朝トレ部' });
-      expect(screen.queryByRole('heading', { name: '今週の2秒動画' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: '直近7日の2秒動画' })).not.toBeInTheDocument();
       expect(calls.some((c) => c.url.startsWith('/api/feed') || c.url === '/api/videos/week')).toBe(false);
     });
 

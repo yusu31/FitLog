@@ -41,7 +41,7 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
   const signUpAs = async (name: string): Promise<string> =>
     cookieOf(await http().post('/api/auth/sign-up/email').set('Origin', TEST_ORIGIN).send({ email: `user${++userSeq}@example.com`, password: 'correct-horse-battery', name }).expect(200));
 
-  // 動画を1本撮る（筋トレの記録＋動画の行）。recordedAt の既定は今（= 今週）。動画の id と記録の id を返す
+  // 動画を1本撮る（筋トレの記録＋動画の行）。recordedAt の既定は今（= 直近7日）。動画の id と記録の id を返す
   const shoot = async (cookie: string, recordedAt = new Date().toISOString()): Promise<{ videoId: string; recordId: string }> => {
     const recordId = randomUUID();
     await http().post('/api/records').set('Cookie', cookie).send({ id: recordId, kind: 'workout', recordedAt }).expect(201);
@@ -102,13 +102,24 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
       await viewUrl(a!, videoId).expect(200);
     });
 
-    it('先週の動画は出ない（週が替わったらまた撮る）。先週に撮っただけの人は unlocked=false', async () => {
+    it('7日より前の動画は出ない（7日たったらまた撮る）。7日より前に撮っただけの人は unlocked=false', async () => {
       const [a, b] = await makeGroup('A1', ['A2']);
       await shoot(a!, OLD_RECORDED_AT);
       await shoot(b!, OLD_RECORDED_AT);
       const res = await week(b!);
       expect(res.items).toEqual([]);
       expect(res.unlocked).toBe(false);
+    });
+
+    it('週をまたいでも、撮ってから7日以内の動画は出る。その人は unlocked=true（月曜に切り替わらない。Issue #681）', async () => {
+      const [a, b] = await makeGroup('A1', ['A2']);
+      const sixDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString();
+      const { videoId } = await shoot(a!, sixDaysAgo);
+      await shoot(b!, sixDaysAgo);
+      const res = await week(b!);
+      expect(res.unlocked).toBe(true);
+      expect(res.items.some((i) => i.id === videoId)).toBe(true);
+      await viewUrl(b!, videoId).expect(200);
     });
 
     it('別のグループの人の動画は出ない。グループに入っていない人は自分の分だけ', async () => {
@@ -153,7 +164,7 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
       await shoot(b!);
       const res = (await mine(a!).expect(200)).body as MineBody;
       expect(res.items.map((i) => i.id)).toEqual([old.videoId]);
-      expect(res.items[0]).toMatchObject({ recordId: old.recordId, localDate: '2026-10-26', visibleUntil: '2026-11-01T15:00:00.000Z' });
+      expect(res.items[0]).toMatchObject({ recordId: old.recordId, localDate: '2026-10-26', visibleUntil: '2026-11-02T03:00:00.000Z' });
       expect(res.nextCursor).toBeNull();
       await viewUrl(a!, old.videoId).expect(200);
     });

@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, or } from 'drizzle-orm';
 import { toLocalDate } from '../common/local-date.js';
 import { isUuid } from '../common/uuid.js';
 import { weekStartOf } from '../common/week.js';
@@ -8,7 +8,7 @@ import { records, users, videos } from '../db/schema.js';
 import { encodeCursor } from '../records/list-input.js';
 import { visibleToMe } from '../records/record-access.js';
 import { visibleUntilOf } from './video-expiry.js';
-import { hasShotThisWeek } from './video-gate.js';
+import { hasShotRecently } from './video-gate.js';
 import { parseMyVideosQuery, parseVideoInput, VIDEO_PAGE_SIZE, VIDEO_WEEK_MAX } from './video-input.js';
 import { VIDEO_URL_EXPIRES_SECONDS, VideoStorage } from './video-storage.js';
 import type { MyVideosResponse, VideoUploadResponse, VideoUrlResponse, VideoWeekItem, VideoWeekResponse } from './videos.response.js';
@@ -99,15 +99,15 @@ export class VideosService {
     if (row.ownerId !== userId && Date.now() >= row.visibleUntil.getTime()) {
       throw new ForbiddenException({ code: 'FORBIDDEN', message: 'この動画を見られる期限を過ぎました', details: null });
     }
-    // 仲間の動画は、今週、自分も撮っていれば見られる（案B）。本人の動画は条件なし。条件を満たさないとき 403 VIDEO_LOCKED
-    if (row.ownerId !== userId && !(await this.shotThisWeek(userId))) {
+    // 仲間の動画は、直近7日に自分も撮っていれば見られる（案B）。本人の動画は条件なし。条件を満たさないとき 403 VIDEO_LOCKED
+    if (row.ownerId !== userId && !(await this.shotRecently(userId))) {
       throw new ForbiddenException({ code: 'VIDEO_LOCKED', message: 'あなたも2秒撮ると見られます', details: null });
     }
     return { url: await this.storage.presignDownload(row.s3Key), expiresInSeconds: VIDEO_URL_EXPIRES_SECONDS };
   }
 
-  // 今週の動画の一覧（仲間タブのサムネ列。A14-2）。同じグループの人（自分を含む）の、見える期限が今週の動画だけ。
-  // 見える範囲は URL の発行と同じ共通の関数（visibleToMe）。見られるかどうかの条件も同じ（shotThisWeek）で、unlocked に1回だけ載せる。
+  // 直近7日の動画の一覧（メディアタブ。A14-2）。同じグループの人（自分を含む）の、見える期限がまだ来ていない動画だけ（Issue #681）。
+  // 見える範囲は URL の発行と同じ共通の関数（visibleToMe）。見られるかどうかの条件も同じ（shotRecently）で、unlocked に1回だけ載せる。
   // この API は URL を返さない（URL の発行が条件を守る）。locked のとき、画面はぼかして「1本撮ると見られる」を出す
   async weekList(userId: string): Promise<VideoWeekResponse> {
     const now = new Date();
@@ -116,12 +116,12 @@ export class VideosService {
       .from(videos)
       .innerJoin(records, eq(records.id, videos.recordId))
       .innerJoin(users, eq(users.id, records.userId))
-      .where(and(eq(videos.visibleUntil, visibleUntilOf(now)), visibleToMe(this.db, userId)))
+      .where(and(gt(videos.visibleUntil, now), visibleToMe(this.db, userId)))
       .orderBy(desc(records.recordedAt), desc(videos.id))
       .limit(VIDEO_WEEK_MAX);
     return {
       weekStart: weekStartOf(toLocalDate(now)),
-      unlocked: await this.shotThisWeek(userId),
+      unlocked: await this.shotRecently(userId),
       items: rows.map((r) => ({
         id: r.id,
         recordId: r.recordId,
@@ -156,13 +156,13 @@ export class VideosService {
     };
   }
 
-  // 今週、自分の動画が1本以上あるか。「撮った」は動画の行ができた時点で数える（置き終わりの確認まではしない）
-  private async shotThisWeek(userId: string): Promise<boolean> {
+  // 直近7日に、自分の動画が1本以上あるか。「撮った」は動画の行ができた時点で数える（置き終わりの確認まではしない）
+  private async shotRecently(userId: string): Promise<boolean> {
     const mine = await this.db
       .select({ visibleUntil: videos.visibleUntil })
       .from(videos)
       .innerJoin(records, eq(records.id, videos.recordId))
       .where(eq(records.userId, userId));
-    return hasShotThisWeek(new Date(), mine.map((m) => m.visibleUntil));
+    return hasShotRecently(new Date(), mine.map((m) => m.visibleUntil));
   }
 }

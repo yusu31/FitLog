@@ -255,7 +255,7 @@ erDiagram
 | s3_key | text | NOT NULL | S3 のキー |
 | content_type | text | NOT NULL | 撮影できた形式（`video/mp4` など） |
 | size_bytes | integer | NOT NULL | 上限 10MB（10,485,760） |
-| visible_until | timestamptz | NOT NULL | 仲間に見える期限。記録の週の日曜 24:00（日本時間）。**本人は期限に関係なく見られる**。URL の発行のときに確かめる |
+| visible_until | timestamptz | NOT NULL | 仲間に見える期限。撮った時刻（記録の日時）の7日後（Issue #681。以前は記録の週の日曜 24:00 日本時間）。**本人は期限に関係なく見られる**。URL の発行のときに確かめる |
 | created_at | timestamptz | NOT NULL | |
 
 ### reactions（スタンプ）

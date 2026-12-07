@@ -81,10 +81,10 @@ describe('動画の署名付き URL（結合: 本物の PostgreSQL・better-auth
       expect(rows[0]).toMatchObject({ id: out.id, record_id: recordId, s3_key: `videos/${recordId}`, content_type: 'video/mp4', size_bytes: 1_500_000 });
     });
 
-    it('見える期限は、記録の週の日曜 24:00（日本時間）= 2026-11-01T15:00:00Z', async () => {
+    it('見える期限は、撮った時刻（記録の日時）の7日後ちょうど = 2026-11-02T03:00:00Z（Issue #681）', async () => {
       const cookie = await signUpAs('me');
       await issue(cookie, await createRecord(cookie)).expect(201);
-      expect((await videoRows())[0]!.visible_until.toISOString()).toBe('2026-11-01T15:00:00.000Z');
+      expect((await videoRows())[0]!.visible_until.toISOString()).toBe('2026-11-02T03:00:00.000Z');
     });
 
     it('やり直し: 同じ記録にもう一度発行すると 200。行は1つのまま新しい申告に更新され、同じキーで署名し直す（1本目が失敗しても撮り直せる）', async () => {
@@ -156,13 +156,13 @@ describe('動画の署名付き URL（結合: 本物の PostgreSQL・better-auth
       expect(new URL(res.url).searchParams.get('X-Amz-Expires')).toBe('300');
     });
 
-    // 今週の動画を1本撮る（記録の日時が今なので、見える期限は今週の日曜 24:00 JST）
+    // 直近7日の動画を1本撮る（記録の日時が今なので、見える期限は今から7日後）
     const shootThisWeek = async (cookie: string): Promise<void> => {
       const recordId = await createRecord(cookie, 'workout', new Date().toISOString());
       await issue(cookie, recordId).expect(201);
     };
 
-    it('同じグループの仲間は、期限の前で、自分も今週撮っていれば見られる', async () => {
+    it('同じグループの仲間は、期限の前で、自分も直近7日に撮っていれば見られる', async () => {
       const [a, b] = await groupOfTwo();
       const videoId = await issued(a);
       await setVisibleUntil(videoId, new Date(Date.now() + 60_000).toISOString());
@@ -170,7 +170,7 @@ describe('動画の署名付き URL（結合: 本物の PostgreSQL・better-auth
       await viewUrl(b, videoId).expect(200);
     });
 
-    it('自分が今週まだ撮っていない仲間は、期限の前でも 403 VIDEO_LOCKED。撮ると見られる。本人は条件なし（案B）', async () => {
+    it('自分が直近7日にまだ撮っていない仲間は、期限の前でも 403 VIDEO_LOCKED。撮ると見られる。本人は条件なし（案B）', async () => {
       const [a, b] = await groupOfTwo();
       const videoId = await issued(a);
       await setVisibleUntil(videoId, new Date(Date.now() + 60_000).toISOString());
@@ -184,11 +184,11 @@ describe('動画の署名付き URL（結合: 本物の PostgreSQL・better-auth
       await viewUrl(c, own).expect(200);
     });
 
-    it('先週に撮っただけの仲間は、今週は VIDEO_LOCKED（週が替わったらまた撮る）', async () => {
+    it('7日より前に撮っただけの仲間は VIDEO_LOCKED（7日たったらまた撮る）', async () => {
       const [a, b] = await groupOfTwo();
       const videoId = await issued(a);
       await setVisibleUntil(videoId, new Date(Date.now() + 60_000).toISOString());
-      // b の動画は先週の記録（RECORDED_AT は過去の週）
+      // b の動画は7日より前の記録（RECORDED_AT は過去）
       const old = await createRecord(b, 'workout', RECORDED_AT);
       await issue(b, old).expect(201);
       const res = await viewUrl(b, videoId).expect(403);

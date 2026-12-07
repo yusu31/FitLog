@@ -819,7 +819,7 @@ export interface VideoUploadResponse {
   upload: PresignedPostResponse;
   /** 署名付き POST の有効期限（秒） */
   expiresInSeconds: number;
-  /** 仲間に見える期限（記録の週の日曜 24:00 日本時間）。本人はこれを過ぎても見られる */
+  /** 仲間に見える期限（撮った時刻の7日後）。本人はこれを過ぎても見られる */
   visibleUntil: string;
 }
 
@@ -847,7 +847,7 @@ export interface VideoWeekItem {
   recordId: string;
   /** 運動した時刻（UTC） */
   recordedAt: string;
-  /** 仲間に見える期限（今週の日曜 24:00 日本時間） */
+  /** 仲間に見える期限（撮った時刻の7日後） */
   visibleUntil: string;
   /** 自分の動画なら true（条件なしで見られる） */
   mine: boolean;
@@ -858,9 +858,9 @@ export interface VideoWeekItem {
 export interface VideoWeekResponse {
   /** 今週の月曜の日付（日本時間） */
   weekStart: string;
-  /** 自分が今週1本以上撮っていれば true。false のとき、mine=false の動画は見られない（ぼかして「1本撮ると見られる」を出す。URL を取ると 403 VIDEO_LOCKED）。mine=true の動画は条件なし */
+  /** 自分が直近7日に1本以上撮っていれば true。false のとき、mine=false の動画は見られない（ぼかして「1本撮ると見られる」を出す。URL を取ると 403 VIDEO_LOCKED）。mine=true の動画は条件なし */
   unlocked: boolean;
-  /** 今週の同じグループの人（自分を含む）の動画。新しい順（運動した時刻の降順）。最大 100 件。グループに入っていなければ自分の分だけ */
+  /** 直近7日の同じグループの人（自分を含む）の動画。新しい順（運動した時刻の降順）。最大 100 件。グループに入っていなければ自分の分だけ */
   items: VideoWeekItem[];
 }
 
@@ -1353,9 +1353,9 @@ export interface FeedItem {
   commentCount: number;
   /** 動画が付いている記録だけ true（カードに再生の印を出す。A06-4）。それ以外は省く。見られるかどうかは GET /videos/week の unlocked と GET /videos/{id}/url が決める */
   hasVideo?: boolean;
-  /** 動画の id（hasVideo のときだけ）。見るときは GET /videos/{id}/url。見られるかどうかは今週自分が撮ったか（GET /videos/week の unlocked）と videoVisibleUntil で決まる */
+  /** 動画の id（hasVideo のときだけ）。見るときは GET /videos/{id}/url。見られるかどうかは直近7日に自分が撮ったか（GET /videos/week の unlocked）と videoVisibleUntil で決まる */
   videoId?: string;
-  /** 動画を仲間が見られる期限（記録の週の日曜 24:00 JST。UTC）。hasVideo のときだけ。本人は期限なしで見られる */
+  /** 動画を仲間が見られる期限（撮った時刻の7日後。UTC）。hasVideo のときだけ。本人は期限なしで見られる */
   videoVisibleUntil?: string;
   /** 新着の印（F4）。最後に仲間タブを見た時刻（POST /feed/seen）より後に来た仲間の記録と、仲間の新しいスタンプ・コメントが付いた自分の記録だけ true。それ以外は省く */
   isNew?: boolean;
@@ -4789,7 +4789,7 @@ export const getGetVideosThisWeekUrl = () => {
 }
 
 /**
- * @summary 今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない）
+ * @summary 直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない）
  */
 export const getVideosThisWeek = async ( options?: RequestInit): Promise<getVideosThisWeekResponse> => {
 
@@ -4842,7 +4842,7 @@ export type GetVideosThisWeekQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetVideosThisWeekQueryError = unknown
 
 
-/** @summary 今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない） */
+/** @summary 直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない） */
 export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideosThisWeek>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVideosThisWeek>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4853,7 +4853,7 @@ export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideos
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary 今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない） */
+/** @summary 直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない） */
 export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideosThisWeek>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVideosThisWeek>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4864,12 +4864,12 @@ export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideos
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary 今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない） */
+/** @summary 直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない） */
 export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideosThisWeek>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVideosThisWeek>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary 今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない） */
+/** @summary 直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない） */
 export function useGetVideosThisWeek<TData = Awaited<ReturnType<typeof getVideosThisWeek>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVideosThisWeek>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
