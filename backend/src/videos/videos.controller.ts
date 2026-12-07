@@ -49,7 +49,7 @@ export class VideosController {
   }
 
   @Get('videos/week')
-  @ApiOperation({ operationId: 'getVideosThisWeek', summary: '今週の動画の一覧（仲間タブのサムネ列）。自分が今週撮っていなければ unlocked=false（仲間の分は見られない）' })
+  @ApiOperation({ operationId: 'getVideosThisWeek', summary: '直近7日の動画の一覧（メディアタブ）。自分が直近7日に撮っていなければ unlocked=false（仲間の分は見られない）' })
   @ApiOkResponse({ type: VideoWeekResponse })
   week(@Session() session: UserSession): Promise<VideoWeekResponse> {
     return this.videos.weekList(session.user.id);
@@ -71,7 +71,7 @@ export class VideosController {
   @ApiForbiddenResponse({
     type: ErrorResponse,
     description:
-      '仲間が、見られる期限（記録の週の日曜 24:00 日本時間）を過ぎてから見ようとした（FORBIDDEN）／期限前でも、今週まだ自分の動画を撮っていない（VIDEO_LOCKED。「あなたも2秒撮ると見られます」）',
+      '仲間が、見られる期限（撮った時刻の7日後）を過ぎてから見ようとした（FORBIDDEN）／期限前でも、直近7日にまだ自分の動画を撮っていない（VIDEO_LOCKED。「あなたも2秒撮ると見られます」）',
   })
   url(@Session() session: UserSession, @Param('id') id: string): Promise<VideoUrlResponse> {
     return this.videos.viewUrl(session.user.id, id);

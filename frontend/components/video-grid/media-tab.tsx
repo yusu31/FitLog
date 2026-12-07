@@ -9,7 +9,7 @@ import { VIDEO_GRID_MESSAGES } from './messages';
 import { ShootButton } from './shoot-button';
 import { VideoGrid, type VideoGridItem } from './video-grid';
 
-// ホームの足跡の「メディア」タブ（⑭-5。台帳 A14-2 の「今週の2秒動画」の帯を、タブの中のグリッドに移した。3列から2列へは Issue #679）。
+// ホームの足跡の「メディア」タブ（⑭-5。台帳 A14-2 の「直近7日の2秒動画」の帯を、タブの中のグリッドに移した。3列から2列へは Issue #679）。
 // GET /videos/week をそのまま VideoGrid の grid に渡す。新しい順で、動画の隅に日本時間の日付・時刻を小さく出す（日付の区切りは入れない）。
 // 見られる条件（その週に自分が1本撮った人だけ仲間の動画が見える）は API の unlocked と GET /videos/{id}/url が守る。ここでは決めない
 export function MediaTab() {

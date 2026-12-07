@@ -195,15 +195,15 @@ describe('HomeView（ホーム）', () => {
   });
 
   // ⑭-5: 足跡の上にタブ「タイムライン／メディア」。2秒動画の帯はタイムラインから外し、メディアのグリッド（#679 で2列）に移した
-  it('仲間のタイムラインは畳める（<details>）。タブは最初がタイムラインで、メディアを押すと今週の2秒動画のグリッドに替わる', async () => {
+  it('仲間のタイムラインは畳める（<details>）。タブは最初がタイムラインで、メディアを押すと直近7日の2秒動画のグリッドに替わる', async () => {
     const user = userEvent.setup();
     renderView();
     const summary = screen.getByText('足跡');
     expect(summary.closest('details')).toHaveAttribute('open');
     expect(await screen.findByRole('tab', { name: 'タイムライン', selected: true })).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: '今週の2秒動画' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '直近7日の2秒動画' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'メディア' }));
-    expect(await screen.findByRole('list', { name: '今週の2秒動画' })).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: '直近7日の2秒動画' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'メディア', selected: true })).toBeInTheDocument();
   });
 
