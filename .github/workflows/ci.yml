@@ -10,6 +10,12 @@ on:
 # 使う部品（Actions）はタグではなくコミットの SHA（中身の指紋）で固定する。タグは付け替えられるため（2026年に乗っ取りが続いた）。
 # 版は行末のコメントに書く。新しい版への更新は Dependabot が PR を出す（.github/dependabot.yml）。docs/dev-harness.md 4章。
 # checkout は persist-credentials: false（GitHub の鍵を作業フォルダに残さない。後の手順が乗っ取られても鍵を持ち出せない）。
+
+# 同じ PR に続けて push したら、古い実行は止める（無駄な待ちを作らない）。main への push は止めない
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
