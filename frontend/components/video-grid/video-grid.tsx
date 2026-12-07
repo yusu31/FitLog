@@ -100,7 +100,14 @@ function OpenTile({ item, onSelect }: { item: VideoGridItem; onSelect?: (id: str
 // 動画の左上に、日付・時刻を目立たない太さ（font-normal）で小さく。右上の再生マークと重ならない幅に収める
 function StampAt({ at }: { at?: string }) {
   if (!at) return null;
-  return <span className="absolute left-1 top-1 max-w-[calc(100%-2rem)] truncate rounded bg-black/40 px-1 text-note font-normal leading-tight text-white">{at}</span>;
+  // 「12/7 21:30」の時刻の部分は、195px 幅（2列）では切れて読めないので隠し、日付だけにする
+  const [date, time] = at.split(' ');
+  return (
+    <span data-testid="video-at" className="absolute left-1 top-1 max-w-[calc(100%-2rem)] truncate rounded bg-black/40 px-1 text-note font-normal leading-tight text-white">
+      {date}
+      {time && <span className="max-[239px]:hidden"> {time}</span>}
+    </span>
+  );
 }
 
 function Caption({ label }: { label: string }) {

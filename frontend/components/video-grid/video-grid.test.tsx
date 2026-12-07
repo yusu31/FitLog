@@ -17,7 +17,9 @@ describe('VideoGrid（A14-2 動画のサムネの並び）', () => {
     renderWithQuery(<VideoGrid items={[{ id: 'v1', label: 'たろう', at: '12/7 21:30' }]} layout="grid" locked ariaLabel="メディアの動画" />);
     const list = screen.getByRole('list', { name: 'メディアの動画' });
     expect(list).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
-    expect(within(list).getByText('12/7 21:30')).toHaveClass('font-normal');
+    expect(within(list).getByTestId('video-at')).toHaveClass('font-normal');
+    expect(within(list).getByTestId('video-at')).toHaveTextContent('12/7 21:30');
+    expect(within(list).getByText('21:30')).toHaveClass('max-[239px]:hidden'); // 195px 幅では日付だけ
   });
 
   it('見られるとき（locked でない）は、動画ごとに署名付き URL をもらい、先頭の1コマをサムネにする（音なし・自動再生しない）', async () => {
