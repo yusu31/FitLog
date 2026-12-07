@@ -71,6 +71,18 @@ describe('useHideBarsOnScroll', () => {
     expect(Number(hide())).toBe(0);
   });
 
+  it('指・マウスで押したときのフォーカス（:focus-visible でない）では見せない（右下の ＋ が押している最中に逃げるため）', () => {
+    const { getByRole } = render(<Probe />);
+    scrollTo(300);
+    const real = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, sel: string) {
+      return sel === ':focus-visible' ? false : real.call(this, sel);
+    });
+    act(() => getByRole('link').focus());
+    expect(Number(hide())).toBe(1);
+    vi.restoreAllMocks();
+  });
+
   it('別の画面へ移ったら（resetKey が変わったら）全部見せる', () => {
     const { rerender } = render(<Probe k="a" />);
     scrollTo(300);

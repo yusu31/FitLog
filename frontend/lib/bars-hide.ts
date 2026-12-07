@@ -48,9 +48,19 @@ export function useHideBarsOnScroll(resetKey: string) {
       last = y;
       set(nextBarsHide(hide, delta, y, scrollable));
     };
-    // キーボードの Tab でバーの中の部品に着いたら、隠れていても見せる（見えない所にフォーカスが残らないように）
+    // キーボードの Tab でバーの中の部品に着いたら、隠れていても見せる（見えない所にフォーカスが残らないように）。
+    // 指・マウスで押したときのフォーカス（:focus-visible にならない）では見せない。見せると右下の ＋ が押している最中に
+    // 上へ逃げて、扇が開かない（確認用 URL で見つけた 12/7）
     const onFocusIn = (e: FocusEvent) => {
-      if (e.target instanceof Element && e.target.closest('[data-bar]')) set(0);
+      const t = e.target;
+      if (!(t instanceof Element) || !t.closest('[data-bar]')) return;
+      let keyboard = true;
+      try {
+        keyboard = t.matches(':focus-visible');
+      } catch {
+        // :focus-visible を知らない環境では、従来どおり見せる
+      }
+      if (keyboard) set(0);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('focusin', onFocusIn);
