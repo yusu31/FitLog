@@ -448,7 +448,7 @@ body {
   }
 }
 .fan-item {
-  --r: min(190px, calc(100vw - 80px), calc(100dvh - 200px));
+  --r: min(190px, calc(100vw - 96px), calc(100dvh - 200px));
   position: absolute;
   left: 50%;
   bottom: 12px;
