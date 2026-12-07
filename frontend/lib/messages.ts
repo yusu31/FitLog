@@ -65,6 +65,10 @@ export const HOME_MESSAGES = {
   todayRest: '今日はおやすみ。ゆっくり休もう',
   todayNone: '今日の 1セットから はじめよう',
   timeline: '足跡',
+  // 足跡の上のタブ（⑭-5）
+  tabsLabel: '足跡の表示',
+  tabTimeline: 'タイムライン',
+  tabMedia: 'メディア',
   // 今日の記録の帯（02-9 PR 7a）。分母は出さない
   todayBand: '今日の記録',
   todayBandComplete: '今日は全員そろった！',
@@ -82,6 +86,7 @@ export const DEMO_FRIENDS_MESSAGES = {
   toggleHide: 'デモ仲間を消す',
   tag: '見本',
   listLabel: '見本の足跡',
+  mediaLabel: '見本の2秒動画',
 } as const;
 
 // PC で、スマホと同じ画面に切り替えるボタン（02-9 ⑪。PC 幅のときだけ出る）

@@ -8,6 +8,23 @@ import { DEMO_FRIENDS } from '@/lib/demo-friends';
 import { describeItem } from '@/lib/feed';
 import { DEMO_FRIENDS_MESSAGES } from '@/lib/messages';
 
+// 「デモ仲間 有り」のときのメディアタブ（⑭-5）。見本の動画だけを3列（195px 幅は2列）で並べる。日付・時刻は出さない（見本なので）。
+// 押して大きく再生する動きはタイムライン側にある。ここは小窓の並びだけ（触れない）
+export function DemoMedia() {
+  const withVideo = DEMO_FRIENDS.filter((f) => f.video);
+  return (
+    <ul aria-label={DEMO_FRIENDS_MESSAGES.mediaLabel} data-testid="demo-media" className="grid grid-cols-3 gap-2 max-[239px]:grid-cols-2">
+      {withVideo.map(({ item, video }) => (
+        <li key={item.id} className="relative aspect-[3/4] overflow-hidden rounded-fl bg-canvas">
+          <video src={`${video}#t=0.1`} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1} className="absolute inset-0 size-full bg-black object-cover" />
+          <span className="absolute left-1 top-1 rounded bg-gold-light px-1 text-note font-extrabold leading-tight text-fg">{DEMO_FRIENDS_MESSAGES.tag}</span>
+          <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1.5 py-0.5 text-note font-bold text-white">{item.author.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // 「デモ仲間 有り」のときだけ、ホームのタイムラインの上に出す仲間の足跡の見本（02-9 ⑭）。触れない（スタンプ・コメント・詳細へのリンクは置かない）。
 // 本物と混ざらないよう、各カードに「見本」の札を付け、見出しでも見本と言う
 export function DemoFriends() {

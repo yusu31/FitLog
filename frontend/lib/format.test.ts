@@ -1,4 +1,4 @@
-import { formatJstTime, formatDistance, formatPace, formatResumeProgress, formatSetProgress, formatSetWithReps, formatSet, formatWeight } from './format';
+import { formatJstMonthDayTime, formatJstTime, formatDistance, formatPace, formatResumeProgress, formatSetProgress, formatSetWithReps, formatSet, formatWeight } from './format';
 
 describe('formatPace（1kmあたりのペース）', () => {
   it.each([
@@ -94,5 +94,12 @@ describe('単位つきの表示（D6-5。保存は kg のまま）', () => {
 
   it('自重（0kg）は単位に関わらず「自重」', () => {
     expect(formatSet({ weightKg: 0, reps: 12 }, 'lb')).toBe('自重 × 12');
+  });
+});
+
+describe('formatJstMonthDayTime（メディアの動画の隅の日付・時刻）', () => {
+  it('UTC の時刻を日本時間の「月/日 時:分」にする（日付をまたぐ）', () => {
+    expect(formatJstMonthDayTime('2026-12-07T12:30:00.000Z')).toBe('12/7 21:30');
+    expect(formatJstMonthDayTime('2026-12-07T15:05:00.000Z')).toBe('12/8 0:05');
   });
 });

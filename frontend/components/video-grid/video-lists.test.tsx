@@ -1,8 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
 import { VIDEO_GRID_MESSAGES } from './messages';
 import { MyVideoGrid } from './my-video-grid';
-import { WeekVideoStrip } from './week-video-strip';
+import { MediaTab } from './media-tab';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
@@ -25,34 +25,45 @@ afterEach(() => {
   push.mockReset();
 });
 
-describe('WeekVideoStrip（仲間タブの今週の2秒動画。A14-2）', () => {
-  it('自分が今週撮っていれば（unlocked）、仲間の動画も開ける。選ぶと撮った人の記録の詳細へ', async () => {
-    installFakeApi({ ...week(true, [wItem('v1', 'はなこ'), wItem('v2', 'たろう', true)]), ...url('v1'), ...url('v2') });
-    renderWithQuery(<WeekVideoStrip />);
-    expect(await screen.findByRole('heading', { name: VIDEO_GRID_MESSAGES.stripLabel })).toBeInTheDocument();
+describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
+  it('自分が今週撮っていれば（unlocked）、仲間の動画も開ける。新しい順で、隅に日本時間の日付・時刻が出る。選ぶと撮った人の記録の詳細へ', async () => {
+    installFakeApi({
+      ...week(true, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]),
+      ...url('v1'),
+      ...url('v2'),
+    });
+    renderWithQuery(<MediaTab />);
+    const list = await screen.findByRole('list', { name: VIDEO_GRID_MESSAGES.mediaLabel });
+    const tiles = within(list).getAllByRole('listitem');
+    expect(tiles[0]).toHaveTextContent('11/19 21:30'); // 新しい動画が先
+    expect(tiles[1]).toHaveTextContent('11/18 10:00');
+    expect(list).toHaveClass('grid-cols-3'); // 3列（195px 幅だけ2列）
     fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('はなこ')));
     expect(push).toHaveBeenCalledWith('/record-detail?id=r-v1&by=u-v1&back=home');
     fireEvent.click(screen.getByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
     expect(push).toHaveBeenCalledWith('/record-detail?id=r-v2&from=me&back=home');
   });
 
-  it('今週まだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない', async () => {
+  it('今週まだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない。撮る導線もある', async () => {
     installFakeApi(week(false, [wItem('v1', 'はなこ')]));
-    renderWithQuery(<WeekVideoStrip />);
+    renderWithQuery(<MediaTab />);
     expect(await screen.findByRole('img', { name: `はなこ: ${VIDEO_GRID_MESSAGES.locked}` })).toBeInTheDocument();
     expect(screen.queryByLabelText(VIDEO_GRID_MESSAGES.open('はなこ'))).not.toBeInTheDocument();
+    expect(screen.getByText(VIDEO_GRID_MESSAGES.lockedNote)).toBeInTheDocument();
   });
 
-  it('動画が1本もない週・読み込み中・失敗のときは、何も出さない', async () => {
-    for (const reply of [week(true, []), { '/api/videos/week': { status: 500, body: { code: 'X', message: 'x' } } }]) {
-      installFakeApi(reply);
-      const { container, unmount } = renderWithQuery(<WeekVideoStrip />);
-      expect(container).toBeEmptyDOMElement(); // 読み込み中
-      await vi.waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
-      await new Promise((r) => setTimeout(r, 20));
-      expect(container).toBeEmptyDOMElement();
-      unmount();
-    }
+  it('動画が1本もないときは、空の案内文（今週はまだ…）を出す。読み込み中は場所だけ取る', async () => {
+    installFakeApi(week(true, []));
+    renderWithQuery(<MediaTab />);
+    expect(screen.getByLabelText(VIDEO_GRID_MESSAGES.loading)).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText(VIDEO_GRID_MESSAGES.mediaEmpty)).toBeInTheDocument();
+    expect(screen.getByText(VIDEO_GRID_MESSAGES.mediaEmptyHint)).toBeInTheDocument();
+  });
+
+  it('読み込めなかったときは、やさしい文言と「もう一度」', async () => {
+    installFakeApi({ '/api/videos/week': { status: 500, body: { code: 'X', message: 'x' } } });
+    renderWithQuery(<MediaTab />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(VIDEO_GRID_MESSAGES.loadFailed);
   });
 });
 

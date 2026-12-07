@@ -12,6 +12,16 @@ const items: VideoGridItem[] = [
 describe('VideoGrid（A14-2 動画のサムネの並び）', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('⑭-5: grid は3列（195px 幅だけ2列）。at を渡すと動画の隅に小さく出す（見られない動画にも）。ariaLabel で一覧の名前を変えられる', () => {
+    installFakeApi({});
+    renderWithQuery(<VideoGrid items={[{ id: 'v1', label: 'たろう', at: '12/7 21:30' }]} layout="grid" locked ariaLabel="メディアの動画" />);
+    const list = screen.getByRole('list', { name: 'メディアの動画' });
+    expect(list).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
+    expect(within(list).getByTestId('video-at')).toHaveClass('font-normal');
+    expect(within(list).getByTestId('video-at')).toHaveTextContent('12/7 21:30');
+    expect(within(list).getByText('21:30')).toHaveClass('max-[239px]:hidden'); // 195px 幅では日付だけ
+  });
+
   it('見られるとき（locked でない）は、動画ごとに署名付き URL をもらい、先頭の1コマをサムネにする（音なし・自動再生しない）', async () => {
     installFakeApi({ ...ok('v1'), ...ok('v2') });
     const { container } = renderWithQuery(<VideoGrid items={items} layout="strip" />);

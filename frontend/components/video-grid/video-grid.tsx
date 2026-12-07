@@ -18,6 +18,8 @@ export type VideoGridItem = {
   label: string;
   // 自分の動画なら true（条件なしで見られる）
   mine?: boolean;
+  // 隅に小さく出す日付・時刻（「12/7 21:30」など。メディアタブが使う）。無ければ出さない
+  at?: string;
 };
 
 export type VideoGridProps = {
@@ -26,16 +28,18 @@ export type VideoGridProps = {
   // 自分が今週まだ撮っていない（GET /videos/week の unlocked=false）。mine でない動画を locked にする
   locked?: boolean;
   onSelect?: (id: string) => void;
+  // 一覧の読み上げ名。無ければ layout ごとの既定
+  ariaLabel?: string;
 };
 
-export function VideoGrid({ items, layout, locked = false, onSelect }: VideoGridProps) {
+export function VideoGrid({ items, layout, locked = false, onSelect, ariaLabel }: VideoGridProps) {
   if (items.length === 0) {
     return <EmptyState title={VIDEO_GRID_MESSAGES[layout === 'strip' ? 'emptyStrip' : 'emptyGrid']} pose="relax" />;
   }
   return (
     <ul
-      aria-label={VIDEO_GRID_MESSAGES[layout === 'strip' ? 'stripLabel' : 'gridLabel']}
-      className={cn(layout === 'strip' ? 'flex gap-2 overflow-x-auto pb-1' : 'grid grid-cols-3 gap-2')}
+      aria-label={ariaLabel ?? VIDEO_GRID_MESSAGES[layout === 'strip' ? 'stripLabel' : 'gridLabel']}
+      className={cn(layout === 'strip' ? 'flex gap-2 overflow-x-auto pb-1' : 'grid grid-cols-3 gap-2 max-[239px]:grid-cols-2')}
     >
       {items.map((item) => (
         <li key={item.id} className={cn(layout === 'strip' && 'w-24 shrink-0')}>
@@ -57,6 +61,7 @@ function LockedTile({ item }: { item: VideoGridItem }) {
         <Lock aria-hidden="true" className="size-5" />
         <span>{VIDEO_GRID_MESSAGES.locked}</span>
       </div>
+      <StampAt at={item.at} />
       <Caption label={item.label} />
     </div>
   );
@@ -86,8 +91,22 @@ function OpenTile({ item, onSelect }: { item: VideoGridItem; onSelect?: (id: str
         <span className="absolute inset-0 flex items-center justify-center px-1 text-center text-note font-bold text-fg-muted">{VIDEO_GRID_MESSAGES.unavailable}</span>
       ) : null}
       {playable ? <Play aria-hidden="true" className="absolute right-1 top-1 size-4 fill-surface text-white drop-shadow" /> : null}
+      <StampAt at={item.at} />
       <Caption label={item.label} />
     </button>
+  );
+}
+
+// 動画の左上に、日付・時刻を目立たない太さ（font-normal）で小さく。右上の再生マークと重ならない幅に収める
+function StampAt({ at }: { at?: string }) {
+  if (!at) return null;
+  // 「12/7 21:30」の時刻の部分は、195px 幅（2列）では切れて読めないので隠し、日付だけにする
+  const [date, time] = at.split(' ');
+  return (
+    <span data-testid="video-at" className="absolute left-1 top-1 max-w-[calc(100%-2rem)] truncate rounded bg-black/40 px-1 text-note font-normal leading-tight text-white">
+      {date}
+      {time && <span className="max-[239px]:hidden"> {time}</span>}
+    </span>
   );
 }
 

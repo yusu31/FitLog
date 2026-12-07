@@ -1,0 +1,58 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { EmptyState } from '@/components/fitlog/empty-state';
+import { LoadFailure } from '@/components/fitlog/load-failure';
+import { useGetVideosThisWeek, type VideoWeekResponse } from '@/lib/api/generated';
+import { formatJstMonthDayTime } from '@/lib/format';
+import { VIDEO_GRID_MESSAGES } from './messages';
+import { ShootButton } from './shoot-button';
+import { VideoGrid, type VideoGridItem } from './video-grid';
+
+// ホームの足跡の「メディア」タブ（⑭-5。台帳 A14-2 の「今週の2秒動画」の帯を、タブの中の3列のグリッドに移した）。
+// GET /videos/week をそのまま VideoGrid の grid に渡す。新しい順で、動画の隅に日本時間の日付・時刻を小さく出す（日付の区切りは入れない）。
+// 見られる条件（その週に自分が1本撮った人だけ仲間の動画が見える）は API の unlocked と GET /videos/{id}/url が守る。ここでは決めない
+export function MediaTab() {
+  const router = useRouter();
+  const { data, isPending, isError, refetch } = useGetVideosThisWeek();
+
+  if (isPending) return <div aria-busy="true" aria-label={VIDEO_GRID_MESSAGES.loading} className="h-40 animate-pulse rounded-fl bg-canvas" />;
+  if (isError || data?.status !== 200) return <LoadFailure message={VIDEO_GRID_MESSAGES.loadFailed} onRetry={() => void refetch()} />;
+  const week = data.data;
+  if (week.items.length === 0) {
+    return <EmptyState title={VIDEO_GRID_MESSAGES.mediaEmpty} hint={VIDEO_GRID_MESSAGES.mediaEmptyHint} pose="relax" action={<ShootButton />} />;
+  }
+  return <WeekBody week={week} onOpen={(href) => router.push(href)} />;
+}
+
+function WeekBody({ week, onOpen }: { week: VideoWeekResponse; onOpen: (href: string) => void }) {
+  const sorted = [...week.items].sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+  const items: VideoGridItem[] = sorted.map((v) => ({ id: v.id, label: v.mine ? '自分' : v.author.name, mine: v.mine, at: formatJstMonthDayTime(v.recordedAt) }));
+  const hrefOf = (id: string): string | undefined => {
+    const v = week.items.find((x) => x.id === id);
+    if (!v) return undefined;
+    const rid = encodeURIComponent(v.recordId);
+    return v.mine ? `/record-detail?id=${rid}&from=me&back=home` : `/record-detail?id=${rid}&by=${encodeURIComponent(v.author.id)}&back=home`;
+  };
+  const hasOthers = week.items.some((v) => !v.mine);
+  return (
+    <div className="space-y-3">
+      <VideoGrid
+        items={items}
+        layout="grid"
+        ariaLabel={VIDEO_GRID_MESSAGES.mediaLabel}
+        locked={!week.unlocked}
+        onSelect={(id) => {
+          const href = hrefOf(id);
+          if (href) onOpen(href);
+        }}
+      />
+      {!week.unlocked && hasOthers ? (
+        <div className="space-y-2">
+          <p className="text-sm font-bold text-fg-muted">{VIDEO_GRID_MESSAGES.lockedNote}</p>
+          <ShootButton />
+        </div>
+      ) : null}
+    </div>
+  );
+}
