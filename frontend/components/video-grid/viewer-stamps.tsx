@@ -49,7 +49,8 @@ export function ViewerStamps({ recordId, kind, mine }: { recordId: string; kind:
     }
   }
 
-  if (data === undefined || failed) return null;
+  // 古い API（kind の無い項目）に新しい画面が当たったとき（画面を先に公開して Lambda が後のとき）は、スタンプだけ出さずビューアは生かす
+  if (data === undefined || failed || !(kind in STAMP_KEYS)) return null;
 
   if (mine) {
     const received = STAMP_KEYS[kind].filter((key) => stampState(stamps, key).count > 0);

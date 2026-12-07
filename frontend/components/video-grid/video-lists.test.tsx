@@ -192,6 +192,16 @@ describe('全画面のスタンプ（⑭-6b）', () => {
     await waitFor(() => expect(nice).toBeDisabled());
   });
 
+  it('古い API（kind の無い項目）でも全画面は落ちない。スタンプだけ出さない（画面を先に公開して API が後のとき）', async () => {
+    installFakeApi({ ...week(true, [{ ...wItem('v1', 'はなこ'), kind: undefined }]), ...url('v1'), [reactions('v1')]: stamps() });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('はなこ');
+    await waitFor(() => expect(calls.some((c) => c.includes('r-v1/reactions'))).toBe(true));
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); }); // 応答が画面に反映されるのを待ってから「無い」を判定する
+    expect(within(dialog).queryByRole('list', { name: VIDEO_GRID_MESSAGES.stampsLabel })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('region', { name: 'はなこ' })).toBeInTheDocument();
+  });
+
   it('見られない（locked）仲間の動画には、スタンプを出さず取りにも行かない', async () => {
     installFakeApi({ ...week(false, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]), ...url('v2') });
     renderWithQuery(<MediaTab />);
