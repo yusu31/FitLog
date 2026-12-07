@@ -7,7 +7,7 @@ export const VIDEO_MAX_BYTES = 10_485_760;
 export const VIDEO_CONTENT_TYPES = ['video/mp4', 'video/webm'] as const;
 export type VideoContentType = (typeof VIDEO_CONTENT_TYPES)[number];
 
-// 動画の一覧（A14-2）。自分の過去の動画は 1 回に 20 件（足跡と同じ）。今週の一覧は、5 人のグループが1週に撮る本数の上限の余裕として 100 件で打ち切る
+// 動画の一覧（A14-2）。自分の過去の動画は 1 回に 20 件（足跡と同じ）。直近7日の一覧は、5 人のグループが7日に撮る本数の上限の余裕として 100 件で打ち切る
 export const VIDEO_PAGE_SIZE = 20;
 export const VIDEO_WEEK_MAX = 100;
 
