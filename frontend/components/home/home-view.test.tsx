@@ -267,8 +267,9 @@ describe('デモ仲間の切替（⑭）', () => {
     const user = userEvent.setup();
     renderView();
     await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
-    const tabs = within(screen.getAllByRole('tablist')[0]);
     expect(await screen.findByTestId('demo-friends')).toBeInTheDocument();
+    expect(screen.getAllByRole('tablist')).toHaveLength(1); // 本物のタブは隠れ、上下2組にならない
+    const tabs = within(screen.getByRole('tablist'));
     await user.click(tabs.getByRole('tab', { name: 'メディア' }));
     const media = await screen.findByTestId('demo-media');
     expect(media).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');

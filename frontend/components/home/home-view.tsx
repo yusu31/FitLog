@@ -99,7 +99,8 @@ function Timeline() {
         <div className="space-y-4">
           {group.data?.status === 200 && <TodayBand group={group.data.data} meId={session?.user.id} />}
           {group.data?.status === 200 && <GroupEvents events={group.data.data.events} meId={session?.user.id} />}
-          <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />
+          {/* デモ仲間ON中は、見本のタブだけを出す（タブが上下2組になるのを避ける） */}
+          {!demo && <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />}
         </div>
       )}
     </details>
