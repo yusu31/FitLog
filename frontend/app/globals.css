@@ -418,9 +418,10 @@ body {
 .bar-bottom {
   transform: translateY(calc(var(--bars-hide, 0) * 100%));
 }
+/* PC の判定は pc: と同じ（幅 1024px 以上、かつ「スマホと同じ画面」に切り替えていないとき）。幅だけで決めると、PC の窓でスマホ表示にしたとき ＋ がタブの行に入り、バーも隠れない */
 @media (min-width: 1024px) {
-  .bar-top,
-  .bar-bottom {
+  :where(html:not([data-view='phone'])) .bar-top,
+  :where(html:not([data-view='phone'])) .bar-bottom {
     transform: none;
   }
 }
@@ -438,7 +439,7 @@ body {
   margin-bottom: calc(0.75rem + env(safe-area-inset-bottom) * var(--bars-hide, 0));
 }
 @media (min-width: 1024px) {
-  .fan-fab {
+  :where(html:not([data-view='phone'])) .fan-fab {
     position: relative;
     right: auto;
     bottom: auto;
@@ -490,7 +491,7 @@ body {
   }
 }
 @media (min-width: 1024px) {
-  .fan-item {
+  :where(html:not([data-view='phone'])) .fan-item {
     left: 0;
     right: auto;
     bottom: auto;
@@ -506,7 +507,7 @@ body {
     background: var(--color-surface);
     box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
   }
-  .fan[data-open='true'] .fan-item {
+  :where(html:not([data-view='phone'])) .fan[data-open='true'] .fan-item {
     transform: none;
   }
 }
