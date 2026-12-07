@@ -11,7 +11,7 @@ const body = { contentType: 'video/mp4', sizeBytes: 1_500_000 };
 
 const cookieOf = (res: request.Response): string => (res.headers['set-cookie'] as unknown as string[]).map((c) => c.split(';')[0]).join('; ');
 
-type WeekItem = { id: string; recordId: string; recordedAt: string; visibleUntil: string; mine: boolean; author: { id: string; name: string } };
+type WeekItem = { id: string; recordId: string; kind: string; recordedAt: string; visibleUntil: string; mine: boolean; author: { id: string; name: string } };
 type WeekBody = { weekStart: string; unlocked: boolean; items: WeekItem[] };
 type MineItem = { id: string; recordId: string; recordedAt: string; localDate: string; visibleUntil: string };
 type MineBody = { items: MineItem[]; nextCursor: string | null };
@@ -76,7 +76,7 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
       const res = await week(b!);
       expect(res.unlocked).toBe(false);
       expect(res.items).toHaveLength(1);
-      expect(res.items[0]).toMatchObject({ id: videoId, recordId, mine: false, author: { name: 'A1' } });
+      expect(res.items[0]).toMatchObject({ id: videoId, recordId, kind: 'workout', mine: false, author: { name: 'A1' } });
       const locked = await viewUrl(b!, videoId).expect(403);
       expect((locked.body as { code: string }).code).toBe('VIDEO_LOCKED');
     });

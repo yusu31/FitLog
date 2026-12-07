@@ -20,4 +20,7 @@ export const VIDEO_GRID_MESSAGES = {
   viewerLabel: '動画を全画面で見る',
   close: '閉じる',
   openRecord: '記録を見る',
+  // 全画面のスタンプ（⑭-6b）
+  stampsLabel: 'スタンプ',
+  receivedLabel: 'もらったスタンプ',
 } as const;

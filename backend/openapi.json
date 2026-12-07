@@ -3938,6 +3938,16 @@
             "format": "uuid",
             "description": "動画を付けた記録の id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "workout",
+              "run",
+              "rest",
+              "post"
+            ],
+            "description": "動画を付けた記録の種類。全画面の縦スワイプで、種類ごとのスタンプを出すのに使う"
+          },
           "recordedAt": {
             "type": "string",
             "format": "date-time",
@@ -3964,6 +3974,7 @@
         "required": [
           "id",
           "recordId",
+          "kind",
           "recordedAt",
           "visibleUntil",
           "mine",

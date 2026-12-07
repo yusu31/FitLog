@@ -32,7 +32,7 @@ function WeekBody({ week }: { week: VideoWeekResponse }) {
     const rid = encodeURIComponent(v.recordId);
     return v.mine ? `/record-detail?id=${rid}&from=me&back=home` : `/record-detail?id=${rid}&by=${encodeURIComponent(v.author.id)}&back=home`;
   };
-  const items: ViewerItem[] = sorted.map((v) => ({ id: v.id, label: v.mine ? '自分' : v.author.name, mine: v.mine, at: formatJstMonthDayTime(v.recordedAt), href: hrefOf(v) }));
+  const items: ViewerItem[] = sorted.map((v) => ({ id: v.id, label: v.mine ? '自分' : v.author.name, mine: v.mine, recordId: v.recordId, kind: v.kind, at: formatJstMonthDayTime(v.recordedAt), href: hrefOf(v) }));
   const hasOthers = week.items.some((v) => !v.mine);
   return (
     <div className="space-y-3">

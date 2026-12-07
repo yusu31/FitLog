@@ -8,11 +8,13 @@ import { ThickButton } from '@/components/fitlog/thick-button';
 import { usePlayableVideoUrl } from '@/lib/video/use-video-url';
 import { VIDEO_GRID_MESSAGES } from './messages';
 import type { VideoGridItem } from './video-grid';
+import { ViewerStamps } from './viewer-stamps';
+import type { FeedItemKind } from '@/lib/api/generated';
 
 // 全画面の縦スワイプ（⑭-6）。メディアタブの動画を押すと開き、押した動画から、タブと同じ並びで上下に見続けられる。
 // 1本ごとに CSS の scroll-snap で止まり、画面に入った1本だけ自動再生（音なし・くり返し）。前後1本は URL を先に取っておく。
-// 見られる条件は API が守る（unlocked でない仲間の動画は locked＝URL を取りに行かず案内だけ）。スタンプは次の PR
-export type ViewerItem = VideoGridItem & { href?: string };
+// 見られる条件は API が守る（unlocked でない仲間の動画は locked＝URL を取りに行かず案内だけ）。スタンプは右側（ViewerStamps。⑭-6b）
+export type ViewerItem = VideoGridItem & { href?: string; recordId: string; kind: FeedItemKind };
 
 export function VideoViewer({ items, startId, locked, onClose }: { items: ViewerItem[]; startId: string; locked: boolean; onClose: () => void }) {
   const start = Math.max(0, items.findIndex((i) => i.id === startId));
@@ -67,6 +69,7 @@ export function VideoViewer({ items, startId, locked, onClose }: { items: Viewer
           {items.map((item, i) => (
             <section key={item.id} data-index={i} aria-label={item.label} className="relative h-full snap-start snap-always overflow-hidden text-white">
               {Math.abs(i - active) <= 1 && <Clip item={item} playing={i === active} locked={locked && !item.mine} />}
+              {i === active && !(locked && !item.mine) && <ViewerStamps recordId={item.recordId} kind={item.kind} mine={Boolean(item.mine)} />}
               <div className="absolute inset-x-0 bottom-0 space-y-1 bg-gradient-to-t from-black/70 to-transparent px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-10">
                 <p className="text-base font-extrabold">{item.label}</p>
                 {item.at && <p className="text-sm font-normal">{item.at}</p>}
