@@ -8,7 +8,7 @@ import { PageTitle } from '@/components/fitlog/app-shell';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { FeedSection } from '@/components/friends/feed-section';
 import { FeedTabs } from '@/components/home/feed-tabs';
-import { DemoFriends } from '@/components/home/demo-friends';
+import { DemoFriends, DemoMedia } from '@/components/home/demo-friends';
 import { GroupEvents } from '@/components/home/group-events';
 import { HomeStage } from '@/components/home/home-stage';
 import { TodayBand } from '@/components/home/today-band';
@@ -77,7 +77,7 @@ function Timeline() {
         {HOME_MESSAGES.timeline}
         <ChevronDown aria-hidden className="size-5 text-fg-muted transition-transform group-open:rotate-180" />
       </summary>
-      {demo && <DemoFriends />}
+      {demo && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />}
       {group.isPending ? (
         <div aria-busy="true" aria-label="読み込み中" className="h-40 animate-pulse rounded-fl bg-canvas" />
       ) : noGroup ? (

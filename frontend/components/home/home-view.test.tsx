@@ -263,6 +263,20 @@ describe('デモ仲間の切替（⑭）', () => {
     expect(localStorage.getItem('fitlog.demoFriends')).toBeNull();
   });
 
+  it('⑭-5: デモ仲間のときも「タイムライン／メディア」のタブが出る。メディアには見本の動画が並び、「見本」の札が付く', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
+    const tabs = within(screen.getAllByRole('tablist')[0]);
+    expect(await screen.findByTestId('demo-friends')).toBeInTheDocument();
+    await user.click(tabs.getByRole('tab', { name: 'メディア' }));
+    const media = await screen.findByTestId('demo-media');
+    expect(media).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
+    expect(within(media).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
+    expect(within(media).getAllByText('見本').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
+  });
+
   it('見本は本物の仲間として API に送らない（見本の id が通信に出ない）', async () => {
     const user = userEvent.setup();
     renderView();
