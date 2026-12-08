@@ -118,7 +118,7 @@ test('T1 初めて開いて登録し、今日の筋トレを1セット記録す�
   await t.click(page.getByRole('button', { name: '登録する' }), '登録する');
   // 登録するとホームに移る（#449）。記録の入口は「記録をはじめる」（02-10 監査 ⑦ で名前を変えた）→記録タブの「種目を選ぶ」
   await t.click(page.getByRole('link', { name: '記録をはじめる' }), '記録をはじめる');
-  await t.click(page.getByRole('link', { name: '種目を選ぶ' }), '種目を選ぶ');
+  await t.click(page.getByRole('link', { name: /筋トレ/ }), '筋トレのタイル');
   // P6: 種目選びは「はじめての人向け」が先頭に出る。ベンチプレスは部位の見出しを開かないと出ないので、最初に見える腕立て伏せを選ぶ
   await t.click(page.getByRole('link', { name: /腕立て伏せ/ }).first(), '種目（腕立て伏せ）');
   await t.click(page.getByRole('button', { name: 'できた' }), 'できた');
@@ -192,7 +192,7 @@ test('T8 6日ぶりに開いて、また始める', async ({ page }) => {
   await page.goto('/log/');
   const t = new Tracker(page, 'T8');
   await t.start();
-  await t.click(page.getByRole('link', { name: /はじめる|始める|種目を選ぶ/ }).first(), 'はじめる');
+  await t.click(page.getByRole('link', { name: /はじめる|始める|筋トレ/ }).first(), 'はじめる');
   await t.click(page.getByRole('button', { name: 'できた' }), 'できた');
   t.finish();
 });
@@ -346,7 +346,7 @@ test('T14 筋トレを終えて、まとめを見る', async ({ page }) => {
   await page.goto('/log/');
   const t = new Tracker(page, 'T14');
   await t.start();
-  await t.click(page.getByRole('link', { name: /前回と同じで始める|続ける/ }).first(), '始める', { settle: true });
+  await t.click(page.getByRole('link', { name: /筋トレ|続ける/ }).first(), '始める', { settle: true });
   await t.click(page.getByRole('button', { name: 'できた' }), 'できた', { settle: true });
   await page.goto('/log/');
   await t.click(page.getByRole('button', { name: '今日はここまで' }), '今日はここまで', { settle: true });

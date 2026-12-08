@@ -84,7 +84,7 @@ test('T-FIRST-01 登録した直後の人が、今日 → 種目を選ぶ → �
   await page.goto('/log/');
 
   // 画面1: 今日
-  await page.getByRole('link', { name: '種目を選ぶ' }).click();
+  await page.getByRole('link', { name: /筋トレ/ }).click();
   // 画面2: 種目の一覧（お試しの値つきの最初の1件を選ぶ）
   await expect(page).toHaveURL(/\/exercises\/?$/);
   await page.locator('a[href^="/record?exercise="]').first().click();
@@ -106,7 +106,7 @@ test('T-FIRST-01 登録した直後の人が、今日 → 種目を選ぶ → �
 test('T-OFFLINE-01 電波が無いときに記録しても結果が出て、電波が戻ると API に届く', async ({ page, context }) => {
   await signUp(page, newEmail('offline'));
   await page.goto('/log/');
-  await page.getByRole('link', { name: '種目を選ぶ' }).click();
+  await page.getByRole('link', { name: /筋トレ/ }).click();
   await expect(page).toHaveURL(/\/exercises\/?$/);
   await page.locator('a[href^="/record?exercise="]').first().click();
   await expect(page).toHaveURL(/\/record\/?\?exercise=/);
