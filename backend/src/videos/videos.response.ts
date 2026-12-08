@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { RECORD_KINDS, type RecordKind } from '../db/schema.js';
 import { MemberResponse } from '../groups/groups.response.js';
 import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, VIDEO_PAGE_SIZE, VIDEO_WEEK_MAX } from './video-input.js';
 
@@ -48,6 +49,9 @@ export class VideoWeekItem {
 
   @ApiProperty({ format: 'uuid', description: '動画を付けた記録の id' })
   recordId!: string;
+
+  @ApiProperty({ enum: RECORD_KINDS, description: '動画を付けた記録の種類。全画面の縦スワイプで、種類ごとのスタンプを出すのに使う' })
+  kind!: RecordKind;
 
   @ApiProperty({ format: 'date-time', description: '運動した時刻（UTC）' })
   recordedAt!: string;

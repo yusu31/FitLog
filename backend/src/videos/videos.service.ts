@@ -112,7 +112,7 @@ export class VideosService {
   async weekList(userId: string): Promise<VideoWeekResponse> {
     const now = new Date();
     const rows = await this.db
-      .select({ id: videos.id, recordId: videos.recordId, recordedAt: records.recordedAt, visibleUntil: videos.visibleUntil, authorId: users.id, authorName: users.name, authorAvatar: users.avatar })
+      .select({ id: videos.id, recordId: videos.recordId, kind: records.kind, recordedAt: records.recordedAt, visibleUntil: videos.visibleUntil, authorId: users.id, authorName: users.name, authorAvatar: users.avatar })
       .from(videos)
       .innerJoin(records, eq(records.id, videos.recordId))
       .innerJoin(users, eq(users.id, records.userId))
@@ -125,6 +125,7 @@ export class VideosService {
       items: rows.map((r) => ({
         id: r.id,
         recordId: r.recordId,
+        kind: r.kind,
         recordedAt: r.recordedAt.toISOString(),
         visibleUntil: r.visibleUntil.toISOString(),
         mine: r.authorId === userId,
