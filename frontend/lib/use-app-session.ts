@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { authClient } from '@/lib/auth-client';
+import { useDemo } from '@/lib/demo-mode';
 import { type CachedUser, clearCachedUser, readCachedUser, writeCachedUser } from '@/lib/session-cache';
 
 // email は、サーバーが確かめた情報があるときだけ入る（端末の控えには持たない）
@@ -50,6 +51,8 @@ function useCachedUser(): CachedUser | null {
   return useMemo(() => JSON.parse(raw) as CachedUser | null, [raw]);
 }
 
+export const DEMO_USER = { id: 'demo-me', name: 'あなた' };
+
 // authClient.useSession() の代わりに使う。電波なしで開き直しても、前にログインしていた人なら
 // ログイン画面へ飛ばさない（F-30③）。返す形は { data, isPending } で、useSession と同じ使い方ができる
 export function useAppSession(): { data: AppSession | null; isPending: boolean } {
@@ -65,5 +68,9 @@ export function useAppSession(): { data: AppSession | null; isPending: boolean }
     if (saveId !== undefined && saveName !== undefined) writeCachedUser({ id: saveId, name: saveName });
     else if (clear) clearCachedUser();
   }, [saveId, saveName, clear]);
+  // デモ表示中は、ログインしていなくても、見本の「あなた」としてアプリの画面を開ける（⑥ PR5）。
+  // ログインしている人は本物の名前のまま（見本の自分の名前になる。lib/demo/sample.ts）
+  const demo = useDemo();
+  if (demo && !session) return { data: { user: DEMO_USER }, isPending: false };
   return { data: session, isPending };
 }
