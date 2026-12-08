@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
 import { del, get, set } from 'idb-keyval';
 import { getAddSetMutationKey, getCreateRecordMutationKey, getGetRecordQueryKey } from '@/lib/api/generated';
+import { readDemo } from '@/lib/demo-mode';
 import { readCachedUser } from '@/lib/session-cache';
 
 // 送信待ちの端末への保存（IndexedDB。docs/tech-stack.md「オフライン記録（F-30）」の層②）。
@@ -68,6 +69,8 @@ export function queueDehydrateOptions(client: QueryClient) {
     // 持ち主の確認・期限は createQueuePersister が保存と復元のときに行う
     shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }): boolean => {
       if (query.state.status !== 'success') return false;
+      // デモ表示中の見本は端末に保存しない（本物の画面データと混ざらないように）
+      if (readDemo()) return false;
       if (isBrowseQueryKey(query.queryKey)) return true;
       const key = JSON.stringify(query.queryKey);
       return client

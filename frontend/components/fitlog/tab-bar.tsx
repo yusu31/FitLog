@@ -7,7 +7,7 @@ import { cn } from 'cn';
 import { useGetFeedUnread, useGetMyAvatar } from '@/lib/api/generated';
 import { Avatar } from './avatar';
 import { PhoneViewSwitch } from './phone-view-switch';
-import { DemoFriendsSwitch } from './view-controls';
+import { DemoSwitch } from './view-controls';
 import { Logo } from './logo';
 import { FriendToast } from './friend-toast';
 import { StartFan } from './start-fan';
@@ -36,7 +36,7 @@ function NavFoot() {
   return (
     <div className="mt-auto hidden space-y-3 px-3 pb-5 pc:block">
       <div className="flex flex-wrap gap-2">
-        <DemoFriendsSwitch />
+        <DemoSwitch />
         <PhoneViewSwitch />
       </div>
       <Link

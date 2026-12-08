@@ -8,7 +8,6 @@ import { PageTitle } from '@/components/fitlog/app-shell';
 import { buttonClass } from '@/components/fitlog/thick-button';
 import { FeedSection } from '@/components/friends/feed-section';
 import { FeedTabs } from '@/components/home/feed-tabs';
-import { DemoFriends, DemoMedia } from '@/components/home/demo-friends';
 import { GroupEvents } from '@/components/home/group-events';
 import { HomeStage } from '@/components/home/home-stage';
 import { TodayBand } from '@/components/home/today-band';
@@ -18,8 +17,7 @@ import { useGetCurrentGroup, useGetWeek } from '@/lib/api/generated';
 import { dayModeOfDate, selectableDates, withDay } from '@/lib/day-mode';
 import { toLocalDate } from '@/lib/shared/local-date';
 import { HOME_MESSAGES } from '@/lib/messages';
-import { useDemoFriends } from '@/lib/demo-mode';
-import { DemoFriendsSwitch } from '@/components/fitlog/view-controls';
+import { DemoSwitch } from '@/components/fitlog/view-controls';
 import { useAppSession } from '@/lib/use-app-session';
 
 // S-05 ホーム（02-9 ⑫）。上＝今週の日付バー（⑭-2・記録タブと同じ部品）、その下＝今日の舞台（HomeStage: 自分のキャラ・吹き出し・記録の大きなボタン）、下＝仲間のタイムライン（畳める）。
@@ -27,12 +25,12 @@ import { useAppSession } from '@/lib/use-app-session';
 export function HomeView() {
   return (
     <>
-      {/* 右上: スマホはデモ仲間の切替＋歯車。PC はデモ仲間を画面の右上（view-controls）に出すので、ここは歯車だけ（02-10 C-02・C-21: ベルは廃止し、通知は設定の先頭へ） */}
+      {/* 右上: スマホはデモの切替＋歯車（⑥。上端の右）。PC はデモ仲間を画面の右上（view-controls）に出すので、ここは歯車だけ（02-10 C-02・C-21: ベルは廃止し、通知は設定の先頭へ） */}
       <PageTitle
         logo
         action={
           <div className="flex items-center gap-1">
-            <DemoFriendsSwitch className="min-[1024px]:hidden" />
+            <DemoSwitch className="min-[1024px]:hidden" />
             <SettingsLink />
           </div>
         }
@@ -69,7 +67,6 @@ function Timeline() {
   const noGroup = group.data?.status === 404;
   const { data: session } = useAppSession();
   const alone = group.data?.status === 200 && group.data.data.members.length <= 1;
-  const demo = useDemoFriends();
   return (
     <div className="relative">
     <details open className="group space-y-3">
@@ -77,8 +74,6 @@ function Timeline() {
         {HOME_MESSAGES.timeline}
         <ChevronDown aria-hidden className="size-5 text-fg-muted transition-transform group-open:rotate-180" />
       </summary>
-      {/* デモ仲間ON: グループに入っているときは、本物と同じ並び（帯 → イベント → タブ）にするため下で出す。入っていない・読み込み中はここ */}
-      {demo && group.data?.status !== 200 && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />}
       {group.isPending ? (
         <div aria-busy="true" aria-label="読み込み中" className="h-40 animate-pulse rounded-fl bg-canvas" />
       ) : noGroup ? (
@@ -100,12 +95,7 @@ function Timeline() {
         <div className="space-y-4">
           {group.data?.status === 200 && <TodayBand group={group.data.data} meId={session?.user.id} />}
           {group.data?.status === 200 && <GroupEvents events={group.data.data.events} meId={session?.user.id} />}
-          {/* デモ仲間ON中は、見本のタブだけを出す（タブが上下2組になるのを避ける）。位置は本物と同じ＝帯・イベントの下 */}
-          {demo ? (
-            group.data?.status === 200 && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />
-          ) : (
-            <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />
-          )}
+          <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />
         </div>
       )}
     </details>

@@ -129,7 +129,7 @@ for (const vp of DEMO_VIDEO_VIEWPORTS) {
   test(`states デモ仲間の動画 ${vp.id}`, async ({ browser, baseURL }) => {
     const { ctx, page } = await open(browser, baseURL!, vp, AUDIT_NOW, 'solo');
     try {
-      await page.addInitScript(() => localStorage.setItem('fitlog.demoFriends', '1'));
+      await page.addInitScript(() => localStorage.setItem('fitlog.demo', '1'));
       const dir = join(OUT, 'demo-video', vp.id);
       await shoot(page, dir, 'closed', '/home/');
       const thumbs = page.getByTestId('demo-video-thumb');

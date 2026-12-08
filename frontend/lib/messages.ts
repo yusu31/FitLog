@@ -77,16 +77,13 @@ export const HOME_MESSAGES = {
 } as const;
 
 // 仲間がいない人に見せる見本（02-9 ⑭）。本物の仲間ではないことを、見出しと札で伝える。順位・連続日数・目標未達の言葉は使わない
-export const DEMO_FRIENDS_MESSAGES = {
-  label: '仲間の見本',
-  title: '仲間がいると、こう見えます（見本）',
-  lead: 'この4人は見本です。招待すると、本物の仲間の足跡がここに流れます',
-  // 押すと何が起きるかを書く（02-10 C-15。「デモ」はデモアカウントと紛れるので使わない）
-  toggleShow: 'デモ仲間を出す',
-  toggleHide: 'デモ仲間を消す',
-  tag: '見本',
-  listLabel: '見本の足跡',
-  mediaLabel: '見本の2秒動画',
+export const DEMO_MESSAGES = {
+  // 押すと何が起きるかを書く。上端の右・PC は左メニューの下に置く（⑥）
+  toggleShow: 'デモ',
+  toggleHide: 'デモをやめる',
+  bannerLabel: 'デモ表示中',
+  bannerText: 'デモ表示中・押したものは保存されません',
+  bannerExit: 'やめる',
 } as const;
 
 // PC で、スマホと同じ画面に切り替えるボタン（02-9 ⑪。PC 幅のときだけ出る）

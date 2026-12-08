@@ -30,14 +30,14 @@ describe('TabBar（下のタブ）', () => {
     expect(screen.getByRole('button', { name: 'START 記録を始める' })).toBeInTheDocument();
   });
 
-  it('⑭-1: ログイン中は、PC の左の列の一番下に「デモ仲間」「スマホ表示」の切替と自分の画面への入口（スマホでは hidden）', () => {
+  it('⑭-1: ログイン中は、PC の左の列の一番下に「デモ」「スマホ表示」の切替と自分の画面への入口（スマホでは hidden）', () => {
     pathname = '/home/';
     render(<TabBar signedIn />);
     const me = screen.getByRole('link', { name: '自分の画面' });
     expect(me).toHaveAttribute('href', '/me');
     const foot = me.parentElement as HTMLElement;
     expect(foot).toHaveClass('hidden', 'pc:block');
-    expect(within(foot).getByRole('button', { name: /デモ仲間/ })).toBeInTheDocument();
+    expect(within(foot).getByRole('button', { name: 'デモ' })).toBeInTheDocument();
     expect(within(foot).getAllByRole('button').length).toBe(2);
   });
 
