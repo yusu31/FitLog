@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createApp, migrateDb, resetDb, TEST_ORIGIN } from './helpers/app.js';
 
 // 動画の一覧（GET /videos/week・GET /videos/mine・GET /feed の hasVideo。台帳 A14-2・A06-4）の結合テスト（本物の PostgreSQL・better-auth）。
-// 閲覧条件は GET /videos/{id}/url と同じ（案B）: 仲間の動画は、今週に自分が1本撮った人だけ見える。一覧の locked と URL 発行の可否が食い違わないことを確かめる
+// 閲覧条件は GET /videos/{id}/url と同じ（案B）: 仲間の動画は、直近7日に自分が1本撮った人だけ見える。一覧の locked と URL 発行の可否が食い違わないことを確かめる
 const url = process.env.DATABASE_URL;
 const OLD_RECORDED_AT = '2026-10-26T03:00:00.000Z';
 const body = { contentType: 'video/mp4', sizeBytes: 1_500_000 };
@@ -65,12 +65,12 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
     return cookies;
   };
 
-  describe('GET /videos/week（今週の動画の一覧）', () => {
+  describe('GET /videos/week（直近7日の動画の一覧）', () => {
     it('Cookie なしでは 401', async () => {
       await http().get('/api/videos/week').expect(401);
     });
 
-    it('自分が今週まだ撮っていないと、仲間の動画は locked（unlocked=false）で出る。URL の発行も 403 VIDEO_LOCKED で、一覧と食い違わない', async () => {
+    it('自分が直近7日にまだ撮っていないと、仲間の動画は locked（unlocked=false）で出る。URL の発行も 403 VIDEO_LOCKED で、一覧と食い違わない', async () => {
       const [a, b] = await makeGroup('A1', ['A2']);
       const { videoId, recordId } = await shoot(a!);
       const res = await week(b!);
@@ -81,7 +81,7 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
       expect((locked.body as { code: string }).code).toBe('VIDEO_LOCKED');
     });
 
-    it('自分が今週1本撮ると unlocked=true になり、仲間の動画の URL が出る（撮った人だけ見える）', async () => {
+    it('自分が直近7日に1本撮ると unlocked=true になり、仲間の動画の URL が出る（撮った人だけ見える）', async () => {
       const [a, b] = await makeGroup('A1', ['A2']);
       const { videoId } = await shoot(a!);
       await shoot(b!);
@@ -151,6 +151,18 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
         }
       }
     });
+
+    it('上限は100件。101本あると新しい順に100本だけ返り、いちばん古い1本は出ない（境界）', async () => {
+      const a = await signUpAs('A1');
+      const now = Date.now();
+      const ids: string[] = [];
+      // 1秒ずつ古くなる101本。ids[0] が最新・ids[100] が最古
+      for (let i = 0; i < 101; i++) ids.push((await shoot(a, new Date(now - i * 1000).toISOString())).videoId);
+      const res = await week(a);
+      expect(res.items).toHaveLength(100);
+      expect(res.items.map((i) => i.id)).toEqual(ids.slice(0, 100));
+      expect(res.items.some((i) => i.id === ids[100])).toBe(false);
+    }, 60_000);
   });
 
   describe('GET /videos/mine（自分の過去の動画）', () => {
@@ -158,7 +170,7 @@ describe('動画の一覧（結合: 本物の PostgreSQL・better-auth）', () =
       await http().get('/api/videos/mine').expect(401);
     });
 
-    it('自分の動画だけが、先週以前も含めて出る（仲間の動画は出ない）。条件なし（今週撮っていなくても出る・URL も取れる）', async () => {
+    it('自分の動画だけが、先週以前も含めて出る（仲間の動画は出ない）。条件なし（直近7日に撮っていなくても出る・URL も取れる）', async () => {
       const [a, b] = await makeGroup('A1', ['A2']);
       const old = await shoot(a!, OLD_RECORDED_AT);
       await shoot(b!);
