@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Dumbbell, Footprints, MessageCircle, Moon, Video } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { cn } from 'cn';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
 import { Input } from '@/components/ui/input';
@@ -177,25 +177,69 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
           {notice}
         </p>
       )}
-      {openComments && <CommentPanel item={item} online={online} onSent={() => void refresh()} />}
+      {openComments && <CommentPanel item={item} title={title} detail={detail} online={online} onSent={() => void refresh()} onClose={() => setOpenComments(false)} />}
     </li>
   );
 }
 
 // 自由入力のコメント（50字まで。⑨: 定型のボタンは、スタンプと重なるので無くした）。送れたら一言出して入力欄を空にする
-function CommentPanel({ item, online, onSent }: { item: FeedItem; online: boolean; onSent: () => void }) {
+// 12/8 本人決定（案B）: スマホは下から出るシート、PC（sm 以上）は中央のモーダル。元の足跡を引用して、下に入力欄。
+// うしろの画面は動かない（A04-4）・送った文は一覧に残る（A04-3）。Escape・外側のタップ・「閉じる」で閉じ、閉じたら押したボタンへフォーカスを戻す
+function CommentPanel({
+  item,
+  title,
+  detail,
+  online,
+  onSent,
+  onClose,
+}: {
+  item: FeedItem;
+  title: string;
+  detail: string;
+  online: boolean;
+  onSent: () => void;
+  onClose: () => void;
+}) {
   const addComment = useAddComment();
   const inputId = useId();
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [text, setText] = useState('');
   const [sent, setSent] = useState<string[]>([]);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  // 開いたら、そのコメント欄まで滑らかに動かす（画面がガクッと跳ばないように。A04-4）
+  // 開いている間は、うしろの画面が動かないようにする。閉じたら押す前の場所へフォーカスを戻す。開いたら入力欄へ
   useEffect(() => {
-    const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    panelRef.current?.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
-  }, []);
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.getElementById(inputId)?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      opener?.focus?.();
+    };
+  }, [inputId]);
+
+  // Escape で閉じる。Tab は中の操作だけを回る
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
+    if (!items || items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   async function send(raw: string): Promise<boolean> {
     const body = normalizeComment(raw);
@@ -223,7 +267,28 @@ function CommentPanel({ item, online, onSent }: { item: FeedItem; online: boolea
 
   const disabled = !online || addComment.isPending;
   return (
-    <div ref={panelRef} className="space-y-2 rounded-fl bg-canvas p-3">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onKeyDown={onKeyDown}>
+      <div data-testid="comment-backdrop" aria-hidden onClick={onClose} className="absolute inset-0 bg-night/50" />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative max-h-[85dvh] w-full max-w-[430px] space-y-3 overflow-y-auto rounded-t-3xl bg-surface px-4 pt-3 pb-6 shadow-lg sm:m-4 sm:rounded-3xl sm:pb-4"
+      >
+      <div aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-line-dark sm:hidden" />
+      <div className="flex items-center justify-between">
+        <h2 id={titleId} className="text-base font-extrabold">
+          {FEED_MESSAGES.commentsHeading}
+        </h2>
+        <ThickButton variant="link" onClick={onClose}>
+          {FEED_MESSAGES.commentClose}
+        </ThickButton>
+      </div>
+      <p data-testid="comment-quote" className="rounded-lg bg-canvas px-3 py-2 text-sm font-bold">
+        {item.author.name}の足跡
+        <span className="block text-note font-bold text-fg-muted">{[title, detail].filter(Boolean).join(' ')}</span>
+      </p>
       <form onSubmit={(e) => void onSubmit(e)} className="space-y-2">
         <label htmlFor={inputId} className="text-note font-bold text-fg-muted">
           {FEED_MESSAGES.commentInputLabel}
@@ -259,6 +324,7 @@ function CommentPanel({ item, online, onSent }: { item: FeedItem; online: boolea
           {message.text}
         </p>
       )}
+      </div>
     </div>
   );
 }

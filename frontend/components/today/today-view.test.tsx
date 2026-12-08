@@ -60,13 +60,11 @@ describe('TodayView（S-10 今日）', () => {
       });
     });
 
-    it('つぎにやることに、前回の最初の種目と前回の値を出し、「はじめる」は記録画面へのリンク', async () => {
+    it('筋トレのタイルに前回の値を出し、前回の最初の種目の記録画面へのリンクになる。「つぎにやること」のカードは出さない', async () => {
       renderWithQuery(<TodayView />);
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByText('スクワット')).toBeInTheDocument();
-      expect(within(next).getByText('前回')).toBeInTheDocument();
-      expect(within(next).getByText('60kg × 10')).toBeInTheDocument();
-      expect(within(next).getByRole('link', { name: '前回と同じで始める' })).toHaveAttribute('href', '/record?exercise=sq');
+      const tile = await screen.findByRole('link', { name: /筋トレ.*前回 60kg × 10/ });
+      expect(tile).toHaveAttribute('href', '/record?exercise=sq');
+      expect(screen.queryByRole('region', { name: 'つぎにやること' })).not.toBeInTheDocument();
     });
 
     it('今日のメニューに、前回と同じ種目が同じ順で並ぶ', async () => {
@@ -80,12 +78,9 @@ describe('TodayView（S-10 今日）', () => {
       expect(within(menu).queryByText('できた')).not.toBeInTheDocument();
     });
 
-    it('提案（F-23）: つぎにやることに「今日の目標」、メニューの未完了の種目に「目標」を出す（前回の最後のセット＋1回）', async () => {
+    it('提案（F-23）: メニューの未完了の種目に「目標」を出す（前回の最後のセット＋1回）', async () => {
       renderWithQuery(<TodayView />);
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByText('今日の目標')).toBeInTheDocument();
-      expect(within(next).getByText('60kg × 11')).toBeInTheDocument();
-      const rows = within(screen.getByRole('list', { name: '今日のメニュー' })).getAllByRole('listitem');
+      const rows = within(await screen.findByRole('list', { name: '今日のメニュー' })).getAllByRole('listitem');
       expect(rows[0]).toHaveTextContent('目標 60kg × 11');
       expect(rows[1]).toHaveTextContent('目標 27.5kg × 8');
     });
@@ -140,22 +135,22 @@ describe('TodayView（S-10 今日）', () => {
 
     it('連続日数は出さない', async () => {
       renderWithQuery(<TodayView />);
-      await screen.findByRole('region', { name: 'つぎにやること' });
+      await screen.findByRole('list', { name: '今日のメニュー' });
       expect(document.body).not.toHaveTextContent(/連続|日連続|ストリーク/);
     });
   });
 
   describe('一部だけできた', () => {
-    it('できた種目にチェックが付き、つぎにやることは、まだの種目になる', async () => {
+    it('できた種目にチェックが付き、筋トレのタイルは、まだの種目（前回の値つき）の記録画面へ行く', async () => {
       installFakeApi({
         [WEEK]: ok(weekOf(TODAY, { [TODAY]: 'rec' })),
         [WORKOUTS]: list(workout('r2', TODAY, [squat([[62.5, 10]])]), PREV),
         [LATEST]: list(workout('r2', TODAY, [squat([[62.5, 10]])])),
       });
       renderWithQuery(<TodayView />);
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByText('レッグカール')).toBeInTheDocument();
-      expect(within(next).getByRole('link', { name: '前回と同じで始める' })).toHaveAttribute('href', '/record?exercise=lc');
+      const tile = await screen.findByRole('link', { name: /筋トレ.*前回 25kg × 12/ });
+      expect(tile).toHaveAttribute('href', '/record?exercise=lc');
+      expect(within(tile).getByText('済')).toBeInTheDocument();
       const rows = within(screen.getByRole('list', { name: '今日のメニュー' })).getAllByRole('listitem');
       expect(rows[0]).toHaveTextContent('できた');
       expect(rows[0]).toHaveTextContent('62.5kg × 10');
@@ -314,7 +309,7 @@ describe('TodayView（S-10 今日）', () => {
   });
 
   describe('記録後（全部できた）', () => {
-    it('「今日の分はできた」と出し、「はじめる」は出さない。全部にチェックが付く', async () => {
+    it('全部の種目にチェックが付く。筋トレのタイルは種目の一覧へ行き、「はじめる」は出さない', async () => {
       const today = workout('r2', TODAY, [squat([[60, 10]]), curl([[25, 12]])]);
       installFakeApi({
         [WEEK]: ok(weekOf(TODAY, { [TODAY]: 'rec' })),
@@ -322,9 +317,11 @@ describe('TodayView（S-10 今日）', () => {
         [LATEST]: list(today),
       });
       renderWithQuery(<TodayView />);
-      expect(await screen.findByRole('heading', { name: '今日の分は できた' })).toBeInTheDocument();
+      const tile = await screen.findByRole('link', { name: /筋トレ/ });
+      expect(tile).toHaveAttribute('href', '/exercises');
+      expect(within(tile).getByText('済')).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'はじめる' })).not.toBeInTheDocument();
-      expect(screen.getAllByText('できた')).toHaveLength(2);
+      expect(await screen.findAllByText('できた')).toHaveLength(2);
       // 全部できた日も、別の種目を足せる
       expect(screen.getByRole('link', { name: '種目を足す' })).toHaveAttribute('href', '/exercises');
     });
@@ -345,14 +342,15 @@ describe('TodayView（S-10 今日）', () => {
   });
 
   describe('休み', () => {
-    it('今日が休みの日は、おやすみの札を出し、「はじめる」は出さない', async () => {
+    it('今日が休みの日は、休むのタイルが「今日は休み」（おやすみの画面へのリンク）になり、「はじめる」は出さない', async () => {
       installFakeApi({
         [WEEK]: ok(weekOf(TODAY, { [TODAY]: 'rest' })),
         [WORKOUTS]: list(PREV),
         [LATEST]: list(restRecord('r3', TODAY)),
       });
       renderWithQuery(<TodayView />);
-      expect(await screen.findByRole('heading', { name: '今日は おやすみ' })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /今日は休み/ })).toHaveAttribute('href', '/rest');
+      expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'はじめる' })).not.toBeInTheDocument();
     });
   });
@@ -370,28 +368,26 @@ describe('TodayView（S-10 今日）', () => {
       });
     });
 
-    it('「種目を選ぶ」（一覧へのリンク）と、お試しの前回値（「お試し」の札つき）を出す', async () => {
+    it('筋トレのタイルは「最初の1回へ」で、種目の一覧（/exercises）へのリンク。前回の値は出さない', async () => {
       renderWithQuery(<TodayView />);
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByRole('link', { name: '種目を選ぶ' })).toHaveAttribute('href', '/exercises');
-      expect(await within(next).findByText('お試し')).toBeInTheDocument();
-      expect(within(next).getByText('スクワット')).toBeInTheDocument();
-      expect(within(next).getByText('20kg × 10')).toBeInTheDocument();
+      const tile = await screen.findByRole('link', { name: /筋トレ.*最初の1回へ/ });
+      expect(tile).toHaveAttribute('href', '/exercises');
+      expect(within(tile).queryByText(/前回/)).not.toBeInTheDocument();
     });
 
     it('今日のメニューの一覧は出さない', async () => {
       renderWithQuery(<TodayView />);
-      await screen.findByRole('region', { name: 'つぎにやること' });
+      await screen.findByRole('link', { name: /筋トレ.*最初の1回へ/ });
       expect(screen.queryByRole('list', { name: '今日のメニュー' })).not.toBeInTheDocument();
-      // 入口はつぎにやることの「種目を選ぶ」1つだけ（同じ行き先のリンクを2つ並べない）
+      // 入口は筋トレのタイル1つだけ（同じ行き先のリンクを2つ並べない）
       expect(screen.queryByRole('link', { name: '種目を足す' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: '種目を選ぶ' })).not.toBeInTheDocument();
     });
 
-    it('お試しの値が取れなくても、「種目を選ぶ」は出る', async () => {
+    it('種目の一覧が取れなくても、筋トレのタイルは「最初の1回へ」で出る', async () => {
       installFakeApi({ [WEEK]: ok(weekOf(TODAY)), [WORKOUTS]: list(), [LATEST]: list() });
       renderWithQuery(<TodayView />);
-      expect(await screen.findByRole('link', { name: '種目を選ぶ' })).toBeInTheDocument();
-      expect(screen.queryByText('お試し')).not.toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /筋トレ.*最初の1回へ/ })).toBeInTheDocument();
     });
   });
 
@@ -412,7 +408,9 @@ describe('TodayView（S-10 今日）', () => {
     it('2日前なら出さない（境目）', async () => {
       setup('2026-11-02');
       renderWithQuery(<TodayView />);
-      await screen.findByRole('region', { name: 'つぎにやること' });
+      await screen.findByRole('link', { name: /筋トレ/ });
+      // 最後の記録（LATEST）の読み込みが終わってから「出ない」を確かめる（先に判定すると、出る作りでも通ってしまう）
+      await new Promise((r) => setTimeout(r, 200));
       expect(screen.queryByText(HOME_MESSAGES.welcomeBack)).not.toBeInTheDocument();
     });
 
@@ -423,7 +421,8 @@ describe('TodayView（S-10 今日）', () => {
         [LATEST]: list(restRecord('r9', '2026-11-02')),
       });
       renderWithQuery(<TodayView />);
-      await screen.findByRole('region', { name: 'つぎにやること' });
+      await screen.findByRole('link', { name: /筋トレ/ });
+      await new Promise((r) => setTimeout(r, 200));
       expect(screen.queryByText(HOME_MESSAGES.welcomeBack)).not.toBeInTheDocument();
     });
 
@@ -565,7 +564,7 @@ describe('TodayView（S-10 今日）', () => {
         [LATEST]: list(restRecord('r3', TODAY)),
       });
       renderWithQuery(<TodayView />);
-      await screen.findByRole('heading', { name: '今日は おやすみ' });
+      await screen.findByRole('link', { name: /今日は休み/ });
       expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
     });
   });
@@ -640,12 +639,13 @@ describe('TodayView（S-10 今日）', () => {
       expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
     });
 
-    it('きのうでは、「つぎにやること」と「今日は休む」を出さない（きのうの休みは作れない）', async () => {
+    it('きのうでは、「今日は休む」を出さない（きのうの休みは作れない）。筋トレ・ランのタイルは残る', async () => {
       renderWithQuery(<TodayView />);
-      expect(await screen.findByRole('region', { name: 'つぎにやること' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: /今日は休む/ })).toBeInTheDocument();
       await findTodayCell();
       await userEvent.click(yesterdayCell());
-      expect(screen.queryByRole('region', { name: 'つぎにやること' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /筋トレ/ })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /ランを記録/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
       expect(screen.getByText(LATE_MESSAGES.tag)).toBeInTheDocument();
     });
@@ -654,8 +654,7 @@ describe('TodayView（S-10 今日）', () => {
       renderWithQuery(<TodayView />);
       await userEvent.click(await findTodayCell().then(() => yesterdayCell()));
       await userEvent.click(todayCell());
-      expect(await screen.findByRole('region', { name: 'つぎにやること' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /今日は休む/ })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: /今日は休む/ })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /ランを記録/ })).toHaveAttribute('href', '/run');
     });
   });
@@ -683,14 +682,14 @@ describe('TodayView（S-10 今日）', () => {
       expect(alert).not.toHaveTextContent('DB connection');
     });
 
-    it('週の取得に失敗しても、つぎにやることは出る', async () => {
+    it('週の取得に失敗しても、筋トレのタイルは出る', async () => {
       installFakeApi({
         [WEEK]: { status: 500, body: {} },
         [WORKOUTS]: list(PREV),
         [LATEST]: list(PREV),
       });
       renderWithQuery(<TodayView />);
-      expect(await screen.findByRole('region', { name: 'つぎにやること' })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /筋トレ/ })).toBeInTheDocument();
       expect(screen.getByRole('alert')).toHaveTextContent('読み込めませんでした');
     });
   });
@@ -743,10 +742,10 @@ describe('TodayView（B03 今日画面の直し）', () => {
 
   // 02-10 C-10: 記録タブ（したことを見る・直す・足す）には仲間の帯・招待を出さない。仲間の様子はホームのタイムラインと PC の右の列、招待は仲間タブ
   describe('記録タブに仲間の帯と招待を出さない（C-10）', () => {
-    it('グループが無くても招待のカードは出ない。主ボタン（前回と同じで始める）は出る', async () => {
+    it('グループが無くても招待のカードは出ない。入口（筋トレのタイル）は出る', async () => {
       base({ [GROUP]: { status: 404, body: { message: 'なし' } }, [WORKOUTS]: list(PREV), [LATEST]: list(PREV) });
       renderWithQuery(<TodayView />);
-      await screen.findByRole('link', { name: '前回と同じで始める' });
+      await screen.findByRole('link', { name: /筋トレ/ });
       // グループ（404）の読み込みが終わってから「無い」を確かめる（先に判定すると、出る作りでも通ってしまう）
       await new Promise((r) => setTimeout(r, 200));
       expect(screen.queryByRole('region', { name: '仲間' })).not.toBeInTheDocument();
@@ -771,11 +770,11 @@ describe('TodayView（B03 今日画面の直し）', () => {
   });
 
   describe('A02-2 入口は「前回と同じで始める」が最上段', () => {
-    it('前回があれば、つぎにやることのボタンは「前回と同じで始める」。「はじめる」「いつものメニューから始める」は並べない', async () => {
+    it('前回があれば、入口は筋トレのタイル（前回の値つき）。「はじめる」「いつものメニューから始める」は並べない', async () => {
       base({ [ROUTINES]: ok({ items: [LEG], max: 5 }) });
       renderWithQuery(<TodayView />);
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByRole('link', { name: '前回と同じで始める' })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /筋トレ.*前回 60kg × 10/ })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'つぎにやること' })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'はじめる' })).not.toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'いつものメニューから始める' })).not.toBeInTheDocument();
     });
@@ -813,11 +812,12 @@ describe('TodayView（B03 今日画面の直し）', () => {
       expect(rest.className).toContain('min-h-[132px]');
     });
 
-    it('休みの日は「やっぱり記録する」を出す（種目の一覧へ）', async () => {
+    it('休みの日は、休むのタイルが「今日は休み」（/rest へのリンク）になる。筋トレ・ランのタイルは残り、やっぱり記録できる', async () => {
       base({}, { [TODAY]: 'rest' });
       renderWithQuery(<TodayView />);
-      const card = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(within(card).getByRole('link', { name: 'やっぱり記録する' })).toHaveAttribute('href', '/exercises');
+      expect(await screen.findByRole('link', { name: /今日は休み/ })).toHaveAttribute('href', '/rest');
+      expect(screen.getByRole('link', { name: /筋トレ/ })).toHaveAttribute('href', '/record?exercise=sq');
+      expect(screen.getByRole('link', { name: /ランを記録/ })).toHaveAttribute('href', '/run');
     });
   });
 
@@ -916,12 +916,12 @@ describe('TodayView（B03 今日画面の直し）', () => {
   });
 
   describe('A07-1 ランの入口は上部', () => {
-    it('「ランを記録」は、つぎにやることより上にある', async () => {
+    it('「ランを記録」は、今日のメニューより上にある', async () => {
       base();
       renderWithQuery(<TodayView />);
       const run = await screen.findByRole('link', { name: /ランを記録/ });
-      const next = await screen.findByRole('region', { name: 'つぎにやること' });
-      expect(run.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const menu = await screen.findByRole('list', { name: '今日のメニュー' });
+      expect(run.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });
 
@@ -947,14 +947,13 @@ describe('TodayView（B03 今日画面の直し）', () => {
       }
     });
 
-    it('週の帯・見出し・主ボタンに、低い画面用の詰め方（short:）が付いている。主ボタンは出たまま', async () => {
+    it('週の帯・見出し・タイルに、低い画面用の詰め方（short:）が付いている。筋トレのタイルは出たまま', async () => {
       install();
       renderWithQuery(<TodayView />);
       await findTodayCell();
       expect(screen.getByRole('list', { name: '今週の7日' }).className).toContain('short:h-[52px]');
       expect(screen.getByRole('heading', { name: /^今日 11月4日/ }).className).toContain('short:text-base');
-      const next = screen.getByRole('region', { name: 'つぎにやること' });
-      expect(within(next).getByRole('link', { name: '前回と同じで始める' }).className).toContain('short:min-h-12');
+      expect(screen.getByRole('link', { name: /筋トレ/ }).className).toContain('short:min-h-11');
     });
   });
 });
