@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
-  it('自分が今週撮っていれば（unlocked）、仲間の動画も開ける。新しい順で、隅に日本時間の日付・時刻が出る。選ぶと全画面で開く', async () => {
+  it('自分が直近7日に撮っていれば（unlocked）、仲間の動画も開ける。新しい順で、隅に日本時間の日付・時刻が出る。選ぶと全画面で開く', async () => {
     installFakeApi({
       ...week(true, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]),
       ...url('v1'),
@@ -73,7 +73,7 @@ describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
     expect(within(dialog).getByRole('region', { name: 'はなこ' })).toHaveTextContent(VIDEO_GRID_MESSAGES.locked);
   });
 
-  it('今週まだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない。撮る導線もある', async () => {
+  it('直近7日にまだ撮っていないとき（unlocked でない）、仲間の動画はぼかして「1本撮ると見られます」。動画の URL は取りに行かない。撮る導線もある', async () => {
     installFakeApi(week(false, [wItem('v1', 'はなこ')]));
     renderWithQuery(<MediaTab />);
     expect(await screen.findByRole('img', { name: `はなこ: ${VIDEO_GRID_MESSAGES.locked}` })).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe('MediaTab（ホームのメディアタブ。⑭-5）', () => {
     expect(screen.getByText(VIDEO_GRID_MESSAGES.lockedNote)).toBeInTheDocument();
   });
 
-  it('動画が1本もないときは、空の案内文（今週はまだ…）を出す。読み込み中は場所だけ取る', async () => {
+  it('動画が1本もないときは、空の案内文（直近7日は まだ…）を出す。読み込み中は場所だけ取る', async () => {
     installFakeApi(week(true, []));
     renderWithQuery(<MediaTab />);
     expect(screen.getByLabelText(VIDEO_GRID_MESSAGES.loading)).toHaveAttribute('aria-busy', 'true');
