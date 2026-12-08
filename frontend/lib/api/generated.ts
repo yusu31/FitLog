@@ -840,11 +840,26 @@ export interface MemberResponse {
   avatar: AvatarResponse;
 }
 
+/**
+ * 動画を付けた記録の種類。全画面の縦スワイプで、種類ごとのスタンプを出すのに使う
+ */
+export type VideoWeekItemKind = typeof VideoWeekItemKind[keyof typeof VideoWeekItemKind];
+
+
+export const VideoWeekItemKind = {
+  workout: 'workout',
+  run: 'run',
+  rest: 'rest',
+  post: 'post',
+} as const;
+
 export interface VideoWeekItem {
   /** 動画の id。見るときの GET /videos/{id}/url に使う（locked のときは 403 VIDEO_LOCKED になる） */
   id: string;
   /** 動画を付けた記録の id */
   recordId: string;
+  /** 動画を付けた記録の種類。全画面の縦スワイプで、種類ごとのスタンプを出すのに使う */
+  kind: VideoWeekItemKind;
   /** 運動した時刻（UTC） */
   recordedAt: string;
   /** 仲間に見える期限（撮った時刻の7日後） */
