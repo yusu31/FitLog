@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { cn } from 'cn';
 import { FullScreen } from '@/components/fitlog/full-screen';
+import { ScreenHeader } from '@/components/fitlog/screen-header';
 import { AutoVideoRecorder } from '@/components/record/auto-video-recorder';
 import { canRecordVideo } from '@/components/record/video-recorder';
 import { buttonClass, ThickButton } from '@/components/fitlog/thick-button';
@@ -261,18 +262,17 @@ export function RunView() {
         ) : undefined
       }
     >
-      <header className="flex items-center gap-1 px-2 pt-3">
-        <Link
-          href="/log"
-          aria-label="とじる"
-          className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}
-        >
-          <X aria-hidden className="size-6" />
-        </Link>
-      </header>
+      <ScreenHeader
+        title="ラン"
+        pose="run"
+        closer={
+          <Link href="/log" aria-label="とじる" className={buttonClass({ variant: 'icon' }, '[&_svg]:size-7')}>
+            <X aria-hidden className="size-6" />
+          </Link>
+        }
+      />
 
       <div className={cn('flex flex-1 flex-col gap-5 px-4 pt-2', entryOpen ? 'pb-24' : 'pb-8')}>
-        <h1 className="text-page-title leading-tight font-extrabold">ラン</h1>
         {isLateDay(day) && (
           <p className="rounded-fl bg-gold-light px-4 py-2 text-center text-sm font-extrabold text-fg">{lateBannerText(day, new Date())}</p>
         )}

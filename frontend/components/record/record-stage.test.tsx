@@ -7,7 +7,7 @@ vi.mock('@/components/fitlog/my-chara', () => ({
   MyChara: ({ pose }: { pose: string }) => <div data-testid="chara" data-pose={pose} />,
 }));
 
-const base = { closer: <button>×</button>, done: 2, total: 5, pct: 40, progressText: '2セット できた（前回は5セット）', cheering: false, cheerCount: 0 };
+const base = { closer: <button>×</button>, title: 'ベンチプレス', done: 2, total: 5, pct: 40, progressText: '2セット できた（前回は5セット）', cheering: false, cheerCount: 0 };
 
 describe('coinCounts（金のコインの数）', () => {
   it('前回のセット数ぶんのコインのうち、できた数が金', () => {
@@ -51,8 +51,12 @@ describe('RecordStage（記録中の運動場）', () => {
     expect(gold[1].className).not.toContain('fl-coin-pop');
   });
 
-  it('×（とじる）は運動場の左上に置く', () => {
+  it('×（とじる）と種目名（h1）とキャラが同じ見出しに並び、ジムの帯は無い（M4）', () => {
     render(<RecordStage {...base} />);
-    expect(screen.getByRole('button', { name: '×' })).toBeInTheDocument();
+    const header = screen.getByTestId('screen-header');
+    expect(header).toContainElement(screen.getByRole('button', { name: '×' }));
+    expect(header).toContainElement(screen.getByRole('heading', { level: 1, name: 'ベンチプレス' }));
+    expect(header).toContainElement(screen.getByTestId('chara'));
+    expect(screen.getByTestId('record-stage').outerHTML).not.toContain('gym.png');
   });
 });
