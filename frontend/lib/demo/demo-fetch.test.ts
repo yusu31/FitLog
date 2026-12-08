@@ -1,8 +1,9 @@
 import { setDemo } from '@/lib/demo-mode';
-import { demoResponse, installDemoFetch } from './demo-fetch';
+import { demoResponse, installDemoFetch, resetDemoState } from './demo-fetch';
 import { buildSample, mondayOf } from './sample';
 
 const NOW = new Date('2026-12-09T03:00:00.000Z'); // 日本時間 12/9（水）12:00
+beforeEach(() => resetDemoState());
 
 describe('デモの見本データ（⑥ PR1）', () => {
   it('日付は今日から逆算して作り、いちばん新しい足跡は今日になる', () => {
@@ -44,9 +45,9 @@ describe('demoResponse（見本の答え）', () => {
     expect((await get('/api/videos/demo-video-bench/url')).body.url).toBe('/demo-videos/bench.mp4');
   });
 
-  it('用意していない通信は 404、書き込みは受け取って終わり（204。本物には送らない）', async () => {
+  it('用意していない読み出しは 404、用意していない書き込みは受け取って終わり（204。本物には送らない）', async () => {
     expect((await get('/api/health')).status).toBe(404);
-    expect(demoResponse('POST', new URL('/api/records', 'http://localhost'), NOW).status).toBe(204);
+    expect(demoResponse('POST', new URL('/api/health', 'http://localhost'), NOW).status).toBe(204);
   });
 });
 
@@ -93,6 +94,67 @@ describe('demoResponse（PR2: 記録・自分・メダル・詳細）', () => {
   it('体重は自分の画面だけ。仲間の記録・プロフィールに体重は出ない', async () => {
     const text = JSON.stringify([(await get('/api/records/demo-feed-a2')).body, (await get('/api/body/profile/demo-sato')).body, (await get('/api/feed')).body]);
     expect(text).not.toMatch(/weightKg":6[0-9]\.|bmi|体重/);
+  });
+});
+
+describe('デモの中で押したものが動く（PR3・⑦）', () => {
+  const call = async (method: string, path: string, body?: unknown) => {
+    const res = demoResponse(method, new URL(path, 'http://localhost'), NOW, body);
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null };
+  };
+  const feedItem = async (id: string) => ((await call('GET', '/api/feed')).body.items as { id: string; stamps: { stampKey: string; count: number; mine: string | null }[]; commentCount: number }[]).find((f) => f.id === id)!;
+
+  it('スタンプを押すと数が増え、外すと戻る（同じスタンプは自分の1回分）', async () => {
+    const before = (await feedItem('demo-feed-a1')).stamps.find((x) => x.stampKey === 'fire');
+    expect(before).toBeUndefined();
+    expect((await call('POST', '/api/records/demo-feed-a1/reactions', { id: 'r1', stampKey: 'fire' })).status).toBe(201);
+    const on = (await feedItem('demo-feed-a1')).stamps.find((x) => x.stampKey === 'fire');
+    expect(on).toMatchObject({ count: 1, mine: 'r1' });
+    await call('DELETE', '/api/records/demo-feed-a1/reactions/r1');
+    expect((await feedItem('demo-feed-a1')).stamps.find((x) => x.stampKey === 'fire')).toBeUndefined();
+  });
+
+  it('コメントを送ると一覧と数が増え、消すと戻る', async () => {
+    const n = (await feedItem('demo-feed-a1')).commentCount;
+    await call('POST', '/api/records/demo-feed-a1/comments', { id: 'c1', body: 'いいね' });
+    expect((await feedItem('demo-feed-a1')).commentCount).toBe(n + 1);
+    expect((await call('GET', '/api/records/demo-feed-a1/comments')).body.items.at(-1).body).toBe('いいね');
+    await call('DELETE', '/api/comments/c1');
+    expect((await feedItem('demo-feed-a1')).commentCount).toBe(n);
+  });
+
+  it('記録を作って、セットを足して、終えて、消す。足跡・今日のようす・週の印に反映される', async () => {
+    const rec = await call('POST', '/api/records', { id: 'new1', kind: 'workout', recordedAt: NOW.toISOString() });
+    expect(rec.status).toBe(200);
+    await call('POST', '/api/records/new1/sets', { id: 's1', exerciseId: 'demo-ex-ベンチプレス', setNo: 1, weightKg: 45, reps: 8 });
+    const detail = (await call('GET', '/api/records/new1')).body;
+    expect(detail.exercises[0]).toMatchObject({ name: 'ベンチプレス', sets: [{ weightKg: 45, reps: 8 }] });
+    const item = await feedItem('new1');
+    expect(item).toBeTruthy();
+    const me = (await call('GET', '/api/groups/current')).body.members[0];
+    expect(me.today).toBe('workout');
+    expect((await call('GET', '/api/week?date=2026-12-09')).body.days.find((d: { date: string }) => d.date === '2026-12-09').status).toBe('rec');
+    expect((await call('POST', '/api/records/new1/end')).body.endedAt).toBeTruthy();
+    await call('DELETE', '/api/records/new1');
+    expect((await call('GET', '/api/records/new1')).status).toBe(404);
+  });
+
+  it('体重を入れると自分の体重に出る。デモをやめる（リセット）と最初の見本に戻る', async () => {
+    await call('PUT', '/api/body/weights/2026-12-09', { kg: 60.5 });
+    expect((await call('GET', '/api/body')).body.latest).toEqual({ date: '2026-12-09', kg: 60.5 });
+    resetDemoState();
+    expect((await call('GET', '/api/body')).body.latest.kg).not.toBe(60.5);
+  });
+
+  it('いつものメニューを保存・削除できる', async () => {
+    await call('POST', '/api/records', { id: 'new2', kind: 'workout', recordedAt: NOW.toISOString() });
+    await call('POST', '/api/records/new2/sets', { id: 's2', exerciseId: 'demo-ex-スクワット', setNo: 1, weightKg: 50, reps: 10 });
+    const r = await call('POST', '/api/routines', { name: '脚の日', recordId: 'new2' });
+    expect(r.status).toBe(201);
+    expect((await call('GET', '/api/routines')).body.items).toHaveLength(2);
+    await call('DELETE', `/api/routines/${r.body.id}`);
+    expect((await call('GET', '/api/routines')).body.items).toHaveLength(1);
   });
 });
 

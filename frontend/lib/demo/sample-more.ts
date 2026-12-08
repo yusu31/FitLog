@@ -120,16 +120,21 @@ export function buildHeatmap(weekStart: string): HeatmapResponse {
   } as unknown as HeatmapResponse;
 }
 
-export function buildBody(now: Date): BodyResponse {
+export function buildBody(now: Date, overrides: Record<string, number> = {}, heightCm: number | null = 172): BodyResponse {
   const today = toLocalDate(now);
   const [y, m, d] = today.split('-').map(Number);
   const end = Date.UTC(y, m - 1, d);
-  const weights = Array.from({ length: 8 }, (_, i) => {
+  const base = Array.from({ length: 8 }, (_, i) => {
     const kg = Math.round((66.4 - i * 0.15 + (i % 2) * 0.3) * 10) / 10;
-    return { date: dayStr(end - (7 - i) * 4 * DAY_MS), kg, avg7: null };
+    return { date: dayStr(end - (7 - i) * 4 * DAY_MS), kg };
   });
+  // 押して入れた体重（デモの中だけ）は、同じ日の見本を置き換える
+  const byDate = new Map<string, number>(base.map((w) => [w.date, w.kg]));
+  for (const [date, kg] of Object.entries(overrides)) byDate.set(date, kg);
+  const weights = [...byDate.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([date, kg]) => ({ date, kg, avg7: null }));
   const latest = weights[weights.length - 1];
-  return { heightCm: 172, latest: { date: latest.date, kg: latest.kg }, bmi: 22.4, avg7: 66.2, deltaFromPrevious: -0.3, weights } as unknown as BodyResponse;
+  const bmi = heightCm ? Math.round((latest.kg / (heightCm / 100) ** 2) * 10) / 10 : null;
+  return { heightCm, latest: { date: latest.date, kg: latest.kg }, bmi, avg7: 66.2, deltaFromPrevious: weights.length > 1 ? Math.round((latest.kg - weights[weights.length - 2].kg) * 10) / 10 : null, weights } as unknown as BodyResponse;
 }
 
 export function buildOneRepMax(now: Date): OneRepMaxResponse {
