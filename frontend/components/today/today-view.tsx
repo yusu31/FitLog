@@ -514,7 +514,7 @@ function TileBody({ pose, name, line, done }: { pose: 'train' | 'run' | 'relax';
     <>
       {done && <span className="fl-tag absolute top-1.5 right-1.5 bg-gold text-fg">済</span>}
       <MyChara pose={pose} size={64} />
-      <span className="mt-1 block text-lg leading-tight font-extrabold">{name}</span>
+      <span className="mt-1 block text-base leading-tight font-extrabold break-words">{name}</span>
       <span className="mt-0.5 block text-note leading-tight font-bold break-words text-white/90">{line}</span>
     </>
   );
@@ -536,15 +536,15 @@ function ActionTiles({
   const unit = useWeightUnit();
   const showRest = day === 'today';
   const workoutHref = next ? withDay(recordHref(next.exerciseId), day) : withDay('/exercises', day);
-  const workoutLine = next?.previous ? `前回 ${formatSet(next.previous, unit)}` : '種目を選ぶ';
+  const workoutLine = next?.previous ? `前回 ${formatSet(next.previous, unit)}` : '最初の1回へ';
   return (
     <div>
       <div className={cn('grid gap-2', showRest ? 'grid-cols-3' : 'grid-cols-2')}>
         <Link href={workoutHref} className={cn(tileBase, tileTones.teal)}>
           <TileBody pose="train" name="筋トレ" line={workoutLine} done={workoutDone} />
         </Link>
-        <Link href={withDay('/run', day)} aria-label="ランを記録" className={cn(tileBase, tileTones.run)}>
-          <TileBody pose="run" name="ラン" line="走った分を記録" done={runDone} />
+        <Link href={withDay('/run', day)} className={cn(tileBase, tileTones.run)}>
+          <TileBody pose="run" name="ランを記録" line="距離とタイム" done={runDone} />
         </Link>
         {showRest && <RestTile status={todayStatus} />}
       </div>
@@ -596,16 +596,16 @@ function RestTile({ status }: { status: string }) {
   // 休みの日は「済」つきで、おやすみの画面へのリンク。記録した日（rec）は、休むと矛盾するのでタイル自体を出さない
   if (status === 'rest') {
     return (
-      <Link href="/rest" aria-label="今日は休み" className={cn(tileBase, tileTones.grape)}>
-        <TileBody pose="relax" name="休む" line="おやすみ中" done />
+      <Link href="/rest" className={cn(tileBase, tileTones.grape)}>
+        <TileBody pose="relax" name="今日は休み" line="おやすみ中" done />
       </Link>
     );
   }
   if (status !== 'none') return <div aria-hidden className="hidden" />;
   return (
     <>
-      <button type="button" aria-label="今日は休む" disabled={sending} onClick={() => setConfirming(true)} className={cn(tileBase, tileTones.grape, 'disabled:opacity-60')}>
-        <TileBody pose="relax" name="休む" line="取り消せる" done={false} />
+      <button type="button" disabled={sending} onClick={() => setConfirming(true)} className={cn(tileBase, tileTones.grape, 'disabled:opacity-60')}>
+        <TileBody pose="relax" name="今日は休む" line="取り消せる" done={false} />
       </button>
       {(confirming || error) && (
         <div role="group" aria-label="休みの確かめ" className="col-span-full rounded-fl bg-teal-light p-3">

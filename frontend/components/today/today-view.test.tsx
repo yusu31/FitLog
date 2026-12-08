@@ -339,7 +339,7 @@ describe('TodayView（S-10 今日）', () => {
         [LATEST]: list(PREV),
       });
       renderWithQuery(<TodayView />);
-      await screen.findByRole('link', { name: 'ランを記録' });
+      await screen.findByRole('link', { name: /ランを記録/ });
       expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
     });
   });

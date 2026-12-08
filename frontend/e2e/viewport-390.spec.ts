@@ -130,8 +130,8 @@ test('195×422 で、今日の画面が横にはみ出さない', async ({ page 
   await signUp(page);
   await page.setViewportSize({ width: 195, height: 422 });
   await page.goto('/log/');
-  await expect(page.getByRole('link', { name: 'ランを記録' })).toBeVisible();
-  const box = (await page.getByRole('link', { name: 'ランを記録' }).boundingBox())!;
+  await expect(page.getByRole('link', { name: /ランを記録/ })).toBeVisible();
+  const box = (await page.getByRole('link', { name: /ランを記録/ }).boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(195);
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
