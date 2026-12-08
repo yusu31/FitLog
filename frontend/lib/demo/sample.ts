@@ -1,5 +1,6 @@
 import type {
   AvatarResponse,
+  CommentResponse,
   FeedItem,
   GroupDetailResponse,
   GroupMemberResponse,
@@ -78,12 +79,16 @@ const SPECS: Spec[] = [
   { key: 'b3', who: 'tanaka', daysAgo: 11, hour: 7, kind: 'run', run: { distanceM: 4000, durationS: 1500 }, stamps: [{ stampKey: 'clap', by: ['me'] }] },
 ];
 
+export const exerciseIdOf = (name: string): string => `demo-ex-${name}`;
+
 export type DemoSample = {
   me: MemberResponse;
   members: MemberResponse[];
   group: GroupDetailResponse;
   feed: FeedItem[];
   records: RecordDetailResponse[];
+  details: Record<string, RecordDetailResponse>;
+  comments: Record<string, CommentResponse[]>;
   videos: VideoWeekItem[];
   weekDays: (weekStart: string) => WeekDay[];
 };
@@ -151,28 +156,46 @@ export function buildSample(now: Date, meUser: DemoMe | null): DemoSample {
     events: [{ kind: 'joined', at: at(now, 2, 12).recordedAt, actorId: people.yamada.id, actorName: people.yamada.name }],
   };
 
-  const records: RecordDetailResponse[] = feed
-    .filter((f) => f.author.id === meId)
-    .map((f) => ({
+  // 記録の詳細（自分の分も仲間の分も。詳細画面は仲間の記録も開く）
+  const toDetail = (f: FeedItem): RecordDetailResponse =>
+    ({
       id: f.id,
       kind: f.kind === 'post' ? 'workout' : f.kind,
       recordedAt: f.recordedAt,
       localDate: f.localDate,
       ...(f.caption ? { caption: f.caption } : {}),
       ...(f.run ? { run: f.run } : {}),
+      ...(f.videoId ? { videoId: f.videoId } : {}),
       ...(f.kind === 'workout'
         ? {
             exercises: f.exerciseNames.map((name, i) => ({
-              exerciseId: `demo-ex-${name}`,
+              exerciseId: exerciseIdOf(name),
               name,
-              sets: [
-                { id: `${f.id}-s${i}1`, setNo: 1, weightKg: f.topSet?.weightKg ?? 20, reps: f.topSet?.reps ?? 10, result: null, isPersonalBest: false },
-                { id: `${f.id}-s${i}2`, setNo: 2, weightKg: f.topSet?.weightKg ?? 20, reps: Math.max(1, (f.topSet?.reps ?? 10) - 1), result: null, isPersonalBest: false },
-              ],
+              bodyPart: f.bodyParts?.[Math.min(i, (f.bodyParts?.length ?? 1) - 1)] ?? 'chest',
+              sets: [0, 1, 2].map((n) => ({
+                id: `${f.id}-s${i}${n}`,
+                setNo: n + 1,
+                weightKg: (f.topSet?.exerciseName === name ? f.topSet.weightKg : 20) - (n === 0 ? 2.5 : 0),
+                reps: Math.max(1, (f.topSet?.reps ?? 10) - n),
+              })),
             })),
           }
         : {}),
-    })) as unknown as RecordDetailResponse[];
+    }) as unknown as RecordDetailResponse;
+  const details: Record<string, RecordDetailResponse> = Object.fromEntries(feed.map((f) => [f.id, toDetail(f)]));
+  const records: RecordDetailResponse[] = feed.filter((f) => f.author.id === meId).map((f) => details[f.id]);
+
+  // コメントは自由入力の見本（定型は消す＝⑨）。コメントの数（commentCount）と合わせる
+  const commentTexts: Record<string, [Spec['who'], string][]> = {
+    a1: [['sato', '朝からすごい！']],
+    a2: [['tanaka', 'フォームきれい'], ['yamada', '次は65kgいけそう']],
+  };
+  const comments: Record<string, CommentResponse[]> = Object.fromEntries(
+    Object.entries(commentTexts).map(([k, list]) => [
+      `demo-feed-${k}`,
+      list.map(([w, body], i) => ({ id: `demo-comment-${k}-${i}`, recordId: `demo-feed-${k}`, body, createdAt: at(now, k === 'a1' ? 0 : 1, 22 - i).recordedAt, author: people[w] })),
+    ]),
+  );
 
   const videos: VideoWeekItem[] = feed
     .filter((f) => f.hasVideo && f.videoId)
@@ -196,7 +219,7 @@ export function buildSample(now: Date, meUser: DemoMe | null): DemoSample {
     });
   };
 
-  return { me: people.me, members: members, group, feed, records, videos, weekDays };
+  return { me: people.me, members: members, group, feed, records, details, comments, videos, weekDays };
 }
 
 // 日本時間の日付 → その週の月曜の日付
