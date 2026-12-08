@@ -339,7 +339,7 @@ describe('TodayView（S-10 今日）', () => {
         [LATEST]: list(PREV),
       });
       renderWithQuery(<TodayView />);
-      await screen.findByRole('link', { name: 'ランを記録' });
+      await screen.findByRole('link', { name: /ランを記録/ });
       expect(screen.queryByRole('button', { name: /今日は休む/ })).not.toBeInTheDocument();
     });
   });
@@ -444,6 +444,11 @@ describe('TodayView（S-10 今日）', () => {
       [LATEST]: list(PREV),
     };
     const posts = () => calls.filter((c) => c === REST_POST);
+    // ⑬ 休むのタイルは、押すと確かめ（「休みにする」「やめる」）が出る。確かめで「休みにする」を押して初めて休みの記録を作る
+    const tapRest = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(await screen.findByRole('button', { name: /今日は休む/ }));
+      await user.click(await screen.findByRole('button', { name: '休みにする' }));
+    };
     const bodyOfPost = () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
@@ -457,10 +462,23 @@ describe('TodayView（S-10 今日）', () => {
       expect(screen.queryByText('もうすぐ使えるようになります')).not.toBeInTheDocument();
     });
 
+    it('タイルを押しただけでは記録を作らない。確かめで「やめる」を押すと何も起きない', async () => {
+      installFakeApi({ ...base, [REST_POST]: { status: 201, body: { id: 'x', kind: 'rest' } } });
+      renderWithQuery(<TodayView />);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: /今日は休む/ }));
+      expect(screen.getByRole('group', { name: '休みの確かめ' })).toBeInTheDocument();
+      expect(posts()).toHaveLength(0);
+      await user.click(screen.getByRole('button', { name: 'やめる' }));
+      expect(screen.queryByRole('group', { name: '休みの確かめ' })).not.toBeInTheDocument();
+      expect(posts()).toHaveLength(0);
+      expect(push).not.toHaveBeenCalled();
+    });
+
     it('押すと kind=rest の記録を作り（POST /records）、おやすみ画面（/rest）へ移る', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 201, body: { id: 'x', kind: 'rest' } } });
       renderWithQuery(<TodayView />);
-      await userEvent.setup().click(await screen.findByRole('button', { name: /今日は休む/ }));
+      await tapRest(userEvent.setup());
       await waitFor(() => expect(push).toHaveBeenCalledWith('/rest'));
       expect(posts()).toHaveLength(1);
       const body = bodyOfPost();
@@ -473,14 +491,14 @@ describe('TodayView（S-10 今日）', () => {
     it('すでに今日の休みがあって 200 で既存が返っても、同じように おやすみ画面へ移る（休みは1日1件）', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 200, body: { id: 'old', kind: 'rest' } } });
       renderWithQuery(<TodayView />);
-      await userEvent.setup().click(await screen.findByRole('button', { name: /今日は休む/ }));
+      await tapRest(userEvent.setup());
       await waitFor(() => expect(push).toHaveBeenCalledWith('/rest'));
     });
 
     it('サーバーの不具合（5xx）では、送信待ちに残して、待たずにおやすみ画面へ移る（F-30）', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 500, body: { code: 'INTERNAL', message: 'stack trace' } } });
       renderWithQuery(<TodayView />);
-      await userEvent.setup().click(await screen.findByRole('button', { name: /今日は休む/ }));
+      await tapRest(userEvent.setup());
       await waitFor(() => expect(push).toHaveBeenCalledWith('/rest'));
       expect(document.body.textContent).not.toContain('stack trace');
     });
@@ -488,10 +506,10 @@ describe('TodayView（S-10 今日）', () => {
     it('API が 400 で拒否したときは、おやすみ画面へ移らず、日本語の文言を出して、もう一度押せる', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 400, body: { code: 'VALIDATION_ERROR', message: '記録の時刻が正しくありません' } } });
       renderWithQuery(<TodayView />);
-      await userEvent.setup().click(await screen.findByRole('button', { name: /今日は休む/ }));
+      await tapRest(userEvent.setup());
       expect(await screen.findByRole('alert')).toHaveTextContent('記録の時刻が正しくありません');
       expect(push).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: /今日は休む/ })).toBeEnabled();
+      expect(screen.getByRole('button', { name: '休みにする' })).toBeEnabled();
     });
 
     it('送っている間は押せない（二度押しで2件送らない）', async () => {
@@ -508,7 +526,8 @@ describe('TodayView（S-10 今日）', () => {
       );
       renderWithQuery(<TodayView />);
       const user = userEvent.setup();
-      const button = await screen.findByRole('button', { name: /今日は休む/ });
+      await user.click(await screen.findByRole('button', { name: /今日は休む/ }));
+      const button = await screen.findByRole('button', { name: '休みにする' });
       await user.click(button);
       await waitFor(() => expect(button).toBeDisabled());
       await user.click(button);
@@ -520,9 +539,9 @@ describe('TodayView（S-10 今日）', () => {
     it('電波が無いときも押せる。待たずに おやすみ画面へ移り、送信は電波が戻るまで待つ（F-30）', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 201, body: { id: 'x' } } });
       renderWithQuery(<TodayView />);
-      const button = await screen.findByRole('button', { name: /今日は休む/ });
+      await screen.findByRole('button', { name: /今日は休む/ });
       onlineManager.setOnline(false);
-      await userEvent.setup().click(button);
+      await tapRest(userEvent.setup());
       await waitFor(() => expect(push).toHaveBeenCalledWith('/rest'));
       expect(posts()).toHaveLength(0);
       // 画面の上に「送信待ち 1件」の帯が出て（週の帯のすぐ下）、今日のマスは休みに見える（楽観的更新）
@@ -783,12 +802,15 @@ describe('TodayView（B03 今日画面の直し）', () => {
   });
 
   describe('A02-4 休む', () => {
-    it('「今日は休む」は文字リンクの見た目（厚みボタンにしない）', async () => {
+    it('⑬ 「休む」は筋トレ・ランと同じ大きさのタイル（紫）。厚みボタンにはせず、確かめを1回挟む', async () => {
       base();
       renderWithQuery(<TodayView />);
       const rest = await screen.findByRole('button', { name: /今日は休む/ });
       expect(rest.className).not.toContain('fl-thick');
-      expect(rest.className).toContain('underline');
+      const workout = screen.getByRole('link', { name: /筋トレ/ });
+      const run = screen.getByRole('link', { name: /ランを記録/ });
+      for (const tile of [workout, run]) expect(tile.className).toContain('min-h-[132px]');
+      expect(rest.className).toContain('min-h-[132px]');
     });
 
     it('休みの日は「やっぱり記録する」を出す（種目の一覧へ）', async () => {
@@ -914,13 +936,13 @@ describe('TodayView（B03 今日画面の直し）', () => {
         [LATEST]: list(PREV),
       });
 
-    it('02-10 C-10: 記録タブのカードにはキャラを立てない（キャラはホームの主役）。低い画面でも同じ', async () => {
+    it('⑬ 記録の3つのタイルに自分のキャラが立つ（筋トレ・ラン・休む）。低い画面でも同じ', async () => {
       for (const short of [false, true]) {
         stubShort(short);
         install();
         const { unmount } = renderWithQuery(<TodayView />);
         await findTodayCell();
-        expect(screen.queryAllByTestId('sprite')).toHaveLength(0);
+        expect(screen.getAllByTestId('sprite').map((e) => e.getAttribute('data-pose'))).toEqual(['train', 'run', 'relax']);
         unmount();
       }
     });
