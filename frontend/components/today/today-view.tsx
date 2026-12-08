@@ -112,6 +112,7 @@ export function TodayView() {
         {/* 02-10 C-10: 仲間の今日の帯・招待は記録タブに出さない（ホームのタイムライン・PC の右の列・仲間タブにある）。記録タブは自分の記録だけ */}
         {!short && yesterdayEntry}
         {/* ⑬ 記録の入口は、同じ大きさの濃い色のタイル3つ（筋トレ・ラン・休む）。ランは上部に（A07-1）、休みの日でもランは出す（記録すると、その日の休みは消える。D2-6） */}
+        <div className="space-y-4 short:flex short:flex-wrap short:items-center short:justify-between short:gap-2 short:space-y-0">
         <DayHeading date={selected} day={day} />
         <ActionTiles
           day={day}
@@ -120,6 +121,7 @@ export function TodayView() {
           runDone={latest.data?.status === 200 && latest.data.data.items[0]?.kind === 'run' && latest.data.data.items[0].localDate === selected}
           todayStatus={todayStatus}
         />
+        </div>
         {!short && welcome}
 
         {menu === null ? (
@@ -502,7 +504,7 @@ function Menu({ items, day }: { items: MenuItem[]; day: DayMode }) {
 // タイル全体がボタン（リンク）。自分のキャラが動く（「動きを減らす」設定では Sprite が止まる）。記録した種類のタイルには「済」の印。
 // 休むは押すと確かめを1回挟む（A02-4: 押し間違いが不安）。休みは今日だけ（きのう以前の休みは作れない・N5: 記録した日・休みの日は出さない）
 const tileBase =
-  'fl-stripes relative flex min-h-[132px] min-w-0 flex-col items-center justify-end overflow-hidden rounded-fl px-1.5 pt-2 pb-2.5 text-center text-white outline-none [--stripe:rgb(0_0_0/0.14)] focus-visible:ring-4 focus-visible:ring-teal/40 short:min-h-24';
+  'fl-stripes relative flex min-h-[132px] min-w-0 flex-col items-center justify-end overflow-hidden rounded-fl px-1.5 pt-2 pb-2.5 text-center text-white outline-none [--stripe:rgb(0_0_0/0.14)] focus-visible:ring-4 focus-visible:ring-teal/40 short:min-h-11 short:flex-row short:justify-center short:gap-2 short:px-3 short:py-1';
 const tileTones = {
   teal: 'bg-teal-dark shadow-[0_4px_0_var(--color-teal-deep)]',
   run: 'bg-coral-strong shadow-[0_4px_0_#8f2a20]',
@@ -513,9 +515,11 @@ function TileBody({ pose, name, line, done }: { pose: 'train' | 'run' | 'relax';
   return (
     <>
       {done && <span className="fl-tag absolute top-1.5 right-1.5 bg-gold text-fg">済</span>}
-      <MyChara pose={pose} size={64} />
+      <span className="short:hidden">
+        <MyChara pose={pose} size={64} />
+      </span>
       <span className="mt-1 block text-base leading-tight font-extrabold break-words">{name}</span>
-      <span className="mt-0.5 block text-note leading-tight font-bold break-words text-white/90">{line}</span>
+      <span className="mt-0.5 block text-note leading-tight short:hidden font-bold break-words text-white/90">{line}</span>
     </>
   );
 }
@@ -538,7 +542,7 @@ function ActionTiles({
   const workoutHref = next ? withDay(recordHref(next.exerciseId), day) : withDay('/exercises', day);
   const workoutLine = next?.previous ? `前回 ${formatSet(next.previous, unit)}` : '最初の1回へ';
   return (
-    <div>
+    <div className="short:min-w-0 short:flex-1">
       <div className={cn('grid gap-2', showRest ? 'grid-cols-3' : 'grid-cols-2')}>
         <Link href={workoutHref} className={cn(tileBase, tileTones.teal)}>
           <TileBody pose="train" name="筋トレ" line={workoutLine} done={workoutDone} />
