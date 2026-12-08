@@ -629,6 +629,17 @@ describe('RunView（S-13 記録（ラン））', () => {
       expect(screen.getByTestId('filming').textContent).toBe(postBody().id);
     });
 
+    it('入口を出しただけでは撮影は始まらない（押すまでカメラは開かない）', async () => {
+      installFakeApi({ [POST]: { status: 201, body: { id: 'x' } } });
+      const user = userEvent.setup();
+      renderWithQuery(<RunView />);
+      await fill(user, '5', '25');
+      await user.click(save());
+      await screen.findByText(RUN_MESSAGES.saved);
+      expect(film()).toBeInTheDocument();
+      expect(screen.queryByTestId('filming')).not.toBeInTheDocument(); // 押すまでカメラは開かない
+    });
+
     it('あとから記録（きのう）・撮れない端末・電波なし（送信待ち）では出さない', async () => {
       search = 'day=yesterday';
       installFakeApi({ [POST]: { status: 201, body: { id: 'x' } } });

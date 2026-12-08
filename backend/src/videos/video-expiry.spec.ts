@@ -18,4 +18,16 @@ describe('visibleUntilOf（仲間に見える期限）', () => {
   it('月曜 0:00 JST ちょうどに撮った動画は、次の月曜 0:00 JST まで', () => {
     expect(visibleUntilOf(new Date('2026-10-25T15:00:00Z')).toISOString()).toBe('2026-11-01T15:00:00.000Z');
   });
+
+  it('年またぎ・うるう日をまたいでも、ちょうど7日後（暦ではなく時間で足す）', () => {
+    expect(visibleUntilOf(new Date('2026-12-28T10:00:00Z')).toISOString()).toBe('2027-01-04T10:00:00.000Z');
+    expect(visibleUntilOf(new Date('2028-02-25T10:00:00Z')).toISOString()).toBe('2028-03-03T10:00:00.000Z'); // 2028-02-29 を含む
+  });
+
+  it('渡した日時は書き換えない（新しい Date を返す）', () => {
+    const recorded = new Date('2026-12-08T00:00:00Z');
+    const until = visibleUntilOf(recorded);
+    expect(recorded.toISOString()).toBe('2026-12-08T00:00:00.000Z');
+    expect(until).not.toBe(recorded);
+  });
 });

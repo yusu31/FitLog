@@ -1,3 +1,4 @@
+import { visibleUntilOf } from './video-expiry.js';
 import { hasShotRecently } from './video-gate.js';
 
 // 仲間の動画を見る条件（案B・Issue #220 → Issue #681 で変更）: 直近7日に自分の動画が1本以上ある。
@@ -31,5 +32,20 @@ describe('hasShotRecently（直近7日に、自分の動画が1本以上ある�
     const sundayShot = new Date('2026-11-01T14:00:00Z'); // 日曜 23:00 JST に撮った
     const until = new Date(sundayShot.getTime() + 7 * DAY);
     expect(hasShotRecently(new Date('2026-11-01T16:00:00Z'), [until])).toBe(true); // 月曜 1:00 JST
+  });
+
+  it('期限が並んでいる順に関わらず、1本でも未来なら true（順序に依存しない）', () => {
+    const past = new Date(NOW.getTime() - 2 * DAY);
+    const future = new Date(NOW.getTime() + DAY);
+    expect(hasShotRecently(NOW, [future, past, past])).toBe(true);
+    expect(hasShotRecently(NOW, [past, past, future])).toBe(true);
+    expect(hasShotRecently(NOW, [past, past, past])).toBe(false);
+  });
+
+  it('撮ってからちょうど7日の瞬間までは「直近7日に撮った」。1ミリ秒前は条件を満たし、ちょうどは満たさない（期限と条件の境界がずれない）', () => {
+    const shot = new Date('2026-12-01T03:00:00Z');
+    const until = visibleUntilOf(shot);
+    expect(hasShotRecently(new Date(until.getTime() - 1), [until])).toBe(true);
+    expect(hasShotRecently(new Date(until.getTime()), [until])).toBe(false);
   });
 });

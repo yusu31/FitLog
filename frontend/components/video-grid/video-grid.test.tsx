@@ -60,6 +60,50 @@ describe('VideoGrid（A14-2 動画のサムネの並び）', () => {
     expect(screen.getByLabelText(VIDEO_GRID_MESSAGES.gridLabel)).toBeInTheDocument();
   });
 
+  it('locked の仲間の動画は押せない（button ではない）。onSelect は呼ばれず、自分の動画だけが選べる。日付・時刻（at）も見られない枠に出る', () => {
+    installFakeApi({ ...ok('v2') });
+    const onSelect = vi.fn();
+    renderWithQuery(
+      <VideoGrid
+        items={[
+          { id: 'v1', label: 'たろう', at: '12/7 21:30' },
+          { id: 'v2', label: '自分', mine: true, at: '12/6 08:00' },
+        ]}
+        layout="grid"
+        columns={2}
+        locked
+        onSelect={onSelect}
+      />,
+    );
+    const locked = screen.getByRole('img', { name: `たろう: ${VIDEO_GRID_MESSAGES.locked}` });
+    expect(locked.tagName).not.toBe('BUTTON');
+    expect(within(locked).getByTestId('video-at')).toHaveTextContent('12/7 21:30');
+    fireEvent.click(locked);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText(VIDEO_GRID_MESSAGES.open('自分')));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith('v2');
+  });
+
+  it('at が日付だけ（時刻なし）でも崩れず、時刻の span は出さない。at が無ければ札ごと出さない', () => {
+    installFakeApi({});
+    const { container } = renderWithQuery(
+      <VideoGrid
+        items={[
+          { id: 'v1', label: 'たろう', at: '12/7' },
+          { id: 'v2', label: 'はなこ' },
+        ]}
+        layout="grid"
+        locked
+      />,
+    );
+    const stamps = screen.getAllByTestId('video-at');
+    expect(stamps).toHaveLength(1);
+    expect(stamps[0]).toHaveTextContent('12/7');
+    expect(stamps[0]!.querySelector('span')).toBeNull();
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+  });
+
   it('URL を取れなかった（403・404）動画は、枠だけ「再生できませんでした」と出す', async () => {
     installFakeApi({ '/api/videos/v1/url': { status: 403, body: { code: 'VIDEO_LOCKED', message: 'x', details: null } } });
     renderWithQuery(<VideoGrid items={[items[0]!]} layout="grid" />);
