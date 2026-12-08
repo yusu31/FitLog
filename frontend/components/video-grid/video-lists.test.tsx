@@ -1,11 +1,15 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
+import { onlineManager } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { calls, installFakeApi, renderWithQuery } from '@/lib/test/fake-api';
 import { VIDEO_GRID_MESSAGES } from './messages';
 import { MyVideoGrid } from './my-video-grid';
 import { MediaTab } from './media-tab';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@/lib/auth-client', () => ({
+  authClient: { useSession: () => ({ data: { user: { id: 'me' } }, isPending: false }) },
+}));
 
 const AVATAR = { body: 'A', hair: 1, hairColor: 'brown', shirtColor: 'teal', pantsColor: 'navy' };
 const url = (id: string) => ({ [`/api/videos/${id}/url`]: { status: 200, body: { url: `https://s3.example/videos/${id}?sig=x`, expiresInSeconds: 300 } } });
@@ -13,6 +17,7 @@ const week = (unlocked: boolean, items: unknown[]) => ({ '/api/videos/week': { s
 const wItem = (id: string, name: string, mine = false) => ({
   id,
   recordId: `r-${id}`,
+  kind: 'workout',
   recordedAt: '2026-11-18T01:00:00.000Z',
   visibleUntil: '2026-11-22T15:00:00.000Z',
   mine,
@@ -22,6 +27,7 @@ const mItem = (id: string, localDate: string) => ({ id, recordId: `r-${id}`, rec
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  onlineManager.setOnline(true);
   push.mockReset();
 });
 
@@ -119,5 +125,88 @@ describe('MyVideoGrid（自分の過去の動画のグリッド。A04-10）', ()
     installFakeApi({ '/api/videos/mine': { status: 500, body: { code: 'X', message: 'x' } } });
     renderWithQuery(<MyVideoGrid />);
     expect(await screen.findByRole('alert')).toHaveTextContent(VIDEO_GRID_MESSAGES.loadFailed);
+  });
+});
+
+describe('全画面のスタンプ（⑭-6b）', () => {
+  const reactions = (id: string) => `/api/records/r-${id}/reactions`;
+  const stamps = (...items: { stampKey: string; count: number; mine?: string | null }[]) => ({ status: 200, body: { items: items.map((i) => ({ mine: null, by: [], ...i })) } });
+  const openViewer = async (label: string) => {
+    fireEvent.click(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open(label)));
+    return screen.getByRole('dialog');
+  };
+
+  it('仲間の動画では右にスタンプが並び、押すと POST で付いて粒が出る。いま見ている1本だけスタンプを取りに行く', async () => {
+    installFakeApi({
+      ...week(true, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]),
+      ...url('v1'),
+      ...url('v2'),
+      [reactions('v1')]: [stamps(), stamps({ stampKey: 'nice', count: 1, mine: 'rx' })],
+      [`POST ${reactions('v1')}`]: { status: 201, body: { id: 'rx', recordId: 'r-v1', stampKey: 'nice' } },
+    });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('はなこ');
+    const list = await within(dialog).findByRole('list', { name: VIDEO_GRID_MESSAGES.stampsLabel });
+    const nice = within(list).getByRole('button', { name: 'ナイス' });
+    expect(within(dialog).queryAllByTestId('stamp-spark')).toHaveLength(0);
+    fireEvent.click(nice);
+    expect(await within(dialog).findByRole('button', { name: 'ナイス 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(dialog).getAllByTestId('stamp-spark').length).toBeGreaterThan(0);
+    expect(calls).toContain(`POST ${reactions('v1')}`);
+    expect(calls.some((c) => c.includes('r-v2/reactions'))).toBe(false); // 見ていない1本は取りに行かない
+  });
+
+  it('付けているスタンプを押すと DELETE で外れ、粒は出ない', async () => {
+    installFakeApi({
+      ...week(true, [wItem('v1', 'はなこ')]),
+      ...url('v1'),
+      [reactions('v1')]: [stamps({ stampKey: 'nice', count: 1, mine: 'rx' }), stamps()],
+      [`DELETE ${reactions('v1')}/rx`]: { status: 204 },
+    });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('はなこ');
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'ナイス 1' }));
+    await waitFor(() => expect(calls).toContain(`DELETE ${reactions('v1')}/rx`));
+    expect(await within(dialog).findByRole('button', { name: 'ナイス' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(dialog).queryAllByTestId('stamp-spark')).toHaveLength(0);
+  });
+
+  it('自分の動画は押せない。もらったスタンプだけ小さく見せる', async () => {
+    installFakeApi({
+      ...week(true, [wItem('v2', 'たろう', true)]),
+      ...url('v2'),
+      [reactions('v2')]: stamps({ stampKey: 'fire', count: 2 }),
+    });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('自分');
+    expect(await within(dialog).findByRole('img', { name: 'すごい 2' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'ナイス' })).not.toBeInTheDocument();
+  });
+
+  it('電波が無いときは押せない', async () => {
+    installFakeApi({ ...week(true, [wItem('v1', 'はなこ')]), ...url('v1'), [reactions('v1')]: stamps() });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('はなこ');
+    const nice = await within(dialog).findByRole('button', { name: 'ナイス' });
+    act(() => onlineManager.setOnline(false));
+    await waitFor(() => expect(nice).toBeDisabled());
+  });
+
+  it('古い API（kind の無い項目）でも全画面は落ちない。スタンプだけ出さない（画面を先に公開して API が後のとき）', async () => {
+    installFakeApi({ ...week(true, [{ ...wItem('v1', 'はなこ'), kind: undefined }]), ...url('v1'), [reactions('v1')]: stamps() });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('はなこ');
+    await waitFor(() => expect(calls.some((c) => c.includes('r-v1/reactions'))).toBe(true));
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); }); // 応答が画面に反映されるのを待ってから「無い」を判定する
+    expect(within(dialog).queryByRole('list', { name: VIDEO_GRID_MESSAGES.stampsLabel })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('region', { name: 'はなこ' })).toBeInTheDocument();
+  });
+
+  it('見られない（locked）仲間の動画には、スタンプを出さず取りにも行かない', async () => {
+    installFakeApi({ ...week(false, [wItem('v1', 'はなこ'), { ...wItem('v2', 'たろう', true), recordedAt: '2026-11-19T12:30:00.000Z' }]), ...url('v2') });
+    renderWithQuery(<MediaTab />);
+    const dialog = await openViewer('自分');
+    fireEvent.click(within(dialog).getByRole('button', { name: VIDEO_GRID_MESSAGES.close }));
+    expect(calls.some((c) => c.includes('r-v1/reactions'))).toBe(false);
   });
 });
