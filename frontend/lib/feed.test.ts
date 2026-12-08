@@ -1,6 +1,6 @@
-import { COMMENT_MAX, achievementChips, QUICK_COMMENTS, STAMP_KEYS, STAMP_QUICK, visibleStampKeys, STAMP_LABELS, describeItem, describeTotals, formatVolumeKg, weekDividerLabel, normalizeComment, stampState, stampWhoLines } from './feed';
+import { COMMENT_MAX, achievementChips, STAMP_KEYS, STAMP_QUICK, visibleStampKeys, STAMP_LABELS, describeItem, describeTotals, formatVolumeKg, weekDividerLabel, normalizeComment, stampState, stampWhoLines } from './feed';
 
-describe('スタンプと定型コメントの決まり（F-10）', () => {
+describe('スタンプとコメントの決まり（F-10）', () => {
   it('筋トレ・ランは8種、休みは4種。休みに筋トレ用のスタンプは付かない', () => {
     const train = ['nice', 'fire', 'clap', 'smile', 'strong', 'congrats', 'respect', 'together'];
     expect(STAMP_KEYS.workout).toEqual(train);
@@ -18,10 +18,6 @@ describe('スタンプと定型コメントの決まり（F-10）', () => {
   it('すべてのスタンプに表示名がある', () => {
     for (const key of Object.values(STAMP_KEYS).flat()) expect(STAMP_LABELS[key]).toBeTruthy();
     expect(STAMP_LABELS.rest_again).toBe('またあした');
-  });
-  it('定型コメントは 50 字以内で、休みには休み用が出る', () => {
-    expect(QUICK_COMMENTS.rest).toEqual(['ゆっくり休んでね', 'また一緒にやろう']);
-    for (const body of Object.values(QUICK_COMMENTS).flat()) expect(normalizeComment(body)).toBe(body);
   });
 });
 
