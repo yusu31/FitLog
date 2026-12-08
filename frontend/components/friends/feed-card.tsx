@@ -267,16 +267,16 @@ function CommentPanel({
 
   const disabled = !online || addComment.isPending;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onKeyDown={onKeyDown}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center pc:items-center" onKeyDown={onKeyDown}>
       <div data-testid="comment-backdrop" aria-hidden onClick={onClose} className="absolute inset-0 bg-night/50" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-h-[85dvh] w-full max-w-[430px] space-y-3 overflow-y-auto rounded-t-3xl bg-surface px-4 pt-3 pb-6 shadow-lg sm:m-4 sm:rounded-3xl sm:pb-4"
+        className="relative max-h-[85dvh] w-full max-w-[430px] space-y-3 overflow-y-auto rounded-t-3xl bg-surface px-4 pt-3 pb-6 shadow-lg pc:m-4 pc:rounded-3xl pc:pb-4"
       >
-      <div aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-line-dark sm:hidden" />
+      <div aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-line-dark pc:hidden" />
       <div className="flex items-center justify-between">
         <h2 id={titleId} className="text-base font-extrabold">
           {FEED_MESSAGES.commentsHeading}

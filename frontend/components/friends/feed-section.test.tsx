@@ -513,6 +513,17 @@ describe('B05 仲間タブの改善', () => {
     expect(document.body.style.overflow).not.toBe('hidden');
   });
 
+  it('#721: 中央に出すのは pc:（スマホ表示では効かない判定）だけ。幅だけの sm: は使わない', async () => {
+    const user = userEvent.setup();
+    replies['GET /api/feed'] = [{ status: 200, body: feed() }];
+    renderFeed();
+    await user.click(await screen.findByRole('button', { name: 'コメント' }));
+    const dialog = await screen.findByRole('dialog', { name: 'コメント' });
+    expect(dialog.className).toContain('pc:rounded-3xl');
+    expect(dialog.parentElement?.className).toContain('pc:items-center');
+    expect(dialog.parentElement?.innerHTML).not.toMatch(/\bsm:/);
+  });
+
   it('A04-8/V-02: 新着の札は触ると外れ、文字は紺（白字×コーラルにしない）', async () => {
     const user = userEvent.setup();
     replies['GET /api/feed'] = [{ status: 200, body: feed({ items: [item({ id: 'r1', isNew: true })] }) }];
