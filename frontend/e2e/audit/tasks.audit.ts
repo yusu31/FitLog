@@ -149,7 +149,8 @@ test('T4 仲間の今日の運動を見て、スタンプとコメントを送�
   const card = page.getByRole('list', { name: '足跡' }).getByRole('listitem').filter({ hasText: 'ユウスケ' }).first();
   await t.click(card.getByRole('button', { name: /ナイス/ }), 'スタンプ（ナイス）');
   await t.click(card.getByRole('button', { name: /^コメント/ }), 'コメントを開く');
-  await t.click(card.getByRole('button', { name: 'いい調子！' }), '定型コメントを送る');
+  await card.getByLabel('自由に書く（50字まで）').fill('いい調子！');
+  await t.click(card.getByRole('button', { name: '送る' }), '自由入力のコメントを送る');
   t.finish();
 });
 

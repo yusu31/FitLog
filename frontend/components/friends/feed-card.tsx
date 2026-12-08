@@ -31,7 +31,7 @@ import { FEED_MESSAGES, FRIEND_MESSAGES } from '@/lib/messages';
 import { useOnline } from '@/lib/use-browser-state';
 import { announceStampFly } from '@/lib/stamp-fly';
 import { useAppSession } from '@/lib/use-app-session';
-import { FRIENDS_TEXT, LIGHT_QUICK_COMMENTS } from './friends-text';
+import { FRIENDS_TEXT } from './friends-text';
 import { Avatar } from '@/components/fitlog/avatar';
 import { FeedBand, FeedMedia, MediaBadges } from './feed-media';
 import { STAMP_EMOJI as STAMP_EMOJI_FOR_FLY } from './stamp-button';
@@ -40,7 +40,7 @@ import { StampRow } from './stamp-row';
 // 「新着」の札を外すまでの時間。カードが画面に見えてから、この時間そのまま見えていたら「読んだ」とみなす（通り過ぎただけでは外さない。A04-8）
 const SEEN_AFTER_MS = 1500;
 
-// 足跡の1件。スタンプ（付け外し）とコメント（定型4つ／休みは2つ＋自由入力 50字まで）。
+// 足跡の1件。スタンプ（付け外し）とコメント（自由入力 50字まで）。
 // 付け外しは電波があるときだけ（F-30）。送ったあとは足跡を取り直すので、数と「自分が付けた」はサーバーの値になる。
 // コメントの本文を読む画面は記録の詳細（S-21）。ここでは件数だけ出す
 // back: 詳細から「＜」で戻る先（02-10 R-NAV-2）。既定はホーム（タイムラインはホームにある）。仲間のプロフィールの中では member
@@ -182,7 +182,7 @@ export function FeedCard({ item, back = 'home' }: { item: FeedItem; back?: BackK
   );
 }
 
-// 定型コメントのボタンと、自由入力（50字まで）。送れたら一言出して入力欄を空にする
+// 自由入力のコメント（50字まで。⑨: 定型のボタンは、スタンプと重なるので無くした）。送れたら一言出して入力欄を空にする
 function CommentPanel({ item, online, onSent }: { item: FeedItem; online: boolean; onSent: () => void }) {
   const addComment = useAddComment();
   const inputId = useId();
@@ -224,19 +224,6 @@ function CommentPanel({ item, online, onSent }: { item: FeedItem; online: boolea
   const disabled = !online || addComment.isPending;
   return (
     <div ref={panelRef} className="space-y-2 rounded-fl bg-canvas p-3">
-      <ul aria-label="定型コメント" className="flex flex-wrap gap-1.5">
-        {LIGHT_QUICK_COMMENTS[item.kind].map((body) => (
-          <li key={body}>
-            <ThickButton
-              variant="secondary" size="sm"
-              disabled={disabled}
-              onClick={() => void send(body)}
-            >
-              {body}
-            </ThickButton>
-          </li>
-        ))}
-      </ul>
       <form onSubmit={(e) => void onSubmit(e)} className="space-y-2">
         <label htmlFor={inputId} className="text-note font-bold text-fg-muted">
           {FEED_MESSAGES.commentInputLabel}

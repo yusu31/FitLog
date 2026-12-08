@@ -45,14 +45,6 @@ export const STAMP_LABELS: Record<StampKey, string> = {
   rest_tea: 'ひとやすみ',
 };
 
-// 定型コメント（本文そのまま保存する）
-export const QUICK_COMMENTS: Record<FeedItemKind, readonly string[]> = {
-  workout: ['ナイス！', 'いい調子！', 'おつかれさま', '今度いっしょにやろう'],
-  run: ['ナイス！', 'いい調子！', 'おつかれさま', '今度いっしょにやろう'],
-  rest: ['ゆっくり休んでね', 'また一緒にやろう'],
-  post: ['ナイス！', 'いい調子！', 'おつかれさま', '今度いっしょにやろう'],
-};
-
 export const COMMENT_MAX = 50;
 
 // コメントの本文を整える。前後の空白を除き、1〜50字（見た目の1文字を1と数える。API と同じ数え方）。

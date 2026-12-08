@@ -322,25 +322,14 @@ describe('コメント', () => {
     expect(screen.getByRole('button', { name: 'コメント' })).toBeInTheDocument();
   });
 
-  it('開くと筋トレの定型4つ。休みは定型2つ', async () => {
+  it('⑨: コメント欄は自由入力だけ。定型のボタンは無い（スタンプと重なるので消した）', async () => {
     const user = userEvent.setup();
-    replies['GET /api/feed'] = [{ status: 200, body: feed({ items: [item({ id: 'r3', kind: 'rest', exerciseNames: [] })] }) }];
+    replies['GET /api/feed'] = [{ status: 200, body: feed() }];
     renderFeed();
     await user.click(await screen.findByRole('button', { name: 'コメント' }));
-    const quick = screen.getByRole('list', { name: '定型コメント' });
-    expect(within(quick).getAllByRole('button').map((b) => b.textContent)).toEqual(['ゆっくり休んでね', 'おつかれさま', 'また一緒にやろう']);
-  });
-
-  it('定型コメントを押すと、本文そのままを POST し、「送ったよ」を出す', async () => {
-    const user = userEvent.setup();
-    replies['GET /api/feed'] = [{ status: 200, body: feed() }, { status: 200, body: feed({ items: [item({ commentCount: 1 })] }) }];
-    replies['POST /api/records/r1/comments'] = [{ status: 201, body: { id: 'c1', recordId: 'r1', body: 'ナイス！', createdAt: '2026-11-02T10:11:00.000Z', author: HANAKO } }];
-    renderFeed();
-    await user.click(await screen.findByRole('button', { name: 'コメント' }));
-    await user.click(screen.getByRole('button', { name: 'ナイス！' }));
-    expect(await screen.findByText('コメントを送ったよ')).toBeInTheDocument();
-    expect(sentPosts()[0].body).toMatchObject({ body: 'ナイス！' });
-    expect(await screen.findByRole('button', { name: 'コメント 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '定型コメント' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ナイス！|いい調子！|さすが！|今度いっしょにやろう/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('自由に書く（50字まで）')).toBeInTheDocument();
   });
 
   it('自由入力: 50字ちょうどは送れて、入力欄は空になる', async () => {
@@ -390,14 +379,13 @@ describe('コメント', () => {
     expect(input).toHaveValue('がんばって');
   });
 
-  it('電波がないときは定型も送るボタンも押せない', async () => {
+  it('電波がないときは送るボタンも押せない', async () => {
     const user = userEvent.setup();
     replies['GET /api/feed'] = [{ status: 200, body: feed() }];
     renderFeed();
     await user.click(await screen.findByRole('button', { name: 'コメント' }));
     onlineManager.setOnline(false);
     await waitFor(() => expect(screen.getByRole('button', { name: '送る' })).toBeDisabled());
-    expect(screen.getByRole('button', { name: 'ナイス！' })).toBeDisabled();
   });
 });
 
@@ -489,7 +477,8 @@ describe('B05 仲間タブの改善', () => {
     replies['POST /api/records/r1/comments'] = [{ status: 201, body: { id: 'c1', recordId: 'r1', body: 'ナイス！', createdAt: '2026-11-02T10:11:00.000Z', author: HANAKO } }];
     renderFeed();
     await user.click(await screen.findByRole('button', { name: 'コメント' }));
-    await user.click(screen.getByRole('button', { name: 'ナイス！' }));
+    await user.type(screen.getByLabelText('自由に書く（50字まで）'), 'ナイス！');
+    await user.click(screen.getByRole('button', { name: '送る' }));
     const sent = await screen.findByRole('list', { name: '送ったコメント' });
     expect(within(sent).getByText('ナイス！')).toBeInTheDocument();
   });
@@ -502,15 +491,6 @@ describe('B05 仲間タブの改善', () => {
     renderFeed();
     await user.click(await screen.findByRole('button', { name: 'コメント' }));
     expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
-  });
-
-  it('A04-6: 定型コメントに軽い言葉がある', async () => {
-    const user = userEvent.setup();
-    replies['GET /api/feed'] = [{ status: 200, body: feed() }];
-    renderFeed();
-    await user.click(await screen.findByRole('button', { name: 'コメント' }));
-    const quick = within(screen.getByRole('list', { name: '定型コメント' })).getAllByRole('button').map((b) => b.textContent);
-    expect(quick).toEqual(['ナイス！', 'おつかれさま', 'いい調子！', 'さすが！', '今度いっしょにやろう']);
   });
 
   it('A04-8/V-02: 新着の札は触ると外れ、文字は紺（白字×コーラルにしない）', async () => {
