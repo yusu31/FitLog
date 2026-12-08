@@ -263,6 +263,21 @@ describe('デモ仲間の切替（⑭）', () => {
     expect(localStorage.getItem('fitlog.demoFriends')).toBeNull();
   });
 
+  it('デモ仲間ONでグループに入っているときも、タブは「今日の記録」の帯の下に出る（本物と同じ並び。Issue #701）', async () => {
+    const user = userEvent.setup();
+    routes['/api/groups/current'] = {
+      status: 200,
+      body: { ...GROUP, members: [{ ...GROUP.members[0], today: 'workout' }, { ...GROUP.members[1], today: 'none' }] },
+    };
+    renderView();
+    await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
+    const band = await screen.findByTestId('today-band');
+    const tabs = await screen.findByRole('tablist');
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    expect(await screen.findByTestId('demo-friends')).toBeInTheDocument();
+    expect(band.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('⑭-5: デモ仲間のときも「タイムライン／メディア」のタブが出る。メディアには見本の動画が並び、「見本」の札が付く', async () => {
     const user = userEvent.setup();
     renderView();

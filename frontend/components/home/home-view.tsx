@@ -77,7 +77,8 @@ function Timeline() {
         {HOME_MESSAGES.timeline}
         <ChevronDown aria-hidden className="size-5 text-fg-muted transition-transform group-open:rotate-180" />
       </summary>
-      {demo && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />}
+      {/* デモ仲間ON: グループに入っているときは、本物と同じ並び（帯 → イベント → タブ）にするため下で出す。入っていない・読み込み中はここ */}
+      {demo && group.data?.status !== 200 && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />}
       {group.isPending ? (
         <div aria-busy="true" aria-label="読み込み中" className="h-40 animate-pulse rounded-fl bg-canvas" />
       ) : noGroup ? (
@@ -99,8 +100,12 @@ function Timeline() {
         <div className="space-y-4">
           {group.data?.status === 200 && <TodayBand group={group.data.data} meId={session?.user.id} />}
           {group.data?.status === 200 && <GroupEvents events={group.data.data.events} meId={session?.user.id} />}
-          {/* デモ仲間ON中は、見本のタブだけを出す（タブが上下2組になるのを避ける） */}
-          {!demo && <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />}
+          {/* デモ仲間ON中は、見本のタブだけを出す（タブが上下2組になるのを避ける）。位置は本物と同じ＝帯・イベントの下 */}
+          {demo ? (
+            group.data?.status === 200 && <FeedTabs timeline={<DemoFriends />} media={<DemoMedia />} />
+          ) : (
+            <FeedTabs timeline={<FeedSection hideEmptyTotals={alone} />} media={<MediaTab />} />
+          )}
         </div>
       )}
     </details>
