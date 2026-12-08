@@ -1,7 +1,8 @@
 import type { FeedResponse } from '@/lib/api/generated';
-import { readDemo } from '@/lib/demo-mode';
+import { readDemo, subscribeDemo } from '@/lib/demo-mode';
 import { readCachedUser } from '@/lib/session-cache';
 import { toLocalDate } from '@/lib/shared/local-date';
+import { applyWrite, mineRecords, refreshToday, type DemoState } from './demo-writes';
 import { buildSample, DEMO_VIDEO_FILES, mondayOf } from './sample';
 import { buildBody, buildHeatmap, buildOneRepMax, buildProfile, buildRoutines, buildStats, EXERCISES } from './sample-more';
 
@@ -29,13 +30,24 @@ function apiUrl(raw: string): URL | null {
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-// 見本の答え。GET だけ作る。まだ作っていない画面の通信は 404（画面は「無い」として扱う）
-export function demoResponse(method: string, url: URL, now: Date = new Date()): Response {
-  const path = url.pathname.replace(/\/$/, '');
-  if (method !== 'GET') return new Response(null, { status: 204 });
+// 押したもの（書き込み）を覚えておく、この端末のメモリ上の見本。デモをやめる・開き直すと最初に戻る
+let state: DemoState | null = null;
+export function resetDemoState(): void {
+  state = null;
+}
+function getState(now: Date): DemoState {
+  state ??= { sample: buildSample(now, readCachedUser()), weights: {}, heightCm: null, routines: buildRoutines().items };
+  return state;
+}
 
-  const sample = buildSample(now, readCachedUser());
+// 見本の答え。読み出しは見本から、書き込みは demo-writes.ts がメモリ上の見本に反映する。まだ作っていない読み出しは 404
+export function demoResponse(method: string, url: URL, now: Date = new Date(), body?: unknown): Response {
+  const path = url.pathname.replace(/\/$/, '');
+  const st = getState(now);
+  const sample = st.sample;
   const today = toLocalDate(now);
+  if (method !== 'GET') return applyWrite(st, method, path, body, now) ?? new Response(null, { status: 204 });
+  refreshToday(sample, today);
 
   if (path === '/api/groups/current') return json(sample.group);
   if (path === '/api/week') {
@@ -69,7 +81,7 @@ export function demoResponse(method: string, url: URL, now: Date = new Date()): 
     const kind = url.searchParams.get('kind');
     const date = url.searchParams.get('date');
     const limit = Number(url.searchParams.get('limit') ?? 20);
-    const items = sample.records.filter((r) => (!kind || r.kind === kind) && (!date || r.localDate === date)).slice(0, limit);
+    const items = mineRecords(sample).filter((r) => (!kind || r.kind === kind) && (!date || r.localDate === date)).slice(0, limit);
     return json({ items, nextCursor: null });
   }
   const record = /^\/api\/records\/([^/]+)(?:\/(comments|reactions))?$/.exec(path);
@@ -83,10 +95,10 @@ export function demoResponse(method: string, url: URL, now: Date = new Date()): 
   }
   if (path === '/api/exercises') return json(EXERCISES);
   if (/^\/api\/exercises\/[^/]+\/previous$/.test(path)) return json({ previous: null, personalBest: null });
-  if (path === '/api/routines') return json(buildRoutines());
+  if (path === '/api/routines') return json({ items: st.routines, max: 5 });
   if (path === '/api/me/stats') return json(buildStats(now, sample));
   if (path === '/api/me/heatmap') return json(buildHeatmap(url.searchParams.get('weekStart') ?? mondayOf(today)));
-  if (path === '/api/body') return json(buildBody(now));
+  if (path === '/api/body') return json(buildBody(now, st.weights, st.heightCm));
   if (path === '/api/body/one-rm') return json(buildOneRepMax(now));
   if (path === '/api/body/profile') return json(buildProfile(sample.me.id, sample.me.name));
   const mate = /^\/api\/body\/profile\/([^/]+)$/.exec(path);
@@ -120,8 +132,16 @@ export function installDemoFetch(): void {
     // 本物の通信に通すもの: ログインの確認（/api/auth/*）。それ以外の /api/* は見本に差し替える
     if (!url || url.pathname.startsWith('/api/auth/')) return base(input, init);
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    return Promise.resolve(demoResponse(method, url));
+    let body: unknown;
+    try {
+      body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    } catch {
+      body = undefined;
+    }
+    return Promise.resolve(demoResponse(method, url, new Date(), body));
   };
+  // デモの入り切りで、押したものを捨てて最初の見本に戻す
+  subscribeDemo(resetDemoState);
   (wrapped as unknown as Record<symbol, boolean>)[WRAPPED] = true;
   globalThis.fetch = wrapped as typeof fetch;
 }
