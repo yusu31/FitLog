@@ -39,6 +39,7 @@ function Page({ cursor, isFirst = false }: { cursor: string | undefined; isFirst
       <VideoGrid
         items={items.map((v) => ({ id: v.id, label: formatMonthDay(v.localDate), mine: true }))}
         layout="grid"
+        columns={2}
         onSelect={(id) => {
           const rid = recordOf(id);
           if (rid) router.push(`/record-detail?id=${encodeURIComponent(rid)}&from=me&back=mePosts`);

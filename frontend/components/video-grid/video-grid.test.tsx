@@ -12,7 +12,7 @@ const items: VideoGridItem[] = [
 describe('VideoGrid（A14-2 動画のサムネの並び）', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('#679: columns を渡さない grid は今まで通り3列（195px 幅だけ2列）。「自分」タブの動画一覧はこちら', () => {
+  it('#679: columns を渡さない grid は今まで通り3列（195px 幅だけ2列）。ほかの使い手向けの既定', () => {
     installFakeApi({});
     renderWithQuery(<VideoGrid items={[{ id: 'v1', label: '11/2' }]} layout="grid" ariaLabel="過去の動画" />);
     expect(screen.getByRole('list', { name: '過去の動画' })).toHaveClass('grid-cols-3', 'max-[239px]:grid-cols-2');
