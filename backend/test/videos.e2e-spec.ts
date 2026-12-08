@@ -117,7 +117,7 @@ describe('動画の署名付き URL（結合: 本物の PostgreSQL・better-auth
       expect(await videoRows()).toHaveLength(3);
     });
 
-    it('あとから記録（late）の筋トレには 409 RECORD_LATE。行はできない（公開期限が登録の週とずれるため。F-21）', async () => {
+    it('あとから記録（late）の筋トレには 409 RECORD_LATE。行はできない（F-21。以前の理由「公開期限が週とずれる」は #682 で成り立たなくなったが、禁止は続いている。外すかは未決）', async () => {
       const cookie = await signUpAs('me');
       const id = randomUUID();
       await http().post('/api/records').set('Cookie', cookie).send({ id, kind: 'workout', recordedAt: RECORDED_AT, late: true }).expect(201);
