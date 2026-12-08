@@ -84,6 +84,8 @@ export const DEMO_MESSAGES = {
   bannerLabel: 'デモ表示中',
   bannerText: 'デモ表示中・押したものは保存されません',
   bannerExit: 'やめる',
+  // ログイン画面（登録もログインもせずに見本で試す）
+  tryWithoutLogin: 'ログインせずにデモで試す',
 } as const;
 
 // PC で、スマホと同じ画面に切り替えるボタン（02-9 ⑪。PC 幅のときだけ出る）
