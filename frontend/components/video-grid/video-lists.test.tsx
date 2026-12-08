@@ -117,6 +117,14 @@ describe('MyVideoGrid（自分の過去の動画のグリッド。A04-10）', ()
     expect(await screen.findByLabelText(VIDEO_GRID_MESSAGES.open('10/30'))).toBeInTheDocument();
   });
 
+  it('メディアタブと同じ2列で並ぶ（Issue #699）', async () => {
+    installFakeApi({ '/api/videos/mine': { status: 200, body: { items: [mItem('v1', '2026-11-02')], nextCursor: null } }, ...url('v1') });
+    renderWithQuery(<MyVideoGrid />);
+    const list = await screen.findByRole('list', { name: VIDEO_GRID_MESSAGES.gridLabel });
+    expect(list).toHaveClass('grid-cols-2');
+    expect(list).not.toHaveClass('grid-cols-3');
+  });
+
   it('空・失敗のときのやさしい文言', async () => {
     installFakeApi({ '/api/videos/mine': { status: 200, body: { items: [], nextCursor: null } } });
     const { unmount } = renderWithQuery(<MyVideoGrid />);
