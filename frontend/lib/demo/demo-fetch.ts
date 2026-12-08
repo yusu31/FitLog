@@ -3,6 +3,7 @@ import { readDemo } from '@/lib/demo-mode';
 import { readCachedUser } from '@/lib/session-cache';
 import { toLocalDate } from '@/lib/shared/local-date';
 import { buildSample, DEMO_VIDEO_FILES, mondayOf } from './sample';
+import { buildBody, buildHeatmap, buildOneRepMax, buildProfile, buildRoutines, buildStats, EXERCISES } from './sample-more';
 
 // デモの差し替え口（⑥ PR1）。デモ表示中は、画面から本物の API（/api/*）への通信を、ここで見本の答えに差し替える。
 // 本番の DB・API には一切触らない（読むのも書くのも）。ログインの確認（/api/auth/*）だけは本物に通す。
@@ -65,8 +66,45 @@ export function demoResponse(method: string, url: URL, now: Date = new Date()): 
     return file ? json({ url: file, expiresInSeconds: 300 }) : json({ error: { code: 'NOT_FOUND', message: '見つかりません' } }, 404);
   }
   if (path === '/api/records') {
-    return json({ items: sample.records, nextCursor: null });
+    const kind = url.searchParams.get('kind');
+    const date = url.searchParams.get('date');
+    const limit = Number(url.searchParams.get('limit') ?? 20);
+    const items = sample.records.filter((r) => (!kind || r.kind === kind) && (!date || r.localDate === date)).slice(0, limit);
+    return json({ items, nextCursor: null });
   }
+  const record = /^\/api\/records\/([^/]+)(?:\/(comments|reactions))?$/.exec(path);
+  if (record) {
+    const [, id, sub] = record;
+    const detail = sample.details[id];
+    if (!detail) return json({ error: { code: 'NOT_FOUND', message: '見つかりません' } }, 404);
+    if (sub === 'comments') return json({ items: sample.comments[id] ?? [] });
+    if (sub === 'reactions') return json({ items: sample.feed.find((f) => f.id === id)?.stamps ?? [] });
+    return json(detail);
+  }
+  if (path === '/api/exercises') return json(EXERCISES);
+  if (/^\/api\/exercises\/[^/]+\/previous$/.test(path)) return json({ previous: null, personalBest: null });
+  if (path === '/api/routines') return json(buildRoutines());
+  if (path === '/api/me/stats') return json(buildStats(now, sample));
+  if (path === '/api/me/heatmap') return json(buildHeatmap(url.searchParams.get('weekStart') ?? mondayOf(today)));
+  if (path === '/api/body') return json(buildBody(now));
+  if (path === '/api/body/one-rm') return json(buildOneRepMax(now));
+  if (path === '/api/body/profile') return json(buildProfile(sample.me.id, sample.me.name));
+  const mate = /^\/api\/body\/profile\/([^/]+)$/.exec(path);
+  if (mate) {
+    const who = sample.members.find((m) => m.id === mate[1]);
+    return who ? json(buildProfile(who.id, who.name)) : json({ error: { code: 'NOT_FOUND', message: '見つかりません' } }, 404);
+  }
+  const maxw = /^\/api\/body\/exercises\/([^/]+)\/max-weights$/.exec(path);
+  if (maxw) {
+    const ex = EXERCISES.find((e) => e.id === maxw[1]);
+    if (!ex) return json({ error: { code: 'NOT_FOUND', message: '見つかりません' } }, 404);
+    return json({ exerciseId: ex.id, name: ex.name, points: [0, 1, 2, 3].map((n) => ({ date: toLocalDate(new Date(now.getTime() - (3 - n) * 7 * 86_400_000)), kg: (ex.trialWeightKg ?? 20) + n * 2.5 })) });
+  }
+  if (path === '/api/videos/mine') {
+    return json({ items: sample.videos.filter((v) => v.mine).map((v) => ({ id: v.id, recordId: v.recordId, recordedAt: v.recordedAt, localDate: toLocalDate(new Date(v.recordedAt)), visibleUntil: v.visibleUntil })), nextCursor: null });
+  }
+  const cal = /^\/api\/body\/calories\/([^/]+)$/.exec(path);
+  if (cal) return json({ recordId: cal[1], kcal: 180, mets: 5, durationSec: 2400, weightKg: 66, reason: null });
   if (path === '/api/avatar') return json(sample.me.avatar);
   if (path === '/api/notifications') return json({ unreadCount: 0, items: [] });
   return json({ error: { code: 'NOT_FOUND', message: 'デモではまだ用意していません' } }, 404);

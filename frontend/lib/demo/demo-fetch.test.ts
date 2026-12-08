@@ -45,8 +45,54 @@ describe('demoResponse（見本の答え）', () => {
   });
 
   it('用意していない通信は 404、書き込みは受け取って終わり（204。本物には送らない）', async () => {
-    expect((await get('/api/body')).status).toBe(404);
+    expect((await get('/api/health')).status).toBe(404);
     expect(demoResponse('POST', new URL('/api/records', 'http://localhost'), NOW).status).toBe(204);
+  });
+});
+
+describe('demoResponse（PR2: 記録・自分・メダル・詳細）', () => {
+  const get = async (path: string) => {
+    const res = demoResponse('GET', new URL(path, 'http://localhost'), NOW);
+    return { status: res.status, body: await res.json() };
+  };
+
+  it('記録の一覧は種類・日で絞れる。詳細は自分の記録も仲間の記録も開ける', async () => {
+    const all = (await get('/api/records')).body.items;
+    expect(all.length).toBeGreaterThan(3);
+    const runs = (await get('/api/records?kind=run')).body.items;
+    expect(runs.every((r: { kind: string }) => r.kind === 'run')).toBe(true);
+    const day = (await get(`/api/records?date=${all[0].localDate}`)).body.items;
+    expect(day.every((r: { localDate: string }) => r.localDate === all[0].localDate)).toBe(true);
+    expect((await get(`/api/records/${all[0].id}`)).status).toBe(200);
+    expect((await get('/api/records/demo-feed-a2')).body.exercises[0].name).toBe('ベンチプレス'); // 仲間の記録
+    expect((await get('/api/records/nothing')).status).toBe(404);
+  });
+
+  it('コメント・スタンプ一覧は、足跡のコメント数・スタンプと食い違わない', async () => {
+    const feed = (await get('/api/feed')).body.items as { id: string; commentCount: number; stamps: unknown[] }[];
+    for (const f of feed) {
+      expect((await get(`/api/records/${f.id}/comments`)).body.items).toHaveLength(f.commentCount);
+      expect((await get(`/api/records/${f.id}/reactions`)).body.items).toHaveLength(f.stamps.length);
+    }
+  });
+
+  it('自分タブ: 統計（365日・12週・スタンプ13個）・ヒートマップ・体重・1RM・プロフィールがある', async () => {
+    const stats = (await get('/api/me/stats?date=2026-12-09')).body;
+    expect(stats.calendar).toHaveLength(365);
+    expect(stats.weekly).toHaveLength(12);
+    expect(stats.stamps).toHaveLength(13);
+    expect(stats.stamps.some((s: { earned: boolean }) => s.earned)).toBe(true);
+    expect((await get('/api/me/heatmap?weekStart=2026-12-07')).body.parts).toHaveLength(7);
+    expect((await get('/api/body')).body.weights.length).toBeGreaterThan(3);
+    expect((await get('/api/body/one-rm')).body.items.length).toBeGreaterThan(0);
+    expect((await get('/api/body/profile/demo-tanaka')).body.favoriteKind).toBe('run');
+    expect((await get('/api/exercises')).body.length).toBeGreaterThan(5);
+    expect((await get('/api/routines')).body.items).toHaveLength(1);
+  });
+
+  it('体重は自分の画面だけ。仲間の記録・プロフィールに体重は出ない', async () => {
+    const text = JSON.stringify([(await get('/api/records/demo-feed-a2')).body, (await get('/api/body/profile/demo-sato')).body, (await get('/api/feed')).body]);
+    expect(text).not.toMatch(/weightKg":6[0-9]\.|bmi|体重/);
   });
 });
 
