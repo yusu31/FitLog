@@ -238,67 +238,26 @@ describe('HomeView（ホーム）', () => {
   });
 });
 
-// 02-9 ⑭: 講師・転職先に見せるための「デモ仲間 有り／無し」。既定は無し。有りにすると見本の4人（見本の札つき）が入り、API は呼ばない
-describe('デモ仲間の切替（⑭）', () => {
-  it('既定は無し。ボタンで有りにすると見本の4人が出て、無しに戻すと消える。端末に覚える', async () => {
+// ⑥: 講師・転職先に見せるための「デモ」。既定は無し。押すと見本表示になり、端末に覚える。
+// 見本の答えへの差し替えは fetch の包み（lib/demo/demo-fetch.ts）が行うので、その中身は demo-fetch.test.ts で確かめる
+describe('デモの切替（⑥）', () => {
+  it('既定は無し。「デモ」を押すと「デモをやめる」に変わり、端末に覚える。戻すと消える', async () => {
     const user = userEvent.setup();
     renderView();
-    const toggle = await screen.findByRole('button', { name: 'デモ仲間を出す' });
-    expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
-
+    const toggle = await screen.findByRole('button', { name: 'デモ' });
+    expect(localStorage.getItem('fitlog.demo')).toBeNull();
     await user.click(toggle);
-    const demo = await screen.findByTestId('demo-friends');
-    const cards = within(demo).getAllByRole('listitem').filter((li) => within(li).queryByText('見本', { selector: 'span' }));
-    expect(cards).toHaveLength(4);
-    expect(screen.getByRole('button', { name: 'デモ仲間を消す' })).toBeInTheDocument();
-    expect(localStorage.getItem('fitlog.demoFriends')).toBe('1');
-    // 見本は触れない（スタンプのボタン・コメント・詳細へのリンクを置かない）。順位・連続日数の言葉も出さない
-    // 動画の開閉だけは押せる
-    expect(within(demo).queryAllByRole('button').filter((b) => !/動画/.test(b.getAttribute('aria-label') ?? ''))).toHaveLength(0);
-    expect(within(demo).queryByRole('link')).not.toBeInTheDocument();
-    expect(demo).not.toHaveTextContent(/順位|連続|位/);
+    expect(screen.getByRole('button', { name: 'デモをやめる' })).toBeInTheDocument();
+    expect(localStorage.getItem('fitlog.demo')).toBe('1');
+    await user.click(screen.getByRole('button', { name: 'デモをやめる' }));
+    expect(localStorage.getItem('fitlog.demo')).toBeNull();
+  });
 
-    await user.click(screen.getByRole('button', { name: 'デモ仲間を消す' }));
+  it('デモの見本カード（demo-friends）は、もう別の部品として差し込まない（本物と同じ部品に見本の答えを流す）', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(await screen.findByRole('button', { name: 'デモ' }));
     expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
-    expect(localStorage.getItem('fitlog.demoFriends')).toBeNull();
-  });
-
-  it('デモ仲間ONでグループに入っているときも、タブは「今日の記録」の帯の下に出る（本物と同じ並び。Issue #701）', async () => {
-    const user = userEvent.setup();
-    routes['/api/groups/current'] = {
-      status: 200,
-      body: { ...GROUP, members: [{ ...GROUP.members[0], today: 'workout' }, { ...GROUP.members[1], today: 'none' }] },
-    };
-    renderView();
-    await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
-    const band = await screen.findByTestId('today-band');
-    const tabs = await screen.findByRole('tablist');
-    expect(screen.getAllByRole('tablist')).toHaveLength(1);
-    expect(await screen.findByTestId('demo-friends')).toBeInTheDocument();
-    expect(band.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('⑭-5: デモ仲間のときも「タイムライン／メディア」のタブが出る。メディアには見本の動画が並び、「見本」の札が付く', async () => {
-    const user = userEvent.setup();
-    renderView();
-    await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
-    expect(await screen.findByTestId('demo-friends')).toBeInTheDocument();
-    expect(screen.getAllByRole('tablist')).toHaveLength(1); // 本物のタブは隠れ、上下2組にならない
-    const tabs = within(screen.getByRole('tablist'));
-    await user.click(tabs.getByRole('tab', { name: 'メディア' }));
-    const media = await screen.findByTestId('demo-media');
-    expect(media).toHaveClass('grid-cols-2'); // 本物のメディアタブと同じ2列（#679）
-    expect(within(media).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
-    expect(within(media).getAllByText('見本').length).toBeGreaterThanOrEqual(2);
-    expect(screen.queryByTestId('demo-friends')).not.toBeInTheDocument();
-  });
-
-  it('見本は本物の仲間として API に送らない（見本の id が通信に出ない）', async () => {
-    const user = userEvent.setup();
-    renderView();
-    await user.click(await screen.findByRole('button', { name: 'デモ仲間を出す' }));
-    await screen.findByTestId('demo-friends');
-    // 見本の id（demo-…）は、どの呼び出しの宛先にも中身にも出ない
-    expect(JSON.stringify(vi.mocked(fetch).mock.calls)).not.toContain('demo-');
+    expect(screen.queryByTestId('demo-media')).not.toBeInTheDocument();
   });
 });

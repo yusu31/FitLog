@@ -9,6 +9,7 @@ import { clearJustSignedIn, loginRedirectPath } from '@/lib/login-failure';
 import { useAppSession } from '@/lib/use-app-session';
 import { useHideBarsOnScroll } from '@/lib/bars-hide';
 import { Avatar } from './avatar';
+import { DemoBanner } from './demo-banner';
 import { Logo } from './logo';
 import { SideFriends } from './side-friends';
 import { SyncBanner } from './sync-banner';
@@ -42,6 +43,7 @@ export function AppShell({ children, syncBanner = true, tab }: { children: React
       {/* PC（lg 以上）は 左=タブのメニュー・中央=画面（600px まで）・右=仲間の今日 の3列。スマホは今のまま */}
       <div className="mx-auto pc:flex pc:max-w-[1200px] pc:justify-center pc:gap-6 pc:px-6">
       <div className="relative mx-auto flex min-h-dvh max-w-[430px] flex-col bg-canvas pc:mx-0 pc:w-full pc:max-w-[600px]">
+        {session && <DemoBanner />}
         {session ? (
           <main className="flex-1 pb-36">
             {syncBanner && <SyncBanner />}

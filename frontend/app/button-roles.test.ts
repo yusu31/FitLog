@@ -18,7 +18,6 @@ const RAW_BUTTONS: Record<string, [count: number, role: Role]> = {
   'components/fitlog/thick-button.tsx': [1, '部品'],
   'components/friends/feed-media.tsx': [1, 'タイル'],
   'components/home/feed-tabs.tsx': [1, '切り替え'], // タイムライン／メディア（⑭-5。2つのタブを map で作るので1か所）
-  'components/home/demo-video.tsx': [3, '開閉'], // 見本の動画: 小窓を押す／大きい動画を押す／×
   'components/friends/stamp-button.tsx': [1, '切り替え'],
   'components/friends/stamp-row.tsx': [2, '切り替え'],
   'components/me/records-list.tsx': [1, 'メニュー'],

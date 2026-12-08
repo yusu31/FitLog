@@ -2,8 +2,8 @@
 
 import { cn } from 'cn';
 import { ThickButton } from '@/components/fitlog/thick-button';
-import { setDemoFriends, useDemoFriends } from '@/lib/demo-mode';
-import { DEMO_FRIENDS_MESSAGES } from '@/lib/messages';
+import { setDemo, useDemo } from '@/lib/demo-mode';
+import { DEMO_MESSAGES } from '@/lib/messages';
 import { useAppSession } from '@/lib/use-app-session';
 import { PhoneViewSwitch } from './phone-view-switch';
 
@@ -14,19 +14,19 @@ export function ViewControls() {
   const { data: session } = useAppSession();
   return (
     <div data-floating-controls className="fixed top-3 right-4 z-30 hidden items-center gap-2 min-[1024px]:flex">
-      {session && <DemoFriendsSwitch />}
+      {session && <DemoSwitch />}
       <PhoneViewSwitch />
     </div>
   );
 }
 
-// 「デモ仲間 有り／無し」（02-9 ⑭）。講師・転職先に見せるため、見本の仲間4人をホームのタイムラインに入れる。既定は無し・端末に覚える
-export function DemoFriendsSwitch({ className }: { className?: string }) {
-  const demo = useDemoFriends();
+// 「デモ」の切替（⑥）。講師・転職先に見せるため、画面を見本のデータに切り替える。既定は無し・端末に覚える
+export function DemoSwitch({ className }: { className?: string }) {
+  const demo = useDemo();
   // 名前が押した後の動きを言うので、aria-pressed は付けない（名前と押された状態が二重になる）
   return (
-    <ThickButton tone="white" size="sm" className={cn('shrink-0', className)} onClick={() => setDemoFriends(!demo)}>
-      {demo ? DEMO_FRIENDS_MESSAGES.toggleHide : DEMO_FRIENDS_MESSAGES.toggleShow}
+    <ThickButton tone="white" size="sm" className={cn('shrink-0', className)} onClick={() => setDemo(!demo)}>
+      {demo ? DEMO_MESSAGES.toggleHide : DEMO_MESSAGES.toggleShow}
     </ThickButton>
   );
 }
