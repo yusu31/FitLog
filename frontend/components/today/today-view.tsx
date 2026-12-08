@@ -531,17 +531,17 @@ function RestTile({ status }: { status: string }) {
   if (status !== 'none') return <div aria-hidden className="hidden" />;
   return (
     <>
-      <button type="button" disabled={sending} onClick={() => setConfirming(true)} className={cn(tileBase, tileTones.grape, 'disabled:opacity-60')}>
+      <button type="button" disabled={sending} onClick={() => setConfirming(true)} className={cn(tileBase, tileTones.grape, 'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60')}>
         <TileBody pose="relax" name="今日は休む" line="取り消せる" done={false} />
       </button>
       {(confirming || error) && (
         <div role="group" aria-label="休みの確かめ" className="col-span-full rounded-fl bg-teal-light p-3">
           <p className="text-sm font-extrabold">今日は休みにしますか？（あとで取り消せます）</p>
           <div className="mt-2 flex gap-2">
-            <ThickButton variant="secondary" disabled={sending} onClick={onRest}>
+            <ThickButton variant="secondary" className="min-w-0 flex-1" disabled={sending} onClick={onRest}>
               休みにする
             </ThickButton>
-            <ThickButton variant="link" disabled={sending} onClick={() => { setConfirming(false); setError(null); }}>
+            <ThickButton variant="link" className="shrink-0 whitespace-nowrap" disabled={sending} onClick={() => { setConfirming(false); setError(null); }}>
               やめる
             </ThickButton>
           </div>

@@ -50,7 +50,7 @@ export function buttonClass({ variant, tone = 'teal', size = 'lg' }: Look = {}, 
   const v = variant ? variants[variant] : undefined;
   const resolvedTone = v ? v.tone : tone;
   return cn(
-    'inline-flex items-center justify-center gap-2 outline-none',
+    'inline-flex cursor-pointer items-center justify-center gap-2 outline-none',
     'focus-visible:ring-4 focus-visible:ring-teal/40 disabled:cursor-not-allowed disabled:opacity-60',
     '[&_svg]:size-5 [&_svg]:shrink-0',
     variant === 'icon'

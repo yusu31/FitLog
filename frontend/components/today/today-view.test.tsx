@@ -461,6 +461,17 @@ describe('TodayView（S-10 今日）', () => {
       expect(screen.queryByText('もうすぐ使えるようになります')).not.toBeInTheDocument();
     });
 
+    it('#723: 休むのタイルはカーソルが指になり、確かめの「やめる」は折り返さない（縦2行にならない）', async () => {
+      installFakeApi({ ...base, [REST_POST]: { status: 201, body: { id: 'x', kind: 'rest' } } });
+      renderWithQuery(<TodayView />);
+      const user = userEvent.setup();
+      const tile = await screen.findByRole('button', { name: /今日は休む/ });
+      expect(tile.className).toContain('cursor-pointer');
+      await user.click(tile);
+      expect(screen.getByRole('button', { name: 'やめる' }).className).toContain('whitespace-nowrap');
+      expect(screen.getByRole('button', { name: '休みにする' }).className).toContain('flex-1');
+    });
+
     it('タイルを押しただけでは記録を作らない。確かめで「やめる」を押すと何も起きない', async () => {
       installFakeApi({ ...base, [REST_POST]: { status: 201, body: { id: 'x', kind: 'rest' } } });
       renderWithQuery(<TodayView />);
