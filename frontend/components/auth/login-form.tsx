@@ -67,7 +67,7 @@ export function LoginForm() {
         </EntranceHero>
       }
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3 pc:gap-5">
         <div className="flex flex-col gap-1.5">
           <Label className="sr-only" htmlFor="email">メールアドレス</Label>
           <Input className={PHOTO_FIELD} id="email" name="email" type="email" autoComplete="email" placeholder="メールアドレス" required />

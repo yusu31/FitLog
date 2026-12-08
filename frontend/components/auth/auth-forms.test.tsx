@@ -318,10 +318,10 @@ describe('ログインの上半分（案 R）', () => {
     expect(curtain.className).not.toMatch(/translate-y/);
   });
 
-  it('02-10 監査 ②⑤: 絵は1つだけ置き、PC では左の枠（絵と同じ 9:16）に固定する。ドットの角を立てる拡大（pixelated）はしない', () => {
+  it('02-10 監査 ②⑤: 絵は1つだけ置き、PC では真ん中の舞台（地なし・高さ画面いっぱいで固定）に置く。ドットの角を立てる拡大（pixelated）はしない', () => {
     render(<LoginForm />);
     expect(screen.getAllByTestId('login-backdrop')).toHaveLength(1);
-    expect(screen.getByTestId('entrance-art')).toHaveClass('pc:fixed', 'pc:aspect-[578/1028]', 'pc:h-dvh');
+    expect(screen.getByTestId('entrance-art')).toHaveClass('pc:sticky', 'pc:col-start-2', 'pc:h-dvh', 'pc:bg-transparent');
     expect(screen.getByTestId('login-backdrop').getAttribute('style') ?? '').not.toMatch(/pixelated/);
     // PC で斜線の飾りが画面の外へはみ出さない（横スクロールを出さない）
     expect(screen.getByRole('main')).toHaveClass('pc:before:hidden');

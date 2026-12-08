@@ -127,18 +127,33 @@ export function LoginBackdrop({ backgrounds = LOGIN_BACKGROUNDS }: { backgrounds
   }, [index, reduced, fixed, backgrounds]);
 
   const url = shown ? sceneFrames(shown)[Math.min(frame, sceneFrames(shown).length - 1)] : undefined;
+  // PC の舞台（①〜⑤）: 両脇に前後の場面の1コマ目を小さく控えさせる。山場の最後のコマで真ん中がズームし、引いて次へ移る。動きを減らす設定ではズームしない
+  const count = backgrounds.length;
+  const sideScenes = index === null || count < 2 ? [] : [backgrounds[(index - 1 + count) % count], backgrounds[nextScene(index, count)]];
+  const climax = shown !== null && sceneFrames(shown).length > 1 && frame === sceneFrames(shown).length - 1;
+  const zoom = !reduced && visible && climax;
   return (
     <>
+      {sideScenes.map((bg, i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          data-testid="login-side"
+          className={`pointer-events-none absolute top-1/2 left-1/2 z-0 hidden aspect-[578/1028] h-[60%] rounded-2xl bg-cover bg-center transition-opacity duration-700 motion-reduce:transition-none pc:block ${i === 0 ? '-translate-x-[139%]' : 'translate-x-[39%]'} -translate-y-1/2 ${visible ? 'opacity-70' : 'opacity-0'}`}
+          style={{ backgroundImage: `url(${sceneFrames(bg)[0]})` }}
+        />
+      ))}
       <div
         aria-hidden="true"
         data-testid="login-backdrop"
         data-shown={shown ? shown.src : ''}
         data-frame={shown ? String(frame) : ''}
-        className={`pointer-events-none absolute inset-0 bg-cover transition-opacity duration-700 motion-reduce:transition-none ${visible ? 'opacity-80 pc:opacity-100' : 'opacity-0'}`}
+        data-zoom={zoom ? 'true' : 'false'}
+        className={`pointer-events-none absolute inset-0 bg-cover transition-[opacity,scale] duration-700 motion-reduce:transition-none pc:inset-auto pc:top-1/2 pc:left-1/2 pc:z-10 pc:aspect-[578/1028] pc:h-[84%] pc:-translate-x-1/2 pc:-translate-y-1/2 pc:rounded-3xl pc:shadow-[0_18px_40px_rgb(0_0_0/0.22)] ${zoom ? 'pc:scale-[1.15]' : 'pc:scale-100'} ${visible ? 'opacity-80 pc:opacity-100' : 'opacity-0'}`}
         style={shown ? { backgroundImage: `url(${url})`, backgroundPosition: shown.position ?? 'center' } : undefined}
       />
-      {/* スマホは絵の上に白い字を置くので、暗いグラデーションで読みやすくする。PC は字を右の面に置くので、絵はそのまま見せる（下だけ少し締める） */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/55 pc:from-transparent pc:via-transparent pc:to-black/20" />
+      {/* スマホは絵の上に白い字を置くので、暗いグラデーションで読みやすくする。PC は絵を舞台の中の角丸のカードにするので、重ねない */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/55 pc:hidden" />
     </>
   );
 }
