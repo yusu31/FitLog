@@ -17,7 +17,6 @@ import { useOnline, useShortScreen } from '@/lib/use-browser-state';
 import {
   ListRecordsKind,
   useGetWeek,
-  useListExercises,
   useListRecords,
   type WeekDay,
 } from '@/lib/api/generated';
@@ -141,11 +140,8 @@ export function TodayView() {
           )
         ) : (
           <>
-            {menu.session && todayStatus !== 'rest' ? (
-              <ActiveCard session={menu.session} next={menu.next} onEnded={setFinished} />
-            ) : (
-              <NextCard menu={menu} todayStatus={todayStatus} />
-            )}
+            {/* 12/8 本人決定: 「つぎにやること」のカードは消した。入口は上の3つのタイル（筋トレのタイルに前回の値）。記録中のカードだけ残す */}
+            {menu.session && todayStatus !== 'rest' && <ActiveCard session={menu.session} next={menu.next} onEnded={setFinished} />}
             {/* 低い画面では、仲間の足跡・おかえり・きのうの入口を主ボタンの下に回す（L3） */}
             {short && welcome}
             {/* 入口は上から「前回と同じで始める」→ ほかの始めかた（いつものメニュー）の順（A02-2） */}
@@ -335,79 +331,6 @@ function WorkoutSummary({ finished, onClose }: { finished: Finished; onClose: ()
         </ThickButton>
       </div>
     </div>
-  );
-}
-
-// つぎにやること（ティールの大きいカード）。状態で中身が変わる
-function NextCard({ menu, todayStatus }: { menu: TodayMenu; todayStatus: string }) {
-  if (todayStatus === 'rest') {
-    return (
-      <CardFrame label="つぎにやること" tone="grape" tag="おやすみ">
-        <h2 className="mt-3 text-2xl leading-snug font-extrabold">今日は おやすみ</h2>
-        <p className="mt-1 text-sm leading-relaxed font-bold">休むのも、立派な記録です。また 気が向いたら 一緒に。</p>
-        <Link
-          href="/exercises"
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-extrabold text-white underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-surface/60"
-        >
-          {REST_MESSAGES.changeMind}
-        </Link>
-      </CardFrame>
-    );
-  }
-  if (menu.allDone) {
-    return (
-      <CardFrame label="つぎにやること" tone="teal" tag="おわり">
-        <h2 className="mt-3 text-2xl leading-snug font-extrabold">今日の分は できた</h2>
-        <p className="mt-1 text-sm leading-relaxed font-bold">おつかれさま。もう1セット足したいときは、下のメニューから。</p>
-      </CardFrame>
-    );
-  }
-  if (menu.isFirstTime || !menu.next) return <FirstCard />;
-  return <NextExercise item={menu.next} />;
-}
-
-function NextExercise({ item }: { item: MenuItem }) {
-  const unit = useWeightUnit();
-  return (
-    <CardFrame label="つぎにやること" tone="teal" tag="つぎ">
-      <h2 className="mt-2.5 text-[30px] leading-[1.15] font-extrabold short:mt-1 short:text-xl">{item.name}</h2>
-      {item.previous && (
-        <p className="mt-2 flex items-baseline gap-2">
-          <span className="text-note font-extrabold">前回</span>
-          <span className="fl-num text-5xl leading-none short:text-3xl">{formatSet(item.previous, unit)}</span>
-        </p>
-      )}
-      {item.suggestion && (
-        <p className="mt-2 flex items-baseline gap-2">
-          <span className="text-note font-extrabold">今日の目標</span>
-          <span className="fl-num text-2xl leading-none">{formatSet(item.suggestion, unit)}</span>
-        </p>
-      )}
-      <LinkButton href={recordHref(item.exerciseId)}>{item.previous ? '前回と同じで始める' : 'はじめる'}</LinkButton>
-    </CardFrame>
-  );
-}
-
-// 初回（前回の筋トレなし）: 種目を選ぶ。お試しの前回値を灰色の札つきで見せる
-function FirstCard() {
-  const unit = useWeightUnit();
-  const exercises = useListExercises();
-  const trial = exercises.data?.data.find((e) => e.trialWeightKg !== null && e.trialReps !== null);
-  return (
-    <CardFrame label="つぎにやること" tone="teal" tag="つぎ">
-      <h2 className="mt-3 text-2xl leading-snug font-extrabold short:mt-0 short:text-lg">最初の種目を選ぼう</h2>
-      {trial && trial.trialWeightKg !== null && trial.trialReps !== null && (
-        <div className="mt-3 rounded-lg bg-black/15 px-3 py-2 short:mt-1 short:py-1">
-          <p className="flex items-center gap-2">
-            <span className="fl-tag bg-line text-fg-muted">お試し</span>
-            <span className="text-sm font-extrabold">{trial.name}</span>
-          </p>
-          <p className="fl-num mt-1 text-3xl">{formatSet({ weightKg: trial.trialWeightKg, reps: trial.trialReps }, unit)}</p>
-          <p className="mt-0.5 text-note font-bold short:hidden">お試しの値です。1回やると、次から前回の値が出ます。</p>
-        </div>
-      )}
-      <LinkButton href="/exercises">種目を選ぶ</LinkButton>
-    </CardFrame>
   );
 }
 

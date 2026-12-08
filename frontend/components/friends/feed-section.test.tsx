@@ -483,14 +483,34 @@ describe('B05 仲間タブの改善', () => {
     expect(within(sent).getByText('ナイス！')).toBeInTheDocument();
   });
 
-  it('A04-4: コメント欄を開くと、そこまで滑らかにスクロールする', async () => {
+  it('A04-4: コメントはシート（dialog）で開き、開いている間は body がスクロールしない。Escape で閉じ、閉じたら元のボタンにフォーカスが戻る', async () => {
     const user = userEvent.setup();
-    const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
     replies['GET /api/feed'] = [{ status: 200, body: feed() }];
     renderFeed();
-    await user.click(await screen.findByRole('button', { name: 'コメント' }));
-    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    const opener = await screen.findByRole('button', { name: 'コメント' });
+    await user.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: 'コメント' });
+    expect(within(dialog).getByTestId('comment-quote')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: '閉じる' })).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('hidden');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
+    expect(opener).toHaveFocus();
+  });
+
+  it('A04-4: 「閉じる」と、うしろの暗い所（backdrop）を押しても閉じる', async () => {
+    const user = userEvent.setup();
+    replies['GET /api/feed'] = [{ status: 200, body: feed() }];
+    renderFeed();
+    const opener = await screen.findByRole('button', { name: 'コメント' });
+    await user.click(opener);
+    await user.click(within(await screen.findByRole('dialog', { name: 'コメント' })).getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(opener);
+    await user.click(await screen.findByTestId('comment-backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
   });
 
   it('A04-8/V-02: 新着の札は触ると外れ、文字は紺（白字×コーラルにしない）', async () => {

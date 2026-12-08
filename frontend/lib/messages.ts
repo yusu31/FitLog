@@ -341,6 +341,7 @@ export const FEED_MESSAGES = {
   commentsOpen: (n: number): string => (n > 0 ? `コメント ${n}` : 'コメント'),
   commentInputLabel: '自由に書く（50字まで）',
   commentSend: '送る',
+  commentClose: '閉じる',
   commentSent: 'コメントを送ったよ',
   commentLength: 'コメントは1〜50字で入れてください',
   commentFailed: 'コメントを送れませんでした。少し待って、もう一度お試しください',
