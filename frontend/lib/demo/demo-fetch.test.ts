@@ -83,6 +83,11 @@ describe('demoResponse（PR2: 記録・自分・メダル・詳細）', () => {
     expect(stats.weekly).toHaveLength(12);
     expect(stats.stamps).toHaveLength(13);
     expect(stats.stamps.some((s: { earned: boolean }) => s.earned)).toBe(true);
+    // 取得日は本物の API と同じ「日付だけ」（時刻つきだと画面で 10/NaN になる）
+    for (const st of stats.stamps as { earned: boolean; earnedAt: string | null }[]) {
+      if (st.earned) expect(st.earnedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      else expect(st.earnedAt).toBeNull();
+    }
     expect((await get('/api/me/heatmap?weekStart=2026-12-07')).body.parts).toHaveLength(7);
     expect((await get('/api/body')).body.weights.length).toBeGreaterThan(3);
     expect((await get('/api/body/one-rm')).body.items.length).toBeGreaterThan(0);

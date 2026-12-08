@@ -100,7 +100,8 @@ export function buildStats(now: Date, sample: DemoSample): StatsResponse {
       const days = calendar.filter((c) => c.date >= from && c.date < to);
       return { weekStart: from, totalWeightKg: days.reduce((a, c) => a + c.weightKg, 0), runDistanceM: days.reduce((a, c) => a + c.runM, 0) };
     }),
-    stamps: stampKeys.map((key, i) => ({ key, earned: earned.has(key), earnedAt: earned.has(key) ? `${dayStr(end - (60 - i * 5) * DAY_MS)}T09:00:00.000Z` : null })),
+    // 取得日は本物の API と同じ「日付だけ」（時刻つきだと画面の shortDate が NaN になる）
+    stamps: stampKeys.map((key, i) => ({ key, earned: earned.has(key), earnedAt: earned.has(key) ? dayStr(end - (60 - i * 5) * DAY_MS) : null })),
     totalRunDistanceM: 120_000,
   } as unknown as StatsResponse;
 }
