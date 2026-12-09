@@ -15,13 +15,15 @@ done
 # 画面の版: 設定画面の JS に入っている SW_REVISION（コミットのハッシュ）を読み、手元の HEAD と比べる（02-10 G-08）。
 # 公開版の更新日時だけでは、どのコミットが出ているか分からない（11/30 の版を「11/9」と思い込んだ実例）。
 # SMOKE_EXPECT_HEAD=1（deploy.sh site が付ける）のときは、違えば NG。単独で使うときは版を表示するだけ
-head_rev="$(git -C "$ROOT" rev-parse --short HEAD)"
+# SMOKE_REV: 比べる版を決めて渡す（公開の最中に別タブの git pull などで手元の HEAD が動いても誤判定しない。Issue #747）。無ければ今の HEAD
+head_rev="${SMOKE_REV:-$(git -C "$ROOT" rev-parse --short HEAD)}"
 found=""
 tmp="$(mktemp -d)"
 for p in $(curl -s --max-time 20 "$URL/settings/" | grep -o '/_next/static/[^"]*\.js' | sort -u); do
   curl -s --max-time 20 "$URL$p" -o "$tmp/$(basename "$p")" || true
 done
-if grep -rq -- "$head_rev" "$tmp" 2>/dev/null; then found="$head_rev"; fi
+# 文字列として入っている版だけを探す（引用符つきの完全一致。数字の並びにたまたま当たって誤って OK にならないように）
+if grep -rqF -- "\"$head_rev\"" "$tmp" 2>/dev/null; then found="$head_rev"; fi
 rm -rf "$tmp"
 if [ -n "$found" ]; then
   echo "OK: 公開版の版は手元の HEAD（$head_rev）と同じ"
