@@ -41,12 +41,12 @@ describe('完成の定義（G-01）', () => {
     }
   });
 
-  it('G-13: README に「試してみる」があり、ログインせずに試すデモと2人で試す手順がある（パスワード等の秘密と公開 URL は載せない）', () => {
+  it('G-13: README に「試してみる」があり、ログインせずに試すデモと2人で試す手順がある（パスワード等の秘密は載せない。公開 URL は提出のため載せる）', () => {
     const sec = readme.split(/^## 試してみる$/m)[1]?.split(/^## /m)[0] ?? '';
     expect(sec).toContain('ログインせずにデモで試す');
     expect(sec).toContain('2人で試す');
     expect(sec).not.toMatch(/example\.com|fitlog-demo/);
-    expect(readme).not.toMatch(/cloudfront\.net/); // 公開 URL は載せない（課金回避・Issue #195）
+    expect(sec).toMatch(/https:\/\/[a-z0-9]+\.cloudfront\.net/); // 提出のため公開 URL を載せる（Issue #734）
   });
 
   it('項目9: 既知の制限に「作っていないもの」が書かれている', () => {
