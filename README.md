@@ -91,13 +91,17 @@
 
 | 役割 | 技術 |
 |------|------|
-| フロントエンド | Next.js 16（静的書き出し）・TypeScript・shadcn/ui・Tailwind CSS・TanStack Query・Serwist |
-| バックエンド | NestJS 12（AWS Lambda 上）・Drizzle ORM・better-auth |
-| データベース | PostgreSQL（Neon） |
-| 配信 | S3 + CloudFront（画面）／ Lambda（API）。構成は Terraform |
-| 地図 | MapLibre GL JS + PMTiles |
-| テスト | Vitest・Testing Library・Playwright（E2E・アクセシビリティ検査 axe） |
+| 実行環境 | Node.js 24（CI と Lambda の `nodejs24.x`） |
+| フロントエンド | Next.js 16.5.0（静的書き出し）・React 19.3.1・TypeScript 6.0.3・shadcn/ui 4.24.1（CLI）・Tailwind CSS 4.3.5・TanStack Query 5.108.5・Serwist 9.6.0 |
+| バックエンド | NestJS 12.6.3（AWS Lambda 上）・Drizzle ORM 0.45.4・better-auth 1.7.29・pg 8.23.1・TypeScript 6.0.3 |
+| データベース | PostgreSQL 17（Neon。ローカル・CI の確認用コンテナも 17） |
+| 配信 | S3 + CloudFront（画面）／ Lambda（API）。構成は Terraform 1.15.5（AWS プロバイダー 6.71.0） |
+| 地図 | MapLibre GL JS 6.21.0（PMTiles は自前配信に切り替えるときに導入予定で、現在は未導入のため版なし） |
+| API の型生成 | orval 8.52.0（OpenAPI から生成） |
+| テスト | Vitest 4.1.12・Testing Library（React）16.3.3・Playwright 1.65.2（E2E）・axe-core/playwright 4.14.1（アクセシビリティ検査） |
 | CI | GitHub Actions（lint・型・テスト・ビルド・秘密情報の検査・CodeQL） |
+
+版は `frontend/package-lock.json`・`backend/package-lock.json`・`infra/.terraform.lock.hcl`・CI の設定に実際に記録されている値です（2026-12-10 時点）。
 
 選定の理由（要約）:
 
