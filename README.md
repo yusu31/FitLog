@@ -149,8 +149,6 @@ cd frontend && npm run test:e2e  # E2E とアクセシビリティ検査（ロ�
 
 AWS 上への公開構成（CloudFront + S3 / Lambda）は Terraform で定義し、実機で動作を確認しています。
 
-公開 URL は載せていません。
-
 画面は静的ファイルとして S3 から、API は Lambda から配信しています（構成と手順は [インフラ](./docs/infrastructure.md)）。
 
 ## 既知の制限
