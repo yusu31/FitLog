@@ -9,6 +9,8 @@
 #   - api : terraform apply が変更の予告を表示し、yes と入力するまで待つ
 # 前提: AWS CLI と Terraform が使え、infra/ で terraform apply 済み（outputs が読める）こと。
 set -euo pipefail
+# AWS CLI の出力を1画面ずつ止めない（"-- More --" で公開が止まった。Issue #747）
+export AWS_PAGER=""
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TF=(terraform "-chdir=$ROOT/infra")
@@ -39,6 +41,9 @@ deploy_site() {
   export SW_REVISION
   echo "== 画面を作る（SW_REVISION=$SW_REVISION）"
   (cd "$ROOT/frontend" && npm ci && npm run build)
+  # ビルドの間に別タブの checkout/pull などで HEAD が動いたら、置く前に止める（作った版と置く版をずらさない）
+  [ "$(git -C "$ROOT" rev-parse --short HEAD)" = "$SW_REVISION" ] || {
+    echo "NG: ビルド中に手元の HEAD が $SW_REVISION から動きました。何も置いていません。やり直してください" >&2; exit 1; }
 
   confirm "s3://$bucket へ out/ を置きます（--delete: out/ に無い古いファイルは消えます）。よいですか？"
 
@@ -53,7 +58,7 @@ deploy_site() {
   echo "== CloudFront のキャッシュを消す"
   aws cloudfront create-invalidation --distribution-id "$dist_id" --paths "/*" --query "Invalidation.Id" --output text
   echo "完了: $("${TF[@]}" output -raw site_url)"
-  SMOKE_EXPECT_HEAD=1 "$ROOT/scripts/smoke-prod.sh"
+  SMOKE_EXPECT_HEAD=1 SMOKE_REV="$SW_REVISION" "$ROOT/scripts/smoke-prod.sh"
 }
 
 deploy_api() {
