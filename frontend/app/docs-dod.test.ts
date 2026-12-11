@@ -46,7 +46,7 @@ describe('完成の定義（G-01）', () => {
     expect(sec).toContain('ログインせずにデモで試す');
     expect(sec).toContain('2人で試す');
     expect(sec).not.toMatch(/example\.com|fitlog-demo/);
-    // 2026-12-10 に AWS 側を削除した（案D）。停止中と書き、動かない URL は載せない（旧: Issue #734 で公開 URL を載せる検査）
+    // 2026-12-11 に AWS 側を削除した（案D）。停止中と書き、動かない URL は載せない（旧: Issue #734 で公開 URL を載せる検査）
     expect(sec).toContain('停止中');
     expect(sec).not.toMatch(/https:\/\/[a-z0-9]+\.cloudfront\.net/);
   });
