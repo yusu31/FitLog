@@ -41,12 +41,14 @@ describe('完成の定義（G-01）', () => {
     }
   });
 
-  it('G-13: README に「試してみる」があり、ログインせずに試すデモと2人で試す手順がある（パスワード等の秘密は載せない。公開 URL は提出のため載せる）', () => {
+  it('G-13: README に「試してみる」があり、ログインせずに試すデモと2人で試す手順がある（パスワード等の秘密は載せない。公開は停止中と書く）', () => {
     const sec = readme.split(/^## 試してみる$/m)[1]?.split(/^## /m)[0] ?? '';
     expect(sec).toContain('ログインせずにデモで試す');
     expect(sec).toContain('2人で試す');
     expect(sec).not.toMatch(/example\.com|fitlog-demo/);
-    expect(sec).toMatch(/https:\/\/[a-z0-9]+\.cloudfront\.net/); // 提出のため公開 URL を載せる（Issue #734）
+    // 2026-12-10 に AWS 側を削除した（案D）。停止中と書き、動かない URL は載せない（旧: Issue #734 で公開 URL を載せる検査）
+    expect(sec).toContain('停止中');
+    expect(sec).not.toMatch(/https:\/\/[a-z0-9]+\.cloudfront\.net/);
   });
 
   it('項目9: 既知の制限に「作っていないもの」が書かれている', () => {

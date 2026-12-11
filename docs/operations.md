@@ -166,6 +166,8 @@ Lambda の標準出力は CloudWatch Logs に入る。保存期間は**無期限
   1. 動画の S3（`fitlog-videos-<アカウントID>`）を空にする。`force_destroy = false` のため、空でないと destroy が失敗する（2026-12-09 時点で1件・654KB・バージョニング無効）
   2. `terraform -chdir=infra destroy`（43個。確認用の CloudFront・S3 も消える）。本人が Git Bash で実行する
   3. 消えたことを AWS CLI で確かめる
+  - **実行済み（2026-12-10）**: 講師の OK 後、動画を空にして destroy。結果は `33 destroyed`（state 一覧の43には読み取り専用のデータが含まれる）。Terraform の管理は 0 件、画面・API・CloudFront・Lambda・SSM・IAM・ログ・アラームは AWS CLI で 0 件を確認。README は「停止中」の表記に変更（Issue #753）。
+  - **Terraform の外に残っているもの**: CloudTrail の `fitlog-trail` と S3 `fitlog-cloudtrail-<アカウントID>`（23,350 件・約 24.7MB）。作った経緯が docs に無い。消す・残すは作者が決める（残す場合の費用は月 0.001 ドル未満の見込み・概算）。
   - Neon のデータは AWS の外なので destroy では消えない。無料プランのため残す（消す場合は別に削除）。
   - 作り直す（採用担当に見せるとき）: `terraform apply` と公開の手順（約15〜20分）。**公開 URL（cloudfront.net）が変わる**ので README・提出先の URL を更新する。動画は戻らず、秘密の値（SSM 3個）は入れ直す。デモ（見本データ）は DB を使わないので、画面と CloudFront だけで見せられる。
 
